@@ -235,7 +235,7 @@ def check_ui_tools() -> Check:
     try:
         v = metadata.version("playwright")
     except metadata.PackageNotFoundError:
-        return Check("skip", "UI checks", "Playwright is not installed (only needed for scripts/ui_check.py and scripts/audit_ui.py)")
+        return Check("skip", "UI checks", "Playwright is not installed (only needed for scripts/ui_check.py: pip install -e '.[dev]')")
     return Check("ok", "UI checks", f"Playwright {v} (scripts/ui_check.py drives Microsoft Edge)")
 
 
