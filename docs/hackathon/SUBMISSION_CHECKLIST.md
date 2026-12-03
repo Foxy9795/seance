@@ -11,11 +11,11 @@ No extensions and no late submissions.
 | Public GitHub repo with an open source licence | Needs you | `LICENSE` (MIT) is at the root so GitHub shows it in the About box. Create the repo as **public** on GitHub (not GitLab or Bitbucket). |
 | `/.kiro` at the root, not ignored | Done | `.kiro/specs`, `.kiro/steering`, `.kiro/hooks`, `.kiro/settings`. `.gitignore` does not mention it. Do not add it. |
 | Source, assets and instructions to run | Done | `README.md` (setup, `seance serve`), `scripts/setup.ps1`, `seance doctor`. |
-| Works as depicted | Done | README, `DEMO.md` and the write-up describe the current page (tutorial, dashboard, Settings page). `python scripts/ui_check.py` drives the page in a browser (49 checks). |
+| Works as depicted | Done | README, `DEMO.md` and the write-up describe the current page (tutorial, dashboard, Settings page). `python scripts/ui_check.py` drives the page in a browser (51 checks). |
 | Nothing personal in what is published | Done | The one local path in `samples/seat_bookings/fixtures/missing/set.json` and the paths in `docs/review/` are replaced. Search before you push: `git grep -n -i "<your user name>"`. |
 | No third-party trademarks or music in the video | Needs you | The page names GnuCOBOL and Kiro; use no logos and no music. |
 | Language | Done | Everything is in English. |
-| Tests that prove it | Done | `python -m pytest -q` (275), NIST harness 325 of 366, `python scripts/check_rules.py`. |
+| Tests that prove it | Done | `python -m pytest -q` (284), NIST harness 325 of 366, `python scripts/check_rules.py`. |
 
 ## Only you can do these
 1. **Push to GitHub**: `gh auth login`, create a public repository, push `main` and the tags. Check the About box shows "MIT License".

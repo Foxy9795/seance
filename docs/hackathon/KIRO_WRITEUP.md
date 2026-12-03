@@ -18,7 +18,7 @@ the same inputs and comparing every output byte. Category: Resurrection.
 - **Analysis** from the COBOL alone (flow, business rules as Gherkin, data dictionary, lineage, migration waves); embedded SQL,
   CICS and JCL; exported packages that carry their own pytest suite; JUnit output for CI.
 - **Measured against GnuCOBOL**, not against opinion: 325 of the 366 NIST COBOL-85 programs match byte for byte
-  (`docs/STRESS_NIST.md`), 275 tests pass, and fourteen small programs in `tests/probes/` run on both sides.
+  (`docs/STRESS_NIST.md`), 284 tests pass, and fourteen small programs in `tests/probes/` run on both sides.
 
 ## How Kiro was used
 **IDE, CLI, Web, Crew**: Built in Kiro IDE. The whole project was built in the IDE. The CLI, Web and Crew clients were not used. [CONFIRM OR CORRECT: "IDE only" was filled in from repo evidence, not from the author's memory.]

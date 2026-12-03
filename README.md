@@ -279,7 +279,7 @@ python scripts\stress_nist.py --fetch     # then: python scripts\stress_nist.py 
 python scripts\fuzz_functions.py --rounds 5   # intrinsic functions against GnuCOBOL on random arguments
 python scripts\check_rules.py             # the submission and steering rules
 python scripts\stress_translate.py --fetch run_fundamental   # then: ... run_fundamental --workers 4  (see docs/STRESS.md)
-python scripts\ui_check.py                # 49 checks that drive the real UI in Edge, on a throwaway copy on port 8100 (your workspace is not touched); needs pip install -e ".[dev]"
+python scripts\ui_check.py                # 51 checks that drive the real UI in Edge, on a throwaway copy on port 8100 (your workspace is not touched); needs pip install -e ".[dev]"
 python scripts\shots.py                   # screenshots of every main screen into build\shots
 ```
 
@@ -289,6 +289,13 @@ The tests load the sample library into the workspace for the run and remove it a
 
 - Windows-first. The COBOL runtime is the MinGW build of GnuCOBOL 3.1.2.
 - A pass is strong evidence, not a proof for every possible input. Test Strength shows where the evidence is thin.
+- GnuCOBOL is the judge, not your mainframe's compiler (IBM Enterprise COBOL on z/OS, for one). They can differ on packed and
+  binary sizes, collating sequence, EBCDIC data, dates and error behaviour. "Spirit matched" means the Python agrees with
+  GnuCOBOL 3.1.2 on the inputs that were run. To compare with what your mainframe really produced, use a parallel run
+  (Test Data, "Check against your mainframe's output").
+- COBOL runs on this computer with your rights. A program that CALLs `SYSTEM` or a file or folder routine (`CBL_DELETE_FILE`,
+  `C$COPY` and the like) is refused before it is compiled; set `SEANCE_ALLOW_SYSTEM_CALLS=1` only for source you trust. A call
+  through a data name (`CALL WS-NAME`) cannot be seen in advance, so do not run COBOL from a source you do not trust.
 - The translator and the description are rule-based, not an LLM. They never guess: what they cannot read is marked.
 - SQL and CICS run on SQLite through bridges, not on DB2 or a CICS region. Both programs see the same data, so a
   match proves the translation; it says nothing about DB2 behaviour SQLite does not share.

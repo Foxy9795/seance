@@ -3,6 +3,29 @@
 All notable changes to Séance. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 version numbers follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+### Security
+- COBOL that CALLs `SYSTEM`, or a routine that changes files or folders (`CBL_DELETE_FILE`, `C$COPY` and the like; the list is
+  `RISKY_CALLS` in `seance/recorder.py`, taken from `cobc --list-system`), is refused before it is compiled or run. It ran the
+  command on the computer with the user's rights before. `SEANCE_ALLOW_SYSTEM_CALLS=1` allows it for source you trust. A call
+  through a data name (`CALL WS-NAME`) cannot be seen in advance; the README Limits say so.
+### Fixed
+- The Settings page showed nothing after a visit to Docs, AI Agent or Activity and back (it moved two nodes out of the settings
+  dialog, and the next page destroyed them).
+- `scripts/ui_check.py` and `scripts/record_demo.py` could not find the bundled GnuCOBOL from their throwaway copy of the project,
+  so on a clone set up by the Quick Start every program drop failed with "cobc not found".
+- Accessibility (axe-core 4.14.1): 10 settings controls without a name, `aria-pressed` on tabs, the status line hiding the verdict
+  from screen readers, labels that did not start with their visible text, nested lists, an empty table header, skipped headings.
+- README, CONTRIBUTING, the checklist and `seance doctor` named `scripts/audit_ui.py`, deleted in 1.2.8, and wrong test and check counts.
+### Added
+- Tests for the new guard; 17 checks in `ui_check.py` (51 in all): settings controls, headings, the SYSTEM refusal, axe-core on
+  12 pages (when axe-playwright-python is installed), and text contrast (4.5:1, 3:1 for large text) on 12 pages.
+- `check_rules.py` fails when README, CONTRIBUTING or `docs/` name a script or file that does not exist.
+- A `browser` job in CI that runs `ui_check.py` (`continue-on-error` until it has been seen passing on GitHub's runner).
+- The glossary and the README Limits say that GnuCOBOL, not the mainframe's compiler, is the judge.
+### Changed
+- `axe-playwright-python` joins the `dev` extra (development only).
+- `docs/COMPARISON.md` states the limits of the comparison table.
 ## [1.2.13]
 
 ### Fixed
