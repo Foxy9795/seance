@@ -14,6 +14,27 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 SRC = Path(__file__).resolve().parent.parent
+# Text colour against its nearest opaque background, for every visible text node (WCAG AA: 4.5:1, or 3:1 for large text).
+# Covers text at rest. It does not cover hover, focus or disabled states, SVG text (it uses fill) or gradients and images.
+CONTRAST_JS = r"""() => {
+  const parse = (s) => { const m = s.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
+  const over = (f, b) => ({ r: f.r * f.a + b.r * (1 - f.a), g: f.g * f.a + b.g * (1 - f.a), b: f.b * f.a + b.b * (1 - f.a), a: 1 });
+  const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const bgOf = (el) => { const stack = []; let e = el; let image = false;
+    while (e) { const cs = getComputedStyle(e); if (cs.backgroundImage && cs.backgroundImage !== 'none') image = true; const c = parse(cs.backgroundColor); if (c && c.a > 0) { stack.push(c); if (c.a === 1) break; } e = e.parentElement; }
+    let base = { r: 255, g: 255, b: 255, a: 1 }; if (!stack.length || stack[stack.length - 1].a < 1) { const root = parse(getComputedStyle(document.documentElement).backgroundColor); if (root && root.a > 0) base = { ...root, a: 1 }; }
+    let out = base; for (let i = stack.length - 1; i >= 0; i--) out = over(stack[i], out); return { c: out, image }; };
+  const res = []; const seen = new Set(); let checked = 0, minr = 99, minel = '';
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) { const n = w.currentNode; const t = n.textContent.trim(); if (!t) continue; const el = n.parentElement; if (!el || ['SCRIPT', 'STYLE', 'OPTION'].includes(el.tagName)) continue;
+    const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue; const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) continue;
+    let hid = false; for (let e = el; e; e = e.parentElement) { if (e.hidden || getComputedStyle(e).display === 'none' || getComputedStyle(e).visibility === 'hidden') { hid = true; break; } } if (hid) continue;
+    const fg0 = parse(cs.color); if (!fg0) continue; const bg = bgOf(el); const fg = over({ ...fg0, a: fg0.a * (+cs.opacity || 1) }, bg.c);
+    const px = parseFloat(cs.fontSize); const bold = +cs.fontWeight >= 700; const large = px >= 24 || (px >= 18.66 && bold); const need = large ? 3 : 4.5; const cr = ratio(fg, bg.c); checked++; if (cr < minr) { minr = cr; minel = el.tagName.toLowerCase() + '.' + String(el.className).split(' ')[0] + ' ' + t.slice(0, 25); }
+    if (cr < need) { const key = el.tagName + '.' + el.className + '|' + cs.color + '|' + cs.backgroundColor; if (seen.has(key)) continue; seen.add(key);
+      res.push({ ratio: +cr.toFixed(2), need, text: t.slice(0, 40), el: el.tagName.toLowerCase() + (el.className ? '.' + String(el.className).split(' ')[0] : ''), fg: cs.color, image: bg.image, px }); } }
+  return [res, { checked, minr: +minr.toFixed(2), minel }]; }"""
 
 
 def program(name: str) -> bytes:
@@ -203,6 +224,12 @@ try:
         time.sleep(0.4)
         check("search finds a feature by name", "Business rules" in page.inner_text("#palList"))
         page.keyboard.press("Escape")
+        # COBOL that CALLs SYSTEM would run a command on this computer: refused, said in words, not added
+        evil = ["       IDENTIFICATION DIVISION.", "       PROGRAM-ID. EVILSYS.", "       PROCEDURE DIVISION.", '           CALL "SYSTEM" USING "echo hi".', "           STOP RUN."]
+        drop([("EVILSYS.cbl", ("\r\n".join(evil) + "\r\n").encode())])
+        time.sleep(2.5)
+        toast = page.inner_text("#toasts")
+        check("a program that CALLs SYSTEM is refused with a reason and not added", "calls SYSTEM" in toast and "evilsys" not in [x["name"] for x in api("/api/programs")["programs"]], toast[-160:])
         # accessibility: found with axe-core on 12 pages; these keep the fixed ones fixed
         page.goto("http://127.0.0.1:8100/#/settings")
         page.wait_for_selector("#helpGroup", timeout=10000)
@@ -220,6 +247,14 @@ try:
         page.wait_for_selector("#helpGroup", timeout=10000)
         levels = page.evaluate("() => [...document.querySelectorAll('#vDoc h1, #vDoc h2, #vDoc h3')].map(h => +h.tagName[1])")
         check("headings on the settings page never skip a level", all(b - a <= 1 for a, b in zip(levels, levels[1:])) and levels[:1] == [1], levels)
+        weak, seen_nodes = [], 0
+        for route in ("#/", "#/settings", "#/docs", "#/agent", "#/activity", "#/assessment", "#/p/alpha1/overview", "#/p/alpha1/code", "#/p/alpha1/analysis", "#/p/alpha1/check", "#/p/alpha1/try", "#/p/alpha1/data"):
+            page.evaluate("(r) => { location.hash = r }", route)
+            time.sleep(0.8)
+            fails, stats = page.evaluate(CONTRAST_JS)
+            seen_nodes += stats["checked"]
+            weak += [f"{route} {f['ratio']}:1 {f['el']} {f['text']!r}" for f in fails]
+        check("text on 12 pages has at least AA contrast (4.5:1, large text 3:1)", not weak and seen_nodes > 500, weak[:3] or f"{seen_nodes} text nodes checked")
         try:
             from axe_playwright_python.sync_playwright import Axe
         except ImportError:
