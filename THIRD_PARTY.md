@@ -17,6 +17,7 @@ The other twelve sample programs, every test, probe and script were written for 
 | NIST COBOL-85 test suite (`python scripts/stress_nist.py --fetch`) | Measuring the translator against 366 programs. Fetched on demand, never committed. | Public domain (US government work) |
 | FastAPI, Uvicorn, Pydantic, MCP SDK, Hypothesis, pytest | The app, the MCP server, property-based tests | MIT, BSD-3-Clause, MIT, MIT, MPL-2.0, MIT |
 | Playwright (development only) | `scripts/ui_check.py`, the browser test | Apache-2.0 |
+| axe-playwright-python, with the axe-core 4.14.1 it bundles (development only) | The accessibility checks in `scripts/ui_check.py` | MIT (wrapper), MPL-2.0 (axe-core) |
 | SQLite (Python standard library) | The embedded SQL and CICS bridges | Public domain |
 
 ## Fonts, icons and images

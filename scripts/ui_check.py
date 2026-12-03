@@ -203,6 +203,29 @@ try:
         time.sleep(0.4)
         check("search finds a feature by name", "Business rules" in page.inner_text("#palList"))
         page.keyboard.press("Escape")
+        # accessibility: found with axe-core on 12 pages; these keep the fixed ones fixed
+        page.goto("http://127.0.0.1:8100/#/settings")
+        page.wait_for_selector("#helpGroup", timeout=10000)
+        unnamed = page.evaluate("() => [...document.querySelectorAll('#setBody select, #setBody input')].filter(e => !(e.getAttribute('aria-label') || (e.labels && e.labels.length))).map(e => e.dataset.pref)")
+        check("every control on the settings page has an accessible name", not unnamed, unnamed)
+        for hop in ("#/docs", "#/settings", "#/agent", "#/settings"):  # the page borrows nodes from the settings dialog; a second visit used to find them destroyed
+            page.evaluate("(h) => { location.hash = h }", hop)
+            time.sleep(0.6)
+        check("the settings page still has its controls after visiting other pages", page.locator("#vDoc [data-pref]").count() >= 8 and page.locator("#vDoc #setReset").count() == 1, page.locator("#vDoc [data-pref]").count())
+        page.goto("http://127.0.0.1:8100/#/p/alpha1/analysis")
+        page.wait_for_selector("[data-ana]", timeout=10000)
+        check("the analysis section buttons are a group of toggles, not tabs", page.locator("[data-ana][role=tab]").count() == 0 and page.locator("[role=tab][aria-pressed]").count() == 0)
+        check("the status line is read as its own text, not a fixed label", not page.evaluate("() => document.getElementById('statusLine').hasAttribute('aria-label')"))
+        try:
+            from axe_playwright_python.sync_playwright import Axe
+        except ImportError:
+            print("SKIP axe-core checks (pip install axe-playwright-python)", flush=True)
+        else:
+            for route in ("#/", "#/settings", "#/docs", "#/agent", "#/activity", "#/assessment", "#/p/alpha1/overview", "#/p/alpha1/code", "#/p/alpha1/analysis", "#/p/alpha1/check", "#/p/alpha1/try", "#/p/alpha1/data"):
+                page.evaluate("(r) => { location.hash = r }", route)
+                time.sleep(0.8)
+                crit = [v["id"] for v in Axe().run(page).response["violations"] if v["impact"] == "critical"]
+                check(f"axe-core finds no critical accessibility problem on {route}", not crit, crit)
         errs = [e for e in errors if "favicon" not in e and "400 (Bad Request)" not in e]  # the 400s are the missing-copybook tests
         check("no errors in the browser console", not errs, errs[:3])
         b.close()
