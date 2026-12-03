@@ -41,8 +41,8 @@ python -m venv .venv
 
 Any `cobc` already on PATH also works; on Linux or macOS, install GnuCOBOL 3.1.2 with your package manager.
 Séance runs from the folder you cloned: that folder is its workspace, so install it in place (`pip install -e .`), not into
-another environment. `seance` with no arguments lists the commands. The workspace starts empty. The first time you open the app, the **guide** offers a
-two-minute tour with a sample program, or you can add your own COBOL straight away.
+another environment. `seance` with no arguments lists the commands. The workspace starts empty. The first time you open the app, a short tutorial explains the five steps (it reopens under Settings, Help). Add your own COBOL by dropping
+files on the page, or load a demo with `python -m seance samples load loan`.
 
 ## The App
 
@@ -82,9 +82,9 @@ first. Export it as CSV.
 (one page to share or print), Markdown or JSON. The business rules export as a `.feature` file. **Settings** covers density,
 text size, animation, code display, random runs per check and the workspace defaults.
 
-**The guide.** On first launch, and under Help at any time: a two-minute tour that loads a sample, runs a real check, then
-runs a hand-written port that has a bug so you can watch it being caught. The sample library is part of the guide. Samples
-become ordinary programs, and they can be deleted one at a time or all at once.
+**The tutorial.** On first launch, and under Settings, Help at any time: a five-step explanation of how Séance works. Demo programs
+load from the command line (`python -m seance samples load loan`). They become ordinary programs, and they can be deleted one at a
+time or all at once.
 
 **Find anything.** The command bar (Ctrl K) searches programs, actions and the code itself: type part of a field or
 paragraph name to see every program that uses it, then open **Where Used** for each line that defines, changes or reads it.
@@ -102,7 +102,7 @@ record layout, with CSV export.
 
 ## Sample Library
 
-Fifteen small programs ship in `samples/`, not in your workspace. The guide loads them on request.
+Fifteen small programs ship in `samples/`, not in your workspace. Load one with `python -m seance samples load NAME`.
 
 | Group | Samples |
 | --- | --- |

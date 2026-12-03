@@ -3,6 +3,15 @@
 All notable changes to Séance. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 version numbers follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.13]
+
+### Fixed
+- README: removed the description of the old in-app guide, tour and sample picker; it now describes the tutorial and the `samples load` command.
+- Test: the bare-command test forces UTF-8 output, so it passes on Windows consoles that use cp1252.
+
+### Changed
+- The demo recorder makes a narrated 1920x1080 MP4 (neural voice, needs internet).
+
 ## [1.2.12]
 
 ### Changed
