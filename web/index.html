@@ -664,7 +664,7 @@ body[data-motion="reduce"] .reveal, body[data-motion="reduce"] .stepcards li, bo
 
 <header class="top" role="banner">
   <button class="icon-btn" id="sideToggle" aria-label="Show or hide the program list" aria-controls="side" title="Program list (Ctrl+B)"><i data-ic="sidebar" data-size="18"></i></button>
-  <a class="brand" href="#/" aria-label="Séance, workspace"><span id="logo"></span>Séance<small id="verTag"></small></a>
+  <a class="brand" href="#/" title="Workspace"><span id="logo"></span>Séance<small id="verTag"></small></a>
   <button class="searchbtn" id="palOpen" aria-haspopup="dialog" title="Search programs, actions, features and help (Ctrl+K)"><i data-ic="search"></i><span>Search programs, actions, features and help</span><kbd>Ctrl K</kbd></button>
   <div class="grow"></div>
   <div class="menu-wrap">
@@ -772,7 +772,7 @@ body[data-motion="reduce"] .reveal, body[data-motion="reduce"] .stepcards li, bo
         </div>
         <div class="pact">
           <label class="inline" id="implWrap" for="implSel" hidden>Python <select id="implSel"></select></label>
-          <button class="statusline" id="statusLine" aria-label="Last check"></button>
+          <button class="statusline" id="statusLine"></button>
           <button class="btn primary" id="runBtn"><i data-ic="play"></i><span>Run Check</span></button>
         </div>
       </div>
@@ -1355,14 +1355,14 @@ function md(text) {
   const out = []; let table = null, list = 0;
   const inline = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
   const closeTable = () => { if (table) { out.push('<table>' + table.join('') + '</table>'); table = null; } };
-  const closeList = () => { while (list > 0) { out.push('</ul>'); list--; } };
+  const closeList = () => { while (list > 0) { out.push(list > 1 ? '</ul></li>' : '</ul>'); list--; } };
   for (const line of text.split('\n')) {
     if (/^\|/.test(line)) { closeList(); if (/^\|\s*-/.test(line)) continue; const cells = line.split('|').slice(1, -1).map((c) => c.trim());
       table ? table.push('<tr>' + cells.map((c) => `<td>${inline(c)}</td>`).join('') + '</tr>') : (table = ['<tr>' + cells.map((c) => `<th>${inline(c)}</th>`).join('') + '</tr>']); continue; }
     closeTable();
     const h = line.match(/^(#{1,3}) (.*)/); if (h) { closeList(); out.push(`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`); continue; }
     const li = line.match(/^(\s*)- (.*)/);
-    if (li) { const depth = Math.floor(li[1].length / 2) + 1; while (list < depth) { out.push('<ul>'); list++; } while (list > depth) { out.push('</ul>'); list--; } out.push(`<li>${inline(li[2])}</li>`); continue; }
+    if (li) { const depth = Math.floor(li[1].length / 2) + 1; while (list < depth) { out.push(list ? '<li style="list-style:none"><ul>' : '<ul>'); list++; } while (list > depth) { out.push(list > 1 ? '</ul></li>' : '</ul>'); list--; } out.push(`<li>${inline(li[2])}</li>`); continue; }
     closeList(); if (line.trim()) out.push(`<p>${inline(line)}</p>`);
   }
   closeTable(); closeList(); return out.join('');
@@ -1550,7 +1550,8 @@ function dashboardHtml(ps) {
     ${issuesHtml()}
     ${attn.length ? `<div class="panel"><div class="head"><div><h2>Needs attention ${tip('What is stopping a program from being verified: it cannot be read, the translator left statements, or the Python differs from the COBOL.')}</h2></div></div><div class="body flush"><table><tbody>${attn.slice(0, 10).map(([p, t, d]) => `<tr class="link" data-go="${esc(p.name)}" data-tab="${p.error || p.unsupported?.length || p.draft?.gaps ? 'code' : 'check'}" tabindex="0"><td><b>${esc(p.title)}</b></td><td>${badgeOf(p)}</td><td><b>${esc(t)}</b><br><span class="muted sm">${esc(d || '')}</span></td></tr>`).join('')}</tbody></table></div></div>` : ''}`;
 }
-function renderDoc(kind) {
+function rescueSettingsNodes() { const el = $('vDoc'); for (const [id, host, first] of [['setBody', '.dlg-head', 0], ['setReset', '.dlg-foot', 1]]) { const n = $(id); if (n && el.contains(n)) { const h = $('setDlg').querySelector(host); if (first) h.prepend(n); else h.after(n); } } } /* the Settings page borrows these two nodes from setDlg; put them back before innerHTML below destroys them */
+function renderDoc(kind) { rescueSettingsNodes();
   const el = $('vDoc');
   if (kind === 'settings') {
     el.innerHTML = '<div class="page-head"><div><h1 id="docTitle">Settings</h1><p class="lede">How the page looks and behaves, and where to find help.</p></div></div><div class="panel"><div class="body" id="setHost"></div></div>';
@@ -1853,7 +1854,7 @@ async function renderCode() {
   const gaps = job ? [] : [...src.migrated.matchAll(/S\.unsupported\("line (\d+): ([^"]*)"\)/g)];
   el.innerHTML = `
     <div class="codebar"><button class="chipbtn" data-opt="wrap" aria-pressed="${!!prefs.wrap}">Wrap lines</button><button class="chipbtn" data-opt="coverage" aria-pressed="${!!prefs.coverage}" title="Mark COBOL lines that no saved run reaches">Coverage marks</button>
-      <span class="row" style="gap:2px"><button class="icon-btn sm" data-fs="-0.5" aria-label="Smaller code text" title="Smaller text">A−</button><button class="icon-btn sm" data-fs="0.5" aria-label="Larger code text" title="Larger text">A+</button></span></div>
+      <span class="row" style="gap:2px"><button class="icon-btn sm" data-fs="-0.5" aria-label="A− smaller code text" title="Smaller text">A−</button><button class="icon-btn sm" data-fs="0.5" aria-label="A+ larger code text" title="Larger text">A+</button></span></div>
     ${gaps.length ? `<div class="note bad" style="margin-bottom:12px"><b>${plural(gaps.length, 'statement')} could not be translated.</b> Each stops the check at its COBOL line, so the check fails there instead of passing quietly: ${gaps.slice(0, 8).map((g) => `<a href="#" data-line="${g[1]}">line ${g[1]}</a>`).join(', ')}</div>` : ''}
     <div class="cols">
       <div class="panel"><div class="codehead"><div class="row"><h3>${job ? 'JCL' : 'COBOL'}</h3><select id="cobolFile" aria-label="Which program" ${Object.keys(files).length < 2 ? 'hidden' : ''}>${Object.keys(files).map((k) => `<option value="${esc(k)}">${k ? esc(k) + ' (called)' : esc(p.program_id || 'Main program')}</option>`).join('')}</select></div><div class="row"><span class="faint sm" id="cobolInfo"></span><button class="icon-btn sm" data-copy="cobol" aria-label="Copy the source" title="Copy">${ic('copy', 15)}</button></div></div><div class="code" id="cobolPane" tabindex="0" aria-label="${job ? 'JCL' : 'COBOL'} source"></div></div>
@@ -2180,7 +2181,7 @@ async function renderData() {
   const targets = job ? [] : lay.files.filter((f) => f.input).map((f) => `<option value="file:${esc(f.assign)}">${esc(PSEUDO[f.assign] || f.assign)}</option>`);
   if (lay?.console_input?.length) targets.push('<option value="console">Console input</option>');
   el.innerHTML = `<div class="panel"><div class="head"><div><h2>Saved test sets ${tip('Each set is an input plus what the real COBOL wrote for it. The Python must write exactly the same.')}</h2><p class="muted sm">The real COBOL's output for each set is the expected answer.</p></div><button class="btn" id="recordAgain" title="Run the real COBOL again on the generated data and save its answers">${ic('refresh')}Record Again</button></div>
-      <div class="body flush"><table><thead><tr><th>Set</th><th class="num">Input</th><th></th></tr></thead><tbody>${sets.map((s) => `<tr><td>${esc(s.label)}${s.gap ? ' <span class="tag">Gap filler</span>' : ''}${s.golden ? ` <span class="tag amber">Mainframe</span> <span class="tag ${s.cobol_agrees ? 'good' : 'bad'}">${s.cobol_agrees ? 'GnuCOBOL agrees' : 'GnuCOBOL differs'}</span>${s.filled_from_cobol?.length ? `<br><span class="faint sm">${esc(s.filled_from_cobol.join(', '))} taken from the GnuCOBOL run</span>` : ''}` : ''}${s.cobol_error ? `<br><span class="faint sm">The COBOL stopped: ${esc(s.cobol_error)}</span>` : ''}</td><td class="num muted">${[s.records ? s.records + ' records' : '', s.console_lines ? s.console_lines + ' lines' : ''].filter(Boolean).join(', ') || '–'}</td><td class="num"><span class="row" style="justify-content:flex-end;gap:6px;flex-wrap:nowrap">${isJob(prog(S.name)) ? '' : `<button class="btn sm" data-viewset="${esc(s.set)}" data-label="${esc(s.label)}">View Records</button>`}${s.removable ? `<button class="btn danger sm" data-rm="${esc(s.set)}">Remove</button>` : ''}</span></td></tr>`).join('') || '<tr><td colspan="3" class="muted">No sets yet. Use Record Again.</td></tr>'}</tbody></table></div></div>
+      <div class="body flush"><table><thead><tr><th>Set</th><th class="num">Input</th><th class="num">Actions</th></tr></thead><tbody>${sets.map((s) => `<tr><td>${esc(s.label)}${s.gap ? ' <span class="tag">Gap filler</span>' : ''}${s.golden ? ` <span class="tag amber">Mainframe</span> <span class="tag ${s.cobol_agrees ? 'good' : 'bad'}">${s.cobol_agrees ? 'GnuCOBOL agrees' : 'GnuCOBOL differs'}</span>${s.filled_from_cobol?.length ? `<br><span class="faint sm">${esc(s.filled_from_cobol.join(', '))} taken from the GnuCOBOL run</span>` : ''}` : ''}${s.cobol_error ? `<br><span class="faint sm">The COBOL stopped: ${esc(s.cobol_error)}</span>` : ''}</td><td class="num muted">${[s.records ? s.records + ' records' : '', s.console_lines ? s.console_lines + ' lines' : ''].filter(Boolean).join(', ') || '–'}</td><td class="num"><span class="row" style="justify-content:flex-end;gap:6px;flex-wrap:nowrap">${isJob(prog(S.name)) ? '' : `<button class="btn sm" data-viewset="${esc(s.set)}" data-label="${esc(s.label)}">View Records</button>`}${s.removable ? `<button class="btn danger sm" data-rm="${esc(s.set)}">Remove</button>` : ''}</span></td></tr>`).join('') || '<tr><td colspan="3" class="muted">No sets yet. Use Record Again.</td></tr>'}</tbody></table></div></div>
     ${targets.length ? `<div class="panel"><div class="head"><div><h2>Add your own data ${tip('Real data is the strongest test. Drop one or several files, any size. Séance runs the real COBOL on them and saves its answers as a new set.')}</h2><p class="muted sm">A real input file makes the strongest test. The COBOL runs on it first; other inputs come from the first saved set.</p></div></div>
       <div class="body"><div class="drop" id="dataDrop"><p style="margin-bottom:10px">Drop a data file here, or choose one</p><div class="row" style="justify-content:center;align-items:flex-end;gap:14px">
         <label class="block" style="text-align:left">For <select id="uploadTarget">${targets.join('')}</select></label>
@@ -2297,7 +2298,7 @@ function graphHtml(nodes, edges, { dead = new Set(), entry = new Set() } = {}) {
   const boxes = nodes.map((n) => { const p = pos.get(n.id); const cls = ['gn', n.cls || '', entry.has(n.id) ? 'entry' : '', dead.has(n.id) ? 'dead' : ''].join(' ');
     return `<g class="${cls}" tabindex="0" role="button" data-node="${esc(n.id)}" aria-label="${esc(n.label)}${n.sub ? ', ' + esc(n.sub) : ''}${dead.has(n.id) ? ', not referenced' : ''}" transform="translate(${p.x} ${p.y})"><rect width="${p.w}" height="${p.h}" rx="7"/><text x="10" y="${n.sub ? 18 : 25}">${esc(n.label.length > 30 ? n.label.slice(0, 29) + '…' : n.label)}</text>${n.sub ? `<text class="sub" x="10" y="33">${esc(n.sub)}</text>` : ''}</g>`; }).join('');
   const legend = kinds.map((k) => `<span><i style="border-color:${(EDGE_STYLE[k] || EDGE_STYLE.perform)[1]};border-top-style:${(EDGE_STYLE[k] || [])[2] ? 'dashed' : 'solid'}"></i>${esc((EDGE_STYLE[k] || [k])[0])}</span>`).join('');
-  return `<div class="graph"><svg width="${width}" height="${height + 20}" viewBox="0 0 ${width} ${height + 20}" role="img" aria-label="Flow graph with ${nodes.length} nodes"><defs>${markers}</defs>${paths}${boxes}</svg></div><div class="gl">${legend}${dead.size ? '<span><i style="border-color:var(--bad);border-top-style:dashed"></i>Dashed outline: never referenced</span>' : ''}</div>`;
+  return `<div class="graph"><svg width="${width}" height="${height + 20}" viewBox="0 0 ${width} ${height + 20}" role="group" aria-label="Flow graph with ${nodes.length} nodes"><defs>${markers}</defs>${paths}${boxes}</svg></div><div class="gl">${legend}${dead.size ? '<span><i style="border-color:var(--bad);border-top-style:dashed"></i>Dashed outline: never referenced</span>' : ''}</div>`;
 }
 const dictType = (d) => d.kind === 'group' ? 'Group' : d.kind === 'alpha' ? `Text ${d.bytes}` : d.kind === 'edited' ? `Edited ${d.pic}` : `${d.signed ? 'Signed ' : ''}${d.digits - d.scale}${d.scale ? '.' + d.scale : ''} digits${{ packed: ' · COMP-3', binary: ' · COMP', native: ' · COMP-5', float: ' · float' }[d.usage] || ''}`;
 const ratingCls = (r) => String(r).toLowerCase().replace(' ', '-');
@@ -2313,7 +2314,7 @@ async function renderAnalysis() {
     ? [card(m.steps, 'Steps'), card(m.programs, 'Programs run'), card(m.utilities, 'Utilities'), card(m.code, 'JCL statements'), card(`<span class="rating ${ratingCls(m.rating)}">${m.rating}</span>`, `Complexity ${m.complexity}`)]
     : [card(m.code, per(m.code, 'Line of code', 'Lines of code')), card(m.comments, per(m.comments, 'Comment line', 'Comment lines')), card(m.paragraphs, per(m.paragraphs, 'Paragraph', 'Paragraphs')), card(m.statements, per(m.statements, 'Statement', 'Statements')), card(`<span class="rating ${ratingCls(m.rating)}">${m.rating}</span>`, `Complexity ${m.complexity}`),
        card(m.goto, 'GO TO'), card(m.calls, per(m.calls, 'CALL', 'CALLs')), card(m.files, per(m.files, 'File', 'Files')), card(m.data_items, per(m.data_items, 'Data item', 'Data items')), card(m.unreferenced, per(m.unreferenced, 'Unreferenced paragraph', 'Unreferenced paragraphs'), m.unreferenced ? 'class="warn"' : ''), card(m.unused_data, per(m.unused_data, 'Unused data item', 'Unused data items'), m.unused_data ? 'class="warn"' : '')];
-  const nav = `<div class="subnav" role="tablist" aria-label="Analysis sections">${ANA_SECTIONS.filter(([k]) => !(job && ['rules', 'dict', 'lineage'].includes(k))).map(([k, l]) => `<button class="chipbtn" role="tab" data-ana="${k}" aria-pressed="${sec === k}">${l}${k === 'rules' ? ` <b>${a.rules.length}</b>` : k === 'dict' ? ` <b>${a.dictionary.length}</b>` : k === 'lineage' ? ` <b>${a.lineage.length}</b>` : ''}</button>`).join('')}</div>`;
+  const nav = `<div class="subnav" role="group" aria-label="Analysis sections">${ANA_SECTIONS.filter(([k]) => !(job && ['rules', 'dict', 'lineage'].includes(k))).map(([k, l]) => `<button class="chipbtn" data-ana="${k}" aria-pressed="${sec === k}">${l}${k === 'rules' ? ` <b>${a.rules.length}</b>` : k === 'dict' ? ` <b>${a.dictionary.length}</b>` : k === 'lineage' ? ` <b>${a.lineage.length}</b>` : ''}</button>`).join('')}</div>`;
   let body = '';
   if (sec === 'flow') {
     const paras = a.paragraphs.filter((x) => x.kind !== 'section');
@@ -2634,7 +2635,7 @@ function fillSettings() {
   const max = S.about.defaults.max_rounds;
   const sel = (k, opts) => `<select data-pref="${k}">${opts.map(([v, l]) => `<option value="${v}" ${String(prefs[k]) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
   const chk = (k) => `<input type="checkbox" data-pref="${k}" ${prefs[k] ? 'checked' : ''}>`;
-  const row = (label, hint, control) => `<div class="setting"><label><b>${label}</b>${hint ? `<small>${hint}</small>` : ''}</label>${control}</div>`;
+  const row = (label, hint, control) => `<div class="setting"><label><b>${label}</b>${hint ? `<small>${hint}</small>` : ''}</label>${control.replace(/^<(select|input)/, `<$1 aria-label="${label.replace(/"/g, '&quot;')}"`)}</div>`;
   const samples = S.programs.filter((p) => p.sample).length;
   $('setBody').innerHTML = `
     <div class="setting-group"><h3>Appearance</h3>
