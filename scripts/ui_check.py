@@ -161,9 +161,28 @@ try:
         lab.route("**/api/lab/catalog", fake_catalog)
         lab.route("**/api/lab/review", fake_review)
         lab.goto(URL)
+        lab.evaluate("window.unifiedPageMarker = 881")
         lab.locator("#proofLab").click()
-        lab.wait_for_url("**/lab")
-        check("Proof Lab is reachable from the workbench", lab.locator("h1").inner_text() == "Proof Lab")
+        lab.wait_for_url("**/#/lab")
+        check("Proof Lab is reachable from the workbench", lab.locator("#title").inner_text() == "Proof Lab")
+        check("Proof Lab uses the same workspace shell without a reload or iframe",
+              lab.evaluate("window.unifiedPageMarker") == 881 and lab.locator(".top .brand").is_visible()
+              and lab.locator("#main").count() == 1 and not lab.locator("iframe").count())
+        lab.locator("#source").fill('{"draft":7}')
+        lab.locator(".top .brand").click()
+        lab.wait_for_url("**/#/")
+        lab.locator("#proofLab").click()
+        lab.wait_for_url("**/#/lab")
+        check("switching to the workspace and back preserves the lab draft",
+              lab.locator("#source").input_value() == '{"draft":7}' and lab.evaluate("window.unifiedPageMarker") == 881)
+        lab.goto(URL + "/lab#repair")
+        lab.wait_for_url("**/#/lab/repair")
+        lab.wait_for_selector("#vLab", state="visible")
+        check("the old repair bookmark opens inside the unified shell",
+              lab.locator("#repair-title").is_visible() and lab.locator(".top .brand").is_visible())
+        lab.locator("#proofLab").click()
+        lab.wait_for_url("**/#/lab")
+
         lab.locator("#hero-run").click()
         lab.wait_for_selector("#receipt")
         challenge = lab.locator("#challenge-status").inner_text()
@@ -178,7 +197,7 @@ try:
         audit(lab, "Proof Lab")
         save_shot(lab, "proof-lab-challenge.png")
         lab.locator("#hero-repair").click()
-        lab.wait_for_url("**/lab#repair")
+        lab.wait_for_url("**/#/lab/repair")
         check("Repair Replay can be opened from the lab hero", lab.locator("#repair-title").is_visible())
         lab.locator("#repair-run").click()
         lab.wait_for_function("document.querySelector('#repair-score').textContent.startsWith('1/3')")
@@ -289,7 +308,14 @@ try:
 
         lab.set_viewport_size({"width": 390, "height": 844})
         save_shot(lab, "proof-lab-mobile.png")
-        check("Proof Lab does not overflow on mobile", lab.evaluate("document.documentElement.scrollWidth === window.innerWidth"))
+        mobile_widths = lab.evaluate("""() => ({
+            viewport: innerWidth, page: document.documentElement.scrollWidth,
+            dedicated: document.querySelector("#vLab").scrollWidth,
+            lab: document.querySelector("#vLab").clientWidth
+        })""")
+        check("Proof Lab does not overflow on mobile",
+              mobile_widths["page"] <= mobile_widths["viewport"] and mobile_widths["dedicated"] <= mobile_widths["lab"],
+              mobile_widths)
         lab.locator("#route").select_option("json:toml")
         lab.locator("#source").fill('{"revision": null}')
         lab.locator("#convert-run").click()
@@ -300,8 +326,9 @@ try:
         lab.goto(URL)
         lab.locator("#helpBtn").click()
         lab.locator("#proofLabMenu").click()
-        lab.wait_for_url("**/lab")
-        check("mobile users can find Proof Lab in the Help menu", lab.locator("h1").inner_text() == "Proof Lab")
+        lab.wait_for_url("**/#/lab")
+        lab.wait_for_selector("#vLab", state="visible")
+        check("mobile users can find Proof Lab in the Help menu", lab.locator("#title").inner_text() == "Proof Lab")
         lab.context.close()
 
 

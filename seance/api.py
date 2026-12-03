@@ -935,13 +935,18 @@ def download(program: str, what: str, implementation: str):
 
 def _page_build() -> str:
     """A short id of the page being served. The page compares it with the server's on focus and offers a reload when they differ."""
-    return hashlib.sha1((ROOT / "web" / "index.html").read_bytes()).hexdigest()[:10]
+    first, second = ((ROOT / "web" / name).read_bytes() for name in ("index.html", "lab.html"))
+    return hashlib.sha256(first + b"\x00" + second).hexdigest()[:10]
 
 
 @app.get("/", response_class=HTMLResponse)
 def index():
-    html = (ROOT / "web" / "index.html").read_text(encoding="utf-8").replace("__SESSION_TOKEN__", app.state.token).replace("__BUILD__", _page_build())
-    return HTMLResponse(html, headers={"Cache-Control": "no-store"})
+    style, view = (ROOT / "web" / "lab.html").read_text(encoding="utf-8").split("<!-- LAB_VIEW -->", 1)
+    html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    html = (html.replace("__LAB_STYLE__", style).replace("__LAB_VIEW__", view)
+            .replace("__SESSION_TOKEN__", app.state.token).replace("__BUILD__", _page_build()))
+    return HTMLResponse(html, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
+
 
 class LabConversion(BaseModel):
     source: Literal["json", "yaml", "toml", "kubernetes"]
@@ -1051,5 +1056,5 @@ def lab_challenge():
 
 @app.get("/lab", response_class=HTMLResponse)
 def lab_page():
-    html = (ROOT / "web" / "lab.html").read_text(encoding="utf-8").replace("__SESSION_TOKEN__", app.state.token)
-    return HTMLResponse(html, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
+    """Serve the unified app for older Proof Lab bookmarks."""
+    return index()

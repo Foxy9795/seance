@@ -14,7 +14,11 @@ def test_lab_page():
     r = client.get("/lab")
     assert r.status_code == 200 and r.headers["cache-control"] == "no-store"
     assert "Proof Lab" in r.text and app.state.token in r.text
-    assert "/lab" in client.get("/").text
+    root = client.get("/")
+    assert root.text == r.text
+    assert 'href="#/lab"' in root.text and 'id="vLab"' in root.text
+    assert root.text.count("<!doctype html>") == 1 and root.text.count('id="main"') == 1
+    assert "__LAB_STYLE__" not in root.text and "__LAB_VIEW__" not in root.text
 
 
 @pytest.mark.parametrize(("source", "target", "data"), [

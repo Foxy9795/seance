@@ -1,47 +1,37 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23223242%22%2F%3E%3Cpath%20d%3D%22M7.5%2023V13a8.5%208.5%200%200%201%2017%200v3%22%20fill%3D%22none%22%20stroke%3D%22%23f2b95f%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22m14%2021%204%204%208.5-8.5%22%20fill%3D%22none%22%20stroke%3D%22%237cddbb%22%20stroke-width%3D%222.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
-<title>Proof Lab | Séance</title>
-<style>
-:root{--paper:#f3f6fa;--surface:#fff;--ink:#202936;--muted:#4f5e70;--border:#aebdcd;--nav:#203348;--blue:#174572;--accent:#f8d284;--teal:#dff1ee;--success:#174f45;--bad:#8a242a;--warn:#fff1d7;--mono:"Cascadia Code",Consolas,monospace;--display:Georgia,serif}
-*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:1rem/1.55 "Segoe UI",system-ui,sans-serif}a{color:var(--blue);text-underline-offset:.2em}button,select,textarea,input{font:inherit}button,select{min-height:44px}button{cursor:pointer}button:disabled{opacity:.65;cursor:not-allowed}:focus-visible{outline:3px solid #0964a4;outline-offset:3px}[hidden]{display:none!important}.skip{position:absolute;top:-8rem;background:#fff;color:var(--ink);padding:.7rem;z-index:2}.skip:focus{top:1rem;left:1rem}
-.frame{width:min(1160px,100% - 2.5rem);margin-inline:auto}.mast{background:var(--nav);color:#f8fafc}.mast .frame{display:flex;align-items:center;justify-content:space-between;min-height:60px;gap:1rem}.mast a{color:#f8fafc;font-weight:650}.mast .product{text-decoration:none;display:flex;align-items:center;gap:.55rem}.mast .product span{color:var(--accent);font-size:1.2rem}.mast a:focus-visible,.hero button:focus-visible{outline-color:#fff}
-.hero{background:var(--nav);color:#f8fafc;border-top:1px solid #49617a;border-bottom:4px solid var(--accent)}.hero .frame{display:grid;grid-template-columns:1.55fr 1fr;gap:2rem;align-items:center;padding:3rem 0 2.7rem}.hero h1{font:clamp(3.15rem,8vw,6rem)/.96 var(--display);letter-spacing:-.06em;margin:.3rem 0 1rem}.hero p{font-size:1.14rem;color:#e0e9f2;max-width:47ch;margin:0 0 1.3rem}.hero art{min-width:0}.hero svg{width:100%;height:auto;display:block}.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid #859aaf;background:var(--surface);color:var(--ink);border-radius:.45rem;font-weight:650;padding:.55rem .9rem;text-decoration:none;min-height:44px}.btn:hover:not(:disabled){border-color:var(--blue);background:#e8f0f8}.primary{background:var(--blue);border-color:var(--blue);color:#fff}.primary:hover:not(:disabled){background:#103653}.hero .primary{color:#242c35;background:var(--accent);border-color:var(--accent)}.hero .primary:hover:not(:disabled){background:#ffe3a9}.subtle{color:var(--muted);font-size:.94rem}.actions{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap}
-main{padding:1.75rem 0 3rem}h2{font:2rem/1.1 var(--display);letter-spacing:-.03em;margin:0 0 .45rem}h3{font-size:1rem;margin:0 0 .5rem}p{margin:.35rem 0 1rem}.section{margin-bottom:1.55rem;padding:clamp(1rem,3vw,1.65rem);border:1px solid var(--border);border-radius:.6rem;background:var(--surface)}.section:focus{outline:none}.section p{max-width:70ch}.forms{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem}.result{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:.9rem}.result>div,.forms>div{min-width:0}
-label{font-weight:650;display:block;margin-bottom:.35rem}select{width:100%;padding:.45rem;background:#fff;color:var(--ink);border:1px solid #859aaf;border-radius:.4rem}textarea,pre{width:100%;background:#f1f5fa;color:#21364d;border:1px solid var(--border);border-radius:.4rem;font: .92rem/1.55 var(--mono);padding:.8rem;margin:.3rem 0 .7rem}textarea{resize:vertical;min-height:15rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:25rem;overflow:auto;min-height:3rem}.scope{background:var(--teal);color:var(--success);padding:.8rem .9rem;border-inline-start:4px solid #317369;margin-top:.9rem}.scope p{margin:.1rem 0 .3rem}.scope ul{margin:.35rem 0;padding-inline-start:1.3rem}.scope.warn{background:var(--warn);color:#674516;border-color:#a5742f}.error{color:var(--bad);font-weight:650}.scores{margin-top:1rem;display:grid;gap:.7rem}.case{border:1px solid var(--border);border-radius:.45rem;overflow:hidden}.case header{background:#eaf0f6;padding:.6rem .8rem}.case header p{margin:.25rem 0;font-size:.92rem}.case header code{overflow-wrap:anywhere}.case h3{margin:0}.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.lane{padding:.7rem .8rem;min-width:0}.lane+.lane{border-inline-start:1px solid var(--border)}.lane code{font:.84rem/1.55 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap;display:block;margin-top:.45rem}.lane h4{font-size:.93rem;margin:0}.lane .good{color:var(--success)}.lane .bad{color:var(--bad)}.lane mark{background:#ffe5a1;color:#382600}.review{margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border)}.review .actions label{margin:0}.review select{width:auto;max-width:100%}
-dialog{border:1px solid var(--border);border-radius:.6rem;padding:1.25rem;width:min(640px,100% - 1.5rem);max-height:90vh;color:var(--ink);background:#fff}dialog::backdrop{background:#203348a0}summary{font-weight:650;cursor:pointer;padding:.45rem 0}footer{color:var(--muted);padding:0 0 2rem;font-size:.9rem}
+@scope (#vLab) {
+:scope{--paper:var(--bg);--surface:var(--panel);--ink:var(--text);--border:var(--line2);--nav:var(--sunk);--blue:var(--amber-text);--accent:var(--amber);--teal:var(--good-bg);--success:var(--good);--display:var(--heading)}
+*{box-sizing:border-box}a{color:var(--blue);text-underline-offset:.2em}button,select,textarea,input{font:inherit}button,select{min-height:44px}button{cursor:pointer}button:disabled{opacity:.65;cursor:not-allowed}:focus-visible{outline:3px solid var(--good);outline-offset:3px}[hidden]{display:none!important}
+.frame{width:min(1160px,100% - 2.5rem);margin-inline:auto}
+.hero{display:block;margin:0;padding:0;background:var(--nav);color:var(--text);border:1px solid var(--line);border-bottom:3px solid var(--accent);border-radius:10px}.hero .frame{display:grid;grid-template-columns:1.55fr 1fr;gap:2rem;align-items:center;padding:2.1rem 0 1.9rem}.hero h1{font:clamp(2rem,5.5vw,4.4rem)/1.02 var(--display);letter-spacing:-.06em;margin:.3rem 0 1rem}.hero p{font-size:1.14rem;color:var(--muted);max-width:47ch;margin:0 0 1.3rem}.hero svg{width:100%;height:auto;display:block}.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:.45rem;font-weight:650;padding:.55rem .9rem;text-decoration:none;min-height:44px}.btn:hover:not(:disabled){border-color:var(--blue);background:var(--hover)}.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--amber-ink)}.btn.primary:hover:not(:disabled){background:var(--accent);border-color:var(--text);color:var(--amber-ink)}.subtle{color:var(--muted);font-size:.94rem}.actions{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap}
+.lab-content{padding:1.25rem 0 1.75rem}h2{font:2rem/1.1 var(--display);letter-spacing:-.03em;margin:0 0 .45rem}h3{font-size:1rem;margin:0 0 .5rem}p{margin:.35rem 0 1rem}.section{margin-bottom:1.55rem;padding:clamp(1rem,3vw,1.65rem);border:1px solid var(--border);border-radius:.6rem;background:var(--surface)}.section:focus{outline:none}.section p{max-width:70ch}.forms{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem}.result{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:.9rem}.result>div,.forms>div{min-width:0}
+label{font-weight:650;display:block;margin-bottom:.35rem}select{width:100%;padding:.45rem;background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:.4rem}textarea,pre{width:100%;background:var(--sunk);color:var(--text);border:1px solid var(--border);border-radius:.4rem;font: .92rem/1.55 var(--mono);padding:.8rem;margin:.3rem 0 .7rem}textarea{resize:vertical;min-height:15rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:25rem;overflow:auto;min-height:3rem}.scope{background:var(--teal);color:var(--success);padding:.8rem .9rem;border-inline-start:4px solid var(--good);margin-top:.9rem}.scope p{margin:.1rem 0 .3rem}.scope ul{margin:.35rem 0;padding-inline-start:1.3rem}.scope.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}.error{color:var(--bad);font-weight:650}.scores{margin-top:1rem;display:grid;gap:.7rem}.case{border:1px solid var(--border);border-radius:.45rem;overflow:hidden}.case header{background:var(--panel2);padding:.6rem .8rem}.case header p{margin:.25rem 0;font-size:.92rem}.case header code{overflow-wrap:anywhere}.case h3{margin:0}.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.lane{padding:.7rem .8rem;min-width:0}.lane+.lane{border-inline-start:1px solid var(--border)}.lane code{font:.84rem/1.55 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap;display:block;margin-top:.45rem}.lane h4{font-size:.93rem;margin:0}.lane .good{color:var(--success)}.lane .bad{color:var(--bad)}.lane mark{background:#ffe5a1;color:#382600}.review{margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border)}.review .actions label{margin:0}.review select{width:auto;max-width:100%}
+dialog{margin:auto;max-width:calc(100% - 1.5rem);border:1px solid var(--border);border-radius:.6rem;padding:1.25rem;width:min(640px,100% - 1.5rem);max-height:90vh;color:var(--ink);background:var(--panel)}dialog::backdrop{background:#203348a0}summary{font-weight:650;cursor:pointer;padding:.45rem 0}footer{color:var(--muted);padding:0 0 2rem;font-size:.9rem}
 @media(max-width:720px){.frame{width:calc(100% - 1.5rem)}.hero .frame{grid-template-columns:1fr;gap:.65rem;padding:1.8rem 0 1.3rem}.hero svg{max-width:320px}.forms,.result{grid-template-columns:1fr}.lanes{grid-template-columns:1fr}.lane+.lane{border-inline-start:0;border-top:1px solid var(--border)}}
 #evidence textarea{min-height:12rem}.evidence-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.evidence-grid>div{min-width:0}
 .evidence-grid select{margin-bottom:.65rem}.evidence-table{max-height:25rem;overflow:auto;margin-top:.7rem}
 .evidence-table table{border-collapse:collapse;width:100%;text-align:left}.evidence-table td,.evidence-table th{padding:.45rem .55rem;border-bottom:1px solid var(--border);overflow-wrap:anywhere;vertical-align:top}
 .evidence-table code{font:.84rem/1.5 var(--mono);overflow-wrap:anywhere}.evidence-table thead{background:var(--paper)}
-.loan-fields{display:flex;gap:.8rem;flex-wrap:wrap;margin:.8rem 0}.loan-fields>div{flex:1 1 9rem}.loan-fields input{width:100%;padding:.45rem;color:var(--ink);border:1px solid #859aaf;border-radius:.4rem;min-height:44px}
+.loan-fields{display:flex;gap:.8rem;flex-wrap:wrap;margin:.8rem 0}.loan-fields>div{flex:1 1 9rem}.loan-fields input{width:100%;padding:.45rem;color:var(--ink);border:1px solid var(--line2);border-radius:.4rem;min-height:44px}
 @media(max-width:720px){.evidence-grid{grid-template-columns:1fr}.evidence-table table{font-size:.86rem}}
-#repair{border-top:4px solid #326e65;scroll-margin-top:1rem}
+#repair{border-top:3px solid var(--good);scroll-margin-top:1rem}
 .repair-controls{border:1px solid var(--border);border-radius:.4rem;margin:1rem 0;padding:.6rem .9rem .8rem}
 .repair-controls legend{font-weight:650;padding:0 .35rem}
 .repair-flags{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 .repair-flags label{display:flex;align-items:flex-start;gap:.55rem;min-height:46px;padding:.45rem 0;margin:0}
 .repair-flags small{display:block;font-weight:400;color:var(--muted)}
 .repair-flags input{inline-size:1.1rem;block-size:1.1rem;flex:none}
-.repair-seed{max-width:8rem;min-height:44px;border:1px solid #859aaf;border-radius:.4rem;padding:.4rem}
+.repair-seed{max-width:8rem;min-height:44px;border:1px solid var(--line2);border-radius:.4rem;padding:.4rem}
 .repair-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .repair-rule-list{padding-inline-start:1.2rem}
 .repair-filter{display:flex;align-items:center;gap:.45rem;margin:0;min-height:44px}
 @media(max-width:720px){.repair-flags,.repair-two{grid-template-columns:1fr}}
-</style>
-</head>
-<body>
-<a class="skip" href="#main">Skip to proof lab</a>
-<header class="mast"><div class="frame">
-<a class="product" href="/"><span aria-hidden="true">↪</span>Séance</a><a href="/">COBOL workspace</a>
-</div></header>
+
+.hero svg text{fill:var(--text)}.hero svg [fill="#203348"]{fill:var(--sunk)}
+:scope{min-width:0}.lab-content section{scroll-margin-top:1rem}
+}
+<!-- LAB_VIEW -->
 <section class="hero" aria-labelledby="title"><div class="frame">
-<div><h1 id="title">Proof Lab</h1><p>Convert code and configuration without losing the behavior that matters. Run both sides, inspect what changed, and keep a record of what was actually checked.</p><div class="actions"><a class="btn primary" href="#repair" id="hero-repair">Try Repair Replay</a><button class="btn" id="hero-run">Run the loan challenge</button><a class="btn" href="#convert">Choose a converter</a><a class="btn" href="#evidence">Compare artifacts</a></div></div>
+<div><h1 id="title">Proof Lab</h1><p>Convert code and configuration without losing the behavior that matters. Run both sides, inspect what changed, and keep a record of what was actually checked.</p><div class="actions"><a class="btn primary" href="#/lab/repair" id="hero-repair">Try Repair Replay</a><button class="btn" id="hero-run">Run the loan challenge</button><a class="btn" href="#/lab/convert">Choose a converter</a><a class="btn" href="#/lab/evidence">Compare artifacts</a></div></div>
 <div aria-hidden="true">
 <svg viewBox="0 0 400 218" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M48 38h77l57 66h163M48 176h77l57-64h163M48 107h297" stroke="#93adc6" stroke-width="2"/>
@@ -52,7 +42,7 @@ dialog{border:1px solid var(--border);border-radius:.6rem;padding:1.25rem;width:
 <text x="27" y="21" fill="#d7e5f3" font-size="13" font-family="Segoe UI,sans-serif">Original</text><text x="27" y="203" fill="#d7e5f3" font-size="13" font-family="Segoe UI,sans-serif">Candidate</text><text x="229" y="65" fill="#d7e5f3" font-size="13" font-family="Segoe UI,sans-serif">Compare</text>
 </svg></div>
 </div></section>
-<main id="main" class="frame">
+<div class="lab-content frame">
 <section class="section" id="repair" tabindex="-1" aria-labelledby="repair-title">
 <h2 id="repair-title">Repair Replay</h2>
 <p>Two bugs were planted in this Python port. Run both versions, turn on the repairs one at a time, and see which records change. Then try 16 new cases against the original COBOL.</p>
@@ -86,7 +76,7 @@ dialog{border:1px solid var(--border);border-radius:.6rem;padding:1.25rem;width:
 </form></details>
 <p id="challenge-status" role="status" class="subtle"></p><div id="scores" class="scores"></div>
 </section>
-<section class="section" id="convert" aria-labelledby="convert-title">
+<section class="section" id="convert" tabindex="-1" aria-labelledby="convert-title">
 <h2 id="convert-title">Convert a data contract or deployment</h2>
 <p>Move between JSON, YAML and portable TOML, or turn a basic Kubernetes Deployment into Docker Compose. If a setting cannot be preserved, Séance stops instead of dropping it silently.</p>
 <div class="forms"><div><label for="route">Conversion</label><select id="route">
@@ -124,8 +114,8 @@ dialog{border:1px solid var(--border);border-radius:.6rem;padding:1.25rem;width:
 <div id="bench-report" hidden><p id="bench-scope" class="subtle"></p><div class="evidence-table" id="bench-table" tabindex="0" aria-label="Field differences" hidden>
 <table><thead><tr><th scope="col">Field</th><th scope="col">Change</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody id="bench-rows"></tbody></table></div></div>
 </section>
-</main>
-<footer class="frame"><a href="/">Back to the COBOL workspace</a> · Conversions run locally. Provider calls are optional and separate.</footer>
+</div>
+<footer class="frame"><a href="#/">Back to the COBOL workspace</a> · Conversions run locally. Provider calls are optional and separate.</footer>
 <dialog id="review-dialog" aria-labelledby="review-dialog-title">
 <h2 id="review-dialog-title">Review what will leave this computer</h2>
 <p id="review-summary"></p>
@@ -135,6 +125,7 @@ dialog{border:1px solid var(--border);border-radius:.6rem;padding:1.25rem;width:
 <form method="dialog" class="actions"><button class="btn" value="cancel" autofocus>Cancel</button><button class="btn primary" value="send">Send for review</button></form>
 </dialog>
 <script>
+(() => {
 'use strict';
 const token = '__SESSION_TOKEN__';
 const $ = id => document.getElementById(id);
@@ -388,7 +379,11 @@ $('loan-scenario').addEventListener('submit', e => {
 $('hero-run').addEventListener('click',() => { $('challenge').focus(); runChallenge(); });
 $('receipt').addEventListener('click', () => { if (scores) download('seance-loan-challenge.json',JSON.stringify(scores,null,2) + '\n','application/json'); });
 updateScope();
-request('/api/lab/catalog').then(data => {
+let loadingCatalog = false;
+window.activateProofLab = () => {
+  if (loadingCatalog || catalog) return;
+  loadingCatalog = true;
+  request('/api/lab/catalog').then(data => {
   catalog = data;
   $('provider').replaceChildren(...data.providers.map(p => {
     const option = element('option',p.label + (p.configured ? '' : ' (not configured)')); option.value = p.id; option.disabled = !p.configured; return option;
@@ -397,7 +392,8 @@ request('/api/lab/catalog').then(data => {
   if (first) $('provider').value = first.id; else $('provider').disabled = true;
   if (!data.runtime && !$('run').disabled && !scores) status('challenge-status','GnuCOBOL is needed for the live challenge. The converters below still work without it.');
   updateReview();
-}).catch(e => status('conversion-status','Could not load examples or provider status: ' + e.message,true));
+  }).catch(e => status('conversion-status','Could not load examples or provider status: ' + e.message,true))
+    .finally(() => { loadingCatalog = false; });
+};
+})();
 </script>
-</body>
-</html>

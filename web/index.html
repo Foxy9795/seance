@@ -764,6 +764,7 @@ body[data-motion="reduce"] .reveal, body[data-motion="reduce"] .stepcards li, bo
 .work-details-body { padding:0 14px 12px; }
 @media(max-width:580px) { .seance-mark { width:27px; height:27px; } .brand { gap:5px; } .work-details summary span { display:none; } }
 </style>
+<style>__LAB_STYLE__</style>
 </head>
 <body data-density="comfortable" data-motion="system" data-side="on">
 <a class="skip" href="#main">Skip to content</a>
@@ -773,7 +774,7 @@ body[data-motion="reduce"] .reveal, body[data-motion="reduce"] .stepcards li, bo
   <a class="brand" href="#/" aria-label="Séance, workspace"><span id="logo" aria-hidden="true"><svg class="seance-mark" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#223242"/><path d="M7.5 23V13a8.5 8.5 0 0 1 17 0v3" fill="none" stroke="#f2b95f" stroke-width="2.5" stroke-linecap="round"/><path d="m14 21 4 4 8.5-8.5" fill="none" stroke="#7cddbb" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Séance<small id="verTag"></small></a>
   <button class="searchbtn" id="palOpen" aria-label="Search programs, actions, features and help" aria-haspopup="dialog" title="Search programs, actions, features and help (Ctrl+K)"><i data-ic="search"></i><span>Search programs, actions, features and help</span><kbd>Ctrl K</kbd></button>
   <div class="grow"></div>
-  <a class="btn" id="proofLab" href="/lab" title="Try the migration and conversion lab">Proof Lab</a>
+  <a class="btn" id="proofLab" href="#/lab" title="Try the migration and conversion lab">Proof Lab</a>
   <div class="menu-wrap">
     <button class="pill" id="runtimeBtn" data-menu="runtimeMenu" aria-haspopup="true" aria-expanded="false"><span class="dot" id="runtimeDot"></span><span id="runtimeText">Checking runtime</span></button>
     <div class="menu" id="runtimeMenu" role="menu" hidden>
@@ -806,7 +807,7 @@ body[data-motion="reduce"] .reveal, body[data-motion="reduce"] .stepcards li, bo
     <button class="icon-btn" id="helpBtn" data-menu="helpMenu" aria-haspopup="true" aria-expanded="false" aria-label="Help" title="Help"><i data-ic="help" data-size="18"></i></button>
     <div class="menu" id="helpMenu" role="menu" hidden>
       <button role="menuitem" data-act="docs"><i data-ic="book"></i>Documentation</button>
-      <button role="menuitem" data-href="/lab" id="proofLabMenu"><i data-ic="layers"></i>Proof Lab</button>
+      <button role="menuitem" data-href="#/lab" id="proofLabMenu"><i data-ic="layers"></i>Proof Lab</button>
       <button role="menuitem" data-act="demo"><i data-ic="play"></i>Try a Demo</button>
       <button role="menuitem" data-act="keys"><i data-ic="keyboard"></i>Keyboard shortcuts</button>
       <button role="menuitem" data-act="about"><i data-ic="info"></i>About and supported COBOL</button>
@@ -835,6 +836,8 @@ body[data-motion="reduce"] .reveal, body[data-motion="reduce"] .stepcards li, bo
   <main id="main" tabindex="-1">
     <!-- Workspace -->
     <section class="view" id="vWork" hidden aria-labelledby="workTitle"></section>
+
+    <section class="view" id="vLab" hidden aria-labelledby="title">__LAB_VIEW__</section>
 
     <!-- Assessment -->
     <section class="view" id="vPort" hidden aria-labelledby="portTitle"></section>
@@ -1345,6 +1348,7 @@ window.addEventListener('resize', syncSide);
 /* ================================================================ router */
 const parseHash = () => {
   const [a, b, c] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
+  if (a === 'lab') return { view: 'lab', section: ['repair','challenge','convert','evidence'].includes(b) ? b : null };
   if (a === 'assessment') return { view: 'port' };
   if (['docs', 'agent', 'activity', 'settings'].includes(a)) return { view: 'doc', kind: a };
   return a === 'p' && b ? { view: 'prog', name: b, tab: TABS.includes(c) ? c : null } : { view: 'work' };
@@ -1359,7 +1363,21 @@ function enter(el) { el.classList.remove('enter'); void el.offsetWidth; el.class
 async function route() {
   ['xrefDlg', 'recDlg'].forEach((id) => { const d = $(id); if (d?.open) d.close(); }); /* a page change closes the dialogs left over from the last page */
   const r = parseHash();
+  $('vLab').hidden = r.view !== 'lab';
+  if (r.view === 'lab') $('proofLab').setAttribute('aria-current', 'page'); else $('proofLab').removeAttribute('aria-current');
+  if (r.view !== 'lab' && $('review-dialog').open) $('review-dialog').close('cancel');
   $('vDoc').hidden = r.view !== 'doc';
+  if (r.view === 'lab') {
+    const was = S.view; S.view = 'lab'; S.name = null; closeFloating?.();
+    $('vWork').hidden = true; $('vPort').hidden = true; $('vProg').hidden = true;
+    document.title = 'Proof Lab · Séance'; renderSide();
+    window.activateProofLab?.();
+    if (r.section) {
+      const section = $(r.section);
+      section.focus({ preventScroll: true }); section.scrollIntoView({ block: 'start' });
+    } else if (was !== 'lab') window.scrollTo(0, 0);
+    return;
+  }
   if (r.view === 'doc') {
     const was = S.view; S.view = 'doc'; S.name = null; closeFloating?.();
     $('vProg').hidden = true; $('vWork').hidden = true; $('vPort').hidden = true; renderDoc(r.kind); renderSide();
@@ -1410,7 +1428,7 @@ function paletteItems() {
   items.push({ g: 'Actions', t: 'Check all programs', icon: 'play', run: () => checkAll(), skip: !S.programs.length });
   items.push({ g: 'Actions', t: 'Go to workspace', k: 'G W', icon: 'layers', run: goWork });
   items.push({ g: 'Actions', t: 'Assessment of every program', icon: 'layers', run: goAssessment, skip: !S.programs.length });
-  items.push({ g: 'Actions', t: 'Proof Lab', sub: 'Challenge a translation or convert configuration', icon: 'layers', run: () => { location.href = '/lab'; } });
+  items.push({ g: 'Actions', t: 'Proof Lab', sub: 'Challenge a translation or convert configuration', icon: 'layers', run: () => { location.hash = '#/lab'; } });
   items.push({ g: 'Help', t: 'Try a Demo', sub: 'Load a bundled COBOL example', icon: 'play', run: openDemo });
   items.push({ g: 'Help', t: 'Tutorial', sub: 'Five steps: import, analyze, translate, verify, export', icon: 'compass', run: openTutorial });
   items.push({ g: 'Help', t: 'Documentation', sub: 'What it does, what it runs, the words', icon: 'book', run: () => { location.hash = '#/docs'; } });
@@ -3400,6 +3418,11 @@ function countUp(root) {
 if (window.MutationObserver) new MutationObserver((ms) => { if (ms.every((m) => m.target.closest && m.target.closest('[data-cu]'))) return; clearTimeout(countUp.t); countUp.t = setTimeout(() => countUp(document.querySelector('main')), 40); }).observe(document.querySelector('main'), { childList: true, subtree: true });
 /* ================================================================ start */
 async function init() {
+  if (location.pathname === '/lab') {
+    const section = location.hash.slice(1);
+    const valid = ['repair','challenge','convert','evidence'].includes(section);
+    history.replaceState(null, '', '/#/lab' + (valid ? '/' + section : ''));
+  }
   applyPrefs(); syncSide(); hydrateIcons();
   renderWork();
   try {
@@ -3407,7 +3430,7 @@ async function init() {
     await loadPrograms();
   } catch (e) { $('vWork').hidden = false; $('vWork').innerHTML = `<div class="note bad"><b>Séance could not start.</b><br>${esc(e.message)}</div>`; return; }
   S.loaded = true; renderRuntime(); await route();
-  if (!prefs.tutorialSeen && !navigator.webdriver) setTimeout(openTutorial, 700); /* once; afterwards it is in Settings, under Help */
+  if (S.view !== 'lab' && !prefs.tutorialSeen && !navigator.webdriver) setTimeout(openTutorial, 700); /* once; afterwards it is in Settings, under Help */
 }
 init();
 let staleShown = false;

@@ -3,6 +3,10 @@
 All notable changes to Séance. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 version numbers follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.20]
+
+- Proof Lab, Repair Replay and the COBOL workspace now share one interface, server and navigation.
+
 ## [1.2.19]
 
 - Repair Replay lets judges find two deliberately planted mistakes and apply each repair independently.
