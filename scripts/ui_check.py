@@ -216,6 +216,10 @@ try:
         page.wait_for_selector("[data-ana]", timeout=10000)
         check("the analysis section buttons are a group of toggles, not tabs", page.locator("[data-ana][role=tab]").count() == 0 and page.locator("[role=tab][aria-pressed]").count() == 0)
         check("the status line is read as its own text, not a fixed label", not page.evaluate("() => document.getElementById('statusLine').hasAttribute('aria-label')"))
+        page.goto("http://127.0.0.1:8100/#/settings")
+        page.wait_for_selector("#helpGroup", timeout=10000)
+        levels = page.evaluate("() => [...document.querySelectorAll('#vDoc h1, #vDoc h2, #vDoc h3')].map(h => +h.tagName[1])")
+        check("headings on the settings page never skip a level", all(b - a <= 1 for a, b in zip(levels, levels[1:])) and levels[:1] == [1], levels)
         try:
             from axe_playwright_python.sync_playwright import Axe
         except ImportError:

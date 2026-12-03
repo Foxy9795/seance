@@ -288,7 +288,8 @@
   .field-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; } @media (max-width: 640px) { .field-grid { grid-template-columns: 1fr; } }
   .setting { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); } .setting:last-child { border-bottom: 0; }
   .setting small { display: block; color: var(--muted); }
-  .setting-group > h3 { margin: 6px 0 2px; color: var(--amber-text); font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; }
+  .lvl3, .panel > .head h2.lvl3 { font-size: .95rem; }
+.setting-group > h2 { margin: 6px 0 2px; color: var(--amber-text); font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; }
   .kbd-grid { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; align-items: center; } .kbd-grid h3 { grid-column: 1 / -1; margin-top: 8px; color: var(--amber-text); font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; }
   .hero { display: grid; justify-items: start; gap: 10px; }
   .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } @media (max-width: 700px) { .three { grid-template-columns: 1fr; } }
@@ -1831,7 +1832,7 @@ async function renderOverview() {
   if (!here(name, 'overview')) return;
   const notes = [...(lay.unsupported || []).map((u) => `<div class="note bad"><b>Not runnable yet:</b> ${esc(u)}. The Python marks those statements and the check reports them.</div>`), ...(lay.notes || []).map((n) => `<div class="note warn">${esc(n)}</div>`)];
   const org = (f) => f.lines ? 'Text lines' : 'Fixed-length records';
-  const fileCard = (f) => `<div class="panel"><div class="head"><h3>${f.input && f.output ? 'Updates' : f.input ? 'Reads' : 'Writes'} <span class="mono">${esc(f.assign)}</span></h3><span class="faint sm">${org(f)} · ${f.size} bytes${f.record ? ' · ' + esc(f.record) : ''}</span></div>
+  const fileCard = (f) => `<div class="panel"><div class="head"><h2 class="lvl3">${f.input && f.output ? 'Updates' : f.input ? 'Reads' : 'Writes'} <span class="mono">${esc(f.assign)}</span></h2><span class="faint sm">${org(f)} · ${f.size} bytes${f.record ? ' · ' + esc(f.record) : ''}</span></div>
     <div class="body flush scroll" style="max-height:520px"><table><thead><tr><th>Field</th><th class="num">Bytes</th><th>Type</th></tr></thead><tbody>${f.fields.map((x) => `<tr${x.name === 'FILLER' ? ' class="filler"' : ''}><td class="mono" style="white-space:nowrap">${esc(x.name)}</td><td class="num">${x.start}–${x.end}</td><td class="muted">${esc(fieldType(x))}</td></tr>`).join('')}</tbody></table></div></div>`;
   const real = lay.files.filter((f) => f.fields.length);
   el.innerHTML = `${notes.join('')}
@@ -1857,8 +1858,8 @@ async function renderCode() {
       <span class="row" style="gap:2px"><button class="icon-btn sm" data-fs="-0.5" aria-label="A− smaller code text" title="Smaller text">A−</button><button class="icon-btn sm" data-fs="0.5" aria-label="A+ larger code text" title="Larger text">A+</button></span></div>
     ${gaps.length ? `<div class="note bad" style="margin-bottom:12px"><b>${plural(gaps.length, 'statement')} could not be translated.</b> Each stops the check at its COBOL line, so the check fails there instead of passing quietly: ${gaps.slice(0, 8).map((g) => `<a href="#" data-line="${g[1]}">line ${g[1]}</a>`).join(', ')}</div>` : ''}
     <div class="cols">
-      <div class="panel"><div class="codehead"><div class="row"><h3>${job ? 'JCL' : 'COBOL'}</h3><select id="cobolFile" aria-label="Which program" ${Object.keys(files).length < 2 ? 'hidden' : ''}>${Object.keys(files).map((k) => `<option value="${esc(k)}">${k ? esc(k) + ' (called)' : esc(p.program_id || 'Main program')}</option>`).join('')}</select></div><div class="row"><span class="faint sm" id="cobolInfo"></span><button class="icon-btn sm" data-copy="cobol" aria-label="Copy the source" title="Copy">${ic('copy', 15)}</button></div></div><div class="code" id="cobolPane" tabindex="0" aria-label="${job ? 'JCL' : 'COBOL'} source"></div></div>
-      <div class="panel"><div class="codehead"><h3>${job ? 'Python' : 'Python'}</h3><div class="row" id="pyTools"></div></div><div id="pyPane"></div></div>
+      <div class="panel"><div class="codehead"><div class="row"><h2 class="lvl3">${job ? 'JCL' : 'COBOL'}</h2><select id="cobolFile" aria-label="Which program" ${Object.keys(files).length < 2 ? 'hidden' : ''}>${Object.keys(files).map((k) => `<option value="${esc(k)}">${k ? esc(k) + ' (called)' : esc(p.program_id || 'Main program')}</option>`).join('')}</select></div><div class="row"><span class="faint sm" id="cobolInfo"></span><button class="icon-btn sm" data-copy="cobol" aria-label="Copy the source" title="Copy">${ic('copy', 15)}</button></div></div><div class="code" id="cobolPane" tabindex="0" aria-label="${job ? 'JCL' : 'COBOL'} source"></div></div>
+      <div class="panel"><div class="codehead"><h2 class="lvl3">${job ? 'Python' : 'Python'}</h2><div class="row" id="pyTools"></div></div><div id="pyPane"></div></div>
     </div>
     <div class="legend"><span><i style="background:rgba(233,168,62,.4)"></i>Line you picked</span><span><i style="background:var(--warn)"></i>Never reached by the saved runs</span><span><i style="background:rgba(255,143,126,.45)"></i>Not translated</span>${job ? '' : '<span>Click a Python line to find its COBOL line.</span>'}</div>`;
   const paneCobol = (key) => {
@@ -2638,21 +2639,21 @@ function fillSettings() {
   const row = (label, hint, control) => `<div class="setting"><label><b>${label}</b>${hint ? `<small>${hint}</small>` : ''}</label>${control.replace(/^<(select|input)/, `<$1 aria-label="${label.replace(/"/g, '&quot;')}"`)}</div>`;
   const samples = S.programs.filter((p) => p.sample).length;
   $('setBody').innerHTML = `
-    <div class="setting-group"><h3>Appearance</h3>
+    <div class="setting-group"><h2>Appearance</h2>
       ${row('Density', 'Compact fits more rows on screen.', sel('density', [['comfortable', 'Comfortable'], ['compact', 'Compact']]))}
       ${row('Text size', '', sel('textSize', [[13, 'Small'], [14, 'Default'], [16, 'Large'], [18, 'Extra large']]))}
       ${row('Animation', 'Turn off movement and fades.', sel('motion', [['system', 'Follow my system'], ['reduce', 'Reduce']]))}</div>
-    <div class="setting-group"><h3>Code</h3>
+    <div class="setting-group"><h2>Code</h2>
       ${row('Code text size', '', sel('codeSize', [[11, '11 px'], [12.5, '12.5 px'], [14, '14 px'], [16, '16 px']]))}
       ${row('Wrap long lines', '', chk('wrap'))}
       ${row('Mark lines no saved run reaches', 'Shown in the COBOL pane after a check.', chk('coverage'))}</div>
-    <div class="setting-group"><h3>Checking</h3>
+    <div class="setting-group"><h2>Checking</h2>
       ${row('Random runs per check', `Default is ${S.about.defaults.rounds}. More runs find rarer differences but take longer.`, `<input type="number" data-pref="rounds" min="5" max="${max}" value="${prefs.rounds || S.about.defaults.rounds}">`)}
       ${row('Ask before deleting a program', '', chk('confirmDelete'))}</div>
-    <div class="setting-group"><h3>Workspace</h3>
+    <div class="setting-group"><h2>Workspace</h2>
       ${row('Default view', '', sel('view', [['list', 'List'], ['cards', 'Cards']]))}
       ${row('Default order', '', sel('sort', [['name', 'Name'], ['status', 'Needs attention first'], ['recent', 'Last checked'], ['lines', 'Lines compared']]))}</div>
-    <div class="setting-group" id="helpGroup"><h3>Help</h3>
+    <div class="setting-group" id="helpGroup"><h2>Help</h2>
       ${row('Tutorial', 'The five-step walk through: import, analyze, translate, verify, export.', '<button class="btn" id="setTour">Start The Tutorial</button>')}
       ${row('Documentation', 'What Séance does, what it can run, and the words it uses.', '<a class="btn" href="#/docs">Open Documentation</a>')}
       ${row('AI agent setup', 'Use Séance from Kiro or any MCP agent.', '<a class="btn" href="#/agent">Open AI Agent</a>')}

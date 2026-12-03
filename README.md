@@ -279,7 +279,7 @@ python scripts\stress_nist.py --fetch     # then: python scripts\stress_nist.py 
 python scripts\fuzz_functions.py --rounds 5   # intrinsic functions against GnuCOBOL on random arguments
 python scripts\check_rules.py             # the submission and steering rules
 python scripts\stress_translate.py --fetch run_fundamental   # then: ... run_fundamental --workers 4  (see docs/STRESS.md)
-python scripts\ui_check.py                # 48 checks that drive the real UI in Edge, on a throwaway copy on port 8100 (your workspace is not touched); needs pip install -e ".[dev]"
+python scripts\ui_check.py                # 49 checks that drive the real UI in Edge, on a throwaway copy on port 8100 (your workspace is not touched); needs pip install -e ".[dev]"
 python scripts\shots.py                   # screenshots of every main screen into build\shots
 ```
 
