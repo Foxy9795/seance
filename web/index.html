@@ -813,7 +813,6 @@ body[data-motion="reduce"] .reveal, body[data-motion="reduce"] .stepcards li, bo
   <div class="dlg-foot"><button class="btn" data-close>Cancel</button><button class="btn primary lg" id="addGo">Add And Translate</button></div>
 </dialog>
 
-<!-- Guide hub -->
 
 <!-- Settings -->
 <dialog id="tutDlg" aria-labelledby="tutTitle" class="tut"><div class="tut-art" id="tutArt" aria-hidden="true"></div><div class="tut-body"><p class="eyebrow" id="tutStep"></p><h2 id="tutTitle"></h2><p id="tutText"></p><div class="tut-extra" id="tutExtra"></div></div>
@@ -2674,7 +2673,7 @@ $('setBody').addEventListener('click', async (e) => {
 $('setReset').addEventListener('click', () => { prefs = { ...DEFAULTS, guideSeen: true }; try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch { /* ignore */ } applyPrefs(); syncSide(); openSettings(); if (S.view === 'work') renderWork(); });
 function openKeys() {
   const g = (t, rows) => `<h3>${t}</h3>` + rows.map(([k, d]) => `<span>${k.split(' ').map((x) => (x === '+' ? '+' : `<kbd>${x}</kbd>`)).join(' ')}</span><span class="muted">${d}</span>`).join('');
-  $('keysBody').innerHTML = g('Anywhere', [[`${MOD} K`, 'Search programs and actions'], ['/', 'Search programs and actions'], ['A', 'Add a program'], ['G W', 'Go to the workspace'], [`${MOD} B`, 'Show or hide the program list'], ['?', 'This list'], ['Esc', 'Close a dialog, menu or the tour']])
+  $('keysBody').innerHTML = g('Anywhere', [[`${MOD} K`, 'Search programs and actions'], ['/', 'Search programs and actions'], ['A', 'Add a program'], ['G W', 'Go to the workspace'], [`${MOD} B`, 'Show or hide the program list'], ['?', 'This list'], ['Esc', 'Close a dialog, menu or the tutorial']])
     + g('In a program', [['1 – 6', 'Overview, Code, Analysis, Check, Try Input, Test Data'], ['R', 'Run the check'], ['[ ]', 'Previous or next program'], [`${MOD} S`, 'Save the Python (in the Code tab)'], ['← →', 'Move between tabs when a tab has focus']])
     + g('In the search', [['↑ ↓', 'Move'], ['Enter', 'Open']]);
   $('keysDlg').showModal();

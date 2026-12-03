@@ -1,10 +1,10 @@
-"""The sample library: programs that ship with Séance so the guide can show a real check.
+"""The sample library: programs that ship with Séance so a real check can be shown without your own COBOL.
 
 They are not part of the workspace. Loading one copies it in as an ordinary program (COBOL, saved test data and
 Python) marked with legacy/<name>/.sample, so it can be edited, checked and deleted like your own, and all samples
 can be removed in one step.
 
-    samples/catalog.json              what the guide offers
+    samples/catalog.json              the list of samples
     samples/<name>/legacy/            the COBOL (or the JCL of a job), its copybooks and called programs
     samples/<name>/fixtures/          recorded runs of the real COBOL
     samples/<name>/migrated.py        the Python that matches it
@@ -28,7 +28,7 @@ def _load() -> dict:
 
 
 def catalog(root: Path = ROOT) -> dict:
-    """The groups and samples the guide shows, each with whether it is already in the workspace."""
+    """The groups and samples in the library, each with whether it is already in the workspace."""
     data = _load()
     have = set(program_names(root)) | _job_names(root)
     for s in data["samples"]:
