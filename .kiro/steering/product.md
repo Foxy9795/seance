@@ -12,7 +12,7 @@ The proof is the product. Code generation alone is not.
 
 ## Stack
 - Python 3.12, `hypothesis` for property-based tests, `pytest`.
-- Backend: FastAPI. Frontend: one static HTML file with vanilla JS (no build step).
+- Backend: FastAPI. Frontend: static HTML for the COBOL workspace and Proof Lab, with vanilla JS, local assets and no build step.
 - Legacy runtime: GnuCOBOL (`cobc`), invoked through a small MCP server so Kiro can run the original program.
 
 ## Style
