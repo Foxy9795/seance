@@ -79,7 +79,7 @@ def audit(page, name, scope=None):
         return check.violations.map(v => ({rule: v.id, elements: v.nodes.map(n => n.target)}));
     }""", scope)
     print(f"AXE {name}: {json.dumps(issues)}", flush=True)
-    if name in {"empty workspace", "demo dialog", "check tab, failed demo", "Settings", "documentation", "Proof Lab", "Proof Lab review"}:
+    if name in {"empty workspace", "demo dialog", "check tab, failed demo", "Settings", "documentation", "Proof Lab", "Proof Lab review", "Evidence Bench"}:
         check(f"no axe WCAG A/AA violations in {name}", not issues, issues or "")
 
 
@@ -206,6 +206,51 @@ try:
                          "result": lab.locator("#output").text_content()}])
         check("provider review is shown as untrusted plain text",
               lab.locator("#review-output").inner_text() == "<b>Advisory only</b>" and not lab.locator("#review-output b").count())
+
+        lab.locator("#inspect-output").click()
+        check("output review carries over the exact Kubernetes and Compose text",
+              lab.locator("#bench-source").input_value() == lab.locator("#source").input_value()
+              and lab.locator("#bench-candidate").input_value() == lab.locator("#output").text_content())
+        lab.locator("#bench-run").click()
+        lab.wait_for_function("'Match' === document.querySelector('#bench-status').textContent.slice(0,5)")
+        check("equivalent Compose output matches within structural scope",
+              "not run" in lab.locator("#bench-scope").inner_text())
+        lab.locator("#bench-example").click()
+        check("loading another pair clears the old receipt", lab.locator("#bench-receipt").is_hidden())
+        lab.locator("#bench-run").click()
+        lab.wait_for_selector("#bench-table")
+        diff_text = lab.locator("#bench-table").inner_text()
+        check("field-level evidence distinguishes changed types, values, and removals",
+              all(v in diff_text for v in ("/allowBackorders", "/revision", "/statuses/", "Type changed", "Removed")))
+        with lab.expect_download() as proof:
+            lab.locator("#bench-receipt").click()
+        redacted = json.loads(proof.value.path().read_text(encoding="utf-8"))
+        check("receipt binds both files but contains no paths or values",
+              not redacted["matched"] and redacted["differences"] == 4
+              and all(len(redacted[k]) == 64 for k in ("source_sha256","candidate_sha256"))
+              and "/revision" not in str(redacted) and "order-received" not in str(redacted))
+        audit(lab, "Evidence Bench", "#evidence")
+        save_shot(lab, "evidence-bench.png")
+        lab.locator("#bench-candidate").fill("bad:\n  - [")
+        check("editing input immediately invalidates stale proof", lab.locator("#bench-receipt").is_hidden())
+        lab.locator("#bench-run").click()
+        lab.wait_for_function("document.querySelector('#bench-status').classList.contains('error')")
+        check("malformed input has no false match or receipt", lab.locator("#bench-report").is_hidden())
+        lab.locator("#scenario-panel summary").click()
+        lab.locator("#loan-amount").fill("0.03")
+        lab.locator("#loan-rate").fill("0")
+        lab.locator("#loan-months").fill("2")
+        lab.locator("#run-scenario").click()
+        lab.wait_for_function("document.querySelector('#scores h3')?.textContent === 'Your scenario'")
+        loan = lab.locator("#scores").inner_text()
+        check("custom scenario exposes the real one-cent mismatch",
+              "$0.01 monthly payment" in loan and "$0.02 monthly payment" in loan)
+        lab.locator("#loan-months").fill("0")
+        lab.locator("#run-scenario").click()
+        lab.wait_for_function("document.querySelector('#scores')?.textContent.includes('division by zero')")
+        check("custom zero term catches a crash without crashing the lab",
+              "Legacy error status" in lab.locator("#scores").inner_text() and lab.locator("#receipt").is_visible())
+
         lab.set_viewport_size({"width": 390, "height": 844})
         save_shot(lab, "proof-lab-mobile.png")
         check("Proof Lab does not overflow on mobile", lab.evaluate("document.documentElement.scrollWidth === window.innerWidth"))

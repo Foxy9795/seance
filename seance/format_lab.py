@@ -263,6 +263,17 @@ def _size(text: str) -> int:
         raise FormatLabError("An invalid Unicode character cannot be converted.") from exc
 
 
+def parse(kind: str, text: str):
+    """Parse a portable value without requiring a conversion target."""
+    if kind not in _FORMATS:
+        raise FormatLabError("Choose JSON, YAML, or TOML.")
+    if _size(text) > MAX_BYTES:
+        raise FormatLabError(f"Input exceeds the {MAX_BYTES // 1000} KB limit.")
+    value = _read(kind, text)
+    _validate(value)
+    return value
+
+
 def convert(source: str, target: str, text: str) -> dict:
     """Return output and verification evidence, or refuse an unverified conversion."""
     if source not in _FORMATS or target not in _FORMATS:

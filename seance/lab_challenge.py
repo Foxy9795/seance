@@ -19,7 +19,16 @@ CASES = [
 ]
 
 
-def run() -> dict:
+def scenario(cents: int, rate: int, months: int) -> dict:
+    if not (0 <= cents <= 999_999_999 and 0 <= rate <= 99_999 and 0 <= months <= 999):
+        raise ValueError("Loan scenario is outside the bundled program's field sizes.")
+    return run([("Your scenario", f"{cents // 100:,}.{cents % 100:02d} principal; "
+                  f"{rate // 100}.{rate % 100:02d}% annual rate; {months} months.",
+                  "CUSTOM  ", cents, rate, months)])
+
+
+def run(cases=None) -> dict:
+    cases = CASES if cases is None else cases
     if not cobc_available():
         raise LegacyRuntimeError("Install GnuCOBOL to run the live loan challenge. Format conversions do not need it.")
     source = ROOT / "samples" / "loan"
@@ -30,7 +39,7 @@ def run() -> dict:
         model = get_model("loan", root)
         exe = compile_legacy("loan", root)
         versions = [SimpleNamespace(**runpy.run_path(str(source / name))) for name in ("naive.py", "migrated.py")]
-        for label, explanation, loan_id, cents, rate, months in CASES:
+        for label, explanation, loan_id, cents, rate, months in cases:
             record = f"{loan_id}{cents:09d}{rate:05d}{months:03d}"
             case = typed_case(model, {"INPUT.DAT": [record]}, [])
             original = run_cobol(exe, model, case, timeout=10)
@@ -45,7 +54,8 @@ def run() -> dict:
                     and not attempt["error"] and attempt["console"] == cobol["console"])})
             rows.append({"label": label, "explanation": explanation, "input": record, "cobol": cobol,
                          "first_draft": attempts[0], "checked_port": attempts[1]})
-    return {"scope": "Three curated records. CRLF is normalized to LF. No provider or personal data was used.",
+    return {"scope": (f"{len(rows)} test record{'s' if len(rows) != 1 else ''}; CRLF normalized to LF. "
+                      "No request was sent to an AI provider."),
             "rows": rows, "source_hashes": {
                 path.relative_to(source).as_posix(): hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
                 for path in (source / "legacy" / "loan.cbl", source / "legacy" / "INREC.cpy",

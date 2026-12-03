@@ -3,6 +3,11 @@
 All notable changes to Séance. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 version numbers follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.18]
+
+- Compare existing or edited artifacts side by side with exact field-level evidence and redacted receipts.
+- Run your own bounded loan scenario through real COBOL and both shipped Python ports.
+
 ## [1.2.17]
 
 - Added Proof Lab and a live COBOL-versus-Python loan challenge with downloadable evidence.

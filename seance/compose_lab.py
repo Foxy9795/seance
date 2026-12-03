@@ -233,6 +233,18 @@ def _model(manifest):
     return {"services": {name: container}}
 
 
+def comparison_models(manifest: str, artifact: str):
+    """Return bounded parsed structures for side-by-side review."""
+    expected = _model(manifest)
+    docs = _documents(artifact)
+    if len(docs) != 1 or type(docs[0]) is not dict:
+        raise ComposeLabError("Enter one Docker Compose mapping.")
+    from .format_lab import _validate
+
+    _validate(docs[0])
+    return expected, docs[0]
+
+
 def verify(manifest: str, artifact: str) -> dict:
     """Compare Compose YAML structurally against the conservative mapping; never deploy."""
     expected = _model(manifest)

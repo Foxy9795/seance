@@ -949,6 +949,16 @@ class LabConversion(BaseModel):
     text: str = Field(min_length=1, max_length=120_000)
 
 
+class LabEvidence(LabConversion):
+    candidate: str = Field(min_length=1, max_length=120_000)
+
+
+class LoanScenario(BaseModel):
+    cents: int = Field(strict=True, ge=0, le=999_999_999)
+    rate: int = Field(strict=True, ge=0, le=99_999)
+    months: int = Field(strict=True, ge=0, le=999)
+
+
 class LabReview(BaseModel):
     provider: Literal["openai", "anthropic"]
     confirmation: Literal[True]
@@ -980,6 +990,26 @@ def lab_convert(payload: LabConversion):
                 "filename": f"converted.{payload.target}"}
     except (compose_lab.ComposeLabError, format_lab.FormatLabError) as exc:
         raise HTTPException(422, str(exc)) from None
+
+
+@app.post("/api/lab/evidence")
+def lab_evidence(payload: LabEvidence):
+    from . import compose_lab, format_lab, lab_evidence as evidence
+
+    try:
+        return evidence.review(payload.source, payload.target, payload.text, payload.candidate)
+    except (evidence.FormatEvidenceError, compose_lab.ComposeLabError, format_lab.FormatLabError) as exc:
+        raise HTTPException(422, str(exc)) from None
+
+
+@app.post("/api/lab/scenario")
+def lab_scenario(payload: LoanScenario):
+    from .lab_challenge import scenario
+
+    try:
+        return scenario(payload.cents, payload.rate, payload.months)
+    except LegacyRuntimeError as exc:
+        raise HTTPException(503, str(exc)) from None
 
 
 @app.post("/api/lab/review")
