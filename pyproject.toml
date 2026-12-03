@@ -17,6 +17,7 @@ dependencies = [
     "hypothesis>=6.100",
     "pytest>=8",
     "mcp>=1.9,<2",
+    "PyYAML>=6.0.2,<7",
 ]
 keywords = ["cobol", "migration", "gnucobol", "mainframe", "differential-testing", "property-based-testing"]
 classifiers = [

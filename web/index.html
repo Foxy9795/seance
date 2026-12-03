@@ -705,6 +705,7 @@ body[data-motion="reduce"] .reveal, body[data-motion="reduce"] .stepcards li, bo
   .top #runtimeBtn, .top #infoBtn { width:28px; justify-content:center; padding:0; }
   .top #addBtn { width:36px; padding:0; }
   .top .grow { min-width:0; }
+  #proofLab { display:none; }
   #toasts { left:10px; right:10px; width:auto; }
   .review-intro { padding:13px; } .review-tile { padding:9px 8px; min-height:65px; } .review-tile span { font-size:.82rem; }
   #workPrograms .hide-phone { display:none; } #workPrograms td { white-space:normal; overflow-wrap:anywhere; } #workPrograms .status { white-space:normal; align-items:flex-start; }
@@ -772,6 +773,7 @@ body[data-motion="reduce"] .reveal, body[data-motion="reduce"] .stepcards li, bo
   <a class="brand" href="#/" aria-label="Séance, workspace"><span id="logo" aria-hidden="true"><svg class="seance-mark" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#223242"/><path d="M7.5 23V13a8.5 8.5 0 0 1 17 0v3" fill="none" stroke="#f2b95f" stroke-width="2.5" stroke-linecap="round"/><path d="m14 21 4 4 8.5-8.5" fill="none" stroke="#7cddbb" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Séance<small id="verTag"></small></a>
   <button class="searchbtn" id="palOpen" aria-label="Search programs, actions, features and help" aria-haspopup="dialog" title="Search programs, actions, features and help (Ctrl+K)"><i data-ic="search"></i><span>Search programs, actions, features and help</span><kbd>Ctrl K</kbd></button>
   <div class="grow"></div>
+  <a class="btn" id="proofLab" href="/lab" title="Try the migration and conversion lab">Proof Lab</a>
   <div class="menu-wrap">
     <button class="pill" id="runtimeBtn" data-menu="runtimeMenu" aria-haspopup="true" aria-expanded="false"><span class="dot" id="runtimeDot"></span><span id="runtimeText">Checking runtime</span></button>
     <div class="menu" id="runtimeMenu" role="menu" hidden>
@@ -797,13 +799,14 @@ body[data-motion="reduce"] .reveal, body[data-motion="reduce"] .stepcards li, bo
         <dt>Test Data</dt><dd>your own input files, the saved test sets, and output from your own mainframe</dd></dl>
       <h4>The words</h4>
       <p><b>Spirit matched</b>: every byte is the same. <b>Spirit restless</b>: they differ, and the Python is what to fix. <b>Coverage</b>: how many COBOL statements the saved runs reach.</p>
-      <p class="faint">A file too big for the page (several GB)? Run <code>python -m seance bigcheck PROGRAM FILE</code>. Nothing you add leaves this machine.</p>
+      <p class="faint">A file too big for the page (several GB)? Run <code>python -m seance bigcheck PROGRAM FILE</code>. COBOL verification is local. Only text you explicitly approve in the Proof Lab is sent to an optional provider.</p>
     </div>
   </div>
   <div class="menu-wrap">
     <button class="icon-btn" id="helpBtn" data-menu="helpMenu" aria-haspopup="true" aria-expanded="false" aria-label="Help" title="Help"><i data-ic="help" data-size="18"></i></button>
     <div class="menu" id="helpMenu" role="menu" hidden>
       <button role="menuitem" data-act="docs"><i data-ic="book"></i>Documentation</button>
+      <button role="menuitem" data-href="/lab" id="proofLabMenu"><i data-ic="layers"></i>Proof Lab</button>
       <button role="menuitem" data-act="demo"><i data-ic="play"></i>Try a Demo</button>
       <button role="menuitem" data-act="keys"><i data-ic="keyboard"></i>Keyboard shortcuts</button>
       <button role="menuitem" data-act="about"><i data-ic="info"></i>About and supported COBOL</button>
@@ -1407,6 +1410,7 @@ function paletteItems() {
   items.push({ g: 'Actions', t: 'Check all programs', icon: 'play', run: () => checkAll(), skip: !S.programs.length });
   items.push({ g: 'Actions', t: 'Go to workspace', k: 'G W', icon: 'layers', run: goWork });
   items.push({ g: 'Actions', t: 'Assessment of every program', icon: 'layers', run: goAssessment, skip: !S.programs.length });
+  items.push({ g: 'Actions', t: 'Proof Lab', sub: 'Challenge a translation or convert configuration', icon: 'layers', run: () => { location.href = '/lab'; } });
   items.push({ g: 'Help', t: 'Try a Demo', sub: 'Load a bundled COBOL example', icon: 'play', run: openDemo });
   items.push({ g: 'Help', t: 'Tutorial', sub: 'Five steps: import, analyze, translate, verify, export', icon: 'compass', run: openTutorial });
   items.push({ g: 'Help', t: 'Documentation', sub: 'What it does, what it runs, the words', icon: 'book', run: () => { location.hash = '#/docs'; } });

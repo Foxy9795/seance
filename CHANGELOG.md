@@ -3,6 +3,12 @@
 All notable changes to Séance. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 version numbers follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.17]
+
+- Added Proof Lab and a live COBOL-versus-Python loan challenge with downloadable evidence.
+- Added checked JSON, YAML and portable TOML conversions and a structural Kubernetes-to-Compose conversion.
+- Added optional, explicitly confirmed OpenAI and Claude reviews that cannot modify or execute code.
+
 ## [1.2.16]
 
 - A workbench shows the next migration step and remembers recently opened programs and tabs.

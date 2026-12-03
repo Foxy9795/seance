@@ -942,3 +942,67 @@ def _page_build() -> str:
 def index():
     html = (ROOT / "web" / "index.html").read_text(encoding="utf-8").replace("__SESSION_TOKEN__", app.state.token).replace("__BUILD__", _page_build())
     return HTMLResponse(html, headers={"Cache-Control": "no-store"})
+
+class LabConversion(BaseModel):
+    source: Literal["json", "yaml", "toml", "kubernetes"]
+    target: Literal["json", "yaml", "toml", "compose"]
+    text: str = Field(min_length=1, max_length=120_000)
+
+
+class LabReview(BaseModel):
+    provider: Literal["openai", "anthropic"]
+    confirmation: Literal[True]
+    source: str = Field(min_length=1, max_length=120_000)
+    result: str = Field(min_length=1, max_length=120_000)
+
+
+@app.get("/api/lab/catalog")
+def lab_catalog():
+    from .compose_lab import SAMPLE
+    from .model_review import status
+
+    return {"kubernetes": SAMPLE, "runtime": cobc_available(), **status()}
+
+
+@app.post("/api/lab/convert")
+def lab_convert(payload: LabConversion):
+    from . import compose_lab, format_lab
+
+    try:
+        if (payload.source, payload.target) == ("kubernetes", "compose"):
+            result = compose_lab.convert(payload.text)
+            return {**result, "scope": "Mapped deployment settings only; no container was started.",
+                    "filename": "compose.yaml"}
+        if payload.source == "kubernetes" or payload.target == "compose":
+            raise HTTPException(422, "Use Kubernetes with Docker Compose, or choose two data formats.")
+        result = format_lab.convert(payload.source, payload.target, payload.text)
+        return {**result, "scope": "Reparsed output and compared data values and types; formatting is not preserved.",
+                "filename": f"converted.{payload.target}"}
+    except (compose_lab.ComposeLabError, format_lab.FormatLabError) as exc:
+        raise HTTPException(422, str(exc)) from None
+
+
+@app.post("/api/lab/review")
+def lab_review(payload: LabReview):
+    from . import model_review
+
+    try:
+        return model_review.review(payload.provider, {"source": payload.source, "result": payload.result})
+    except model_review.ModelReviewError as exc:
+        raise HTTPException(exc.status_code, str(exc)) from None
+
+
+@app.post("/api/lab/challenge")
+def lab_challenge():
+    from .lab_challenge import run
+
+    try:
+        return run()
+    except LegacyRuntimeError as exc:
+        raise HTTPException(503, str(exc)) from None
+
+
+@app.get("/lab", response_class=HTMLResponse)
+def lab_page():
+    html = (ROOT / "web" / "lab.html").read_text(encoding="utf-8").replace("__SESSION_TOKEN__", app.state.token)
+    return HTMLResponse(html, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})

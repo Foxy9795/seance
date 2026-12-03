@@ -48,7 +48,7 @@ for name in ("loan", "payroll"):
 for f in ("pyproject.toml",):
     if (SRC / f).exists():
         shutil.copy(SRC / f, T / f)
-env = dict(os.environ, PYTHONPATH=str(T))
+env = dict(os.environ, PYTHONPATH=os.pathsep.join(filter(None, (str(T), os.environ.get("PYTHONPATH")))))
 srv = subprocess.Popen([sys.executable, "-m", "seance", "serve", "--no-browser", "--port", str(PORT)], cwd=T, env=env,
                        stdout=subprocess.DEVNULL, stderr=open(T / "server.log", "w"))
 results = []
@@ -79,7 +79,7 @@ def audit(page, name, scope=None):
         return check.violations.map(v => ({rule: v.id, elements: v.nodes.map(n => n.target)}));
     }""", scope)
     print(f"AXE {name}: {json.dumps(issues)}", flush=True)
-    if name in {"empty workspace", "demo dialog", "check tab, failed demo", "Settings", "documentation"}:
+    if name in {"empty workspace", "demo dialog", "check tab, failed demo", "Settings", "documentation", "Proof Lab", "Proof Lab review"}:
         check(f"no axe WCAG A/AA violations in {name}", not issues, issues or "")
 
 
@@ -143,6 +143,86 @@ try:
         popup.wait_for(state="hidden")
         check("Escape closes the demo and returns focus", page.evaluate("document.activeElement.id") == "tryDemo")
         check("just opening the demo does not add files", not api("/api/programs")["programs"])
+
+
+        # Proof Lab is separate from the user's COBOL workspace. Provider calls here are intercepted.
+        lab = b.new_context(viewport={"width": 1360, "height": 900}, accept_downloads=True).new_page()
+        lab_errors = []
+        lab.on("pageerror", lambda e: lab_errors.append(str(e)))
+        calls = []
+        def fake_catalog(route):
+            real = route.fetch().json()
+            for provider in real["providers"]:
+                provider["configured"] = True
+            route.fulfill(json=real)
+        def fake_review(route):
+            calls.append(route.request.post_data_json)
+            route.fulfill(json={"provider": "openai", "model": "mock-model", "review": "<b>Advisory only</b>"})
+        lab.route("**/api/lab/catalog", fake_catalog)
+        lab.route("**/api/lab/review", fake_review)
+        lab.goto(URL)
+        lab.locator("#proofLab").click()
+        lab.wait_for_url("**/lab")
+        check("Proof Lab is reachable from the workbench", lab.locator("h1").inner_text() == "Proof Lab")
+        lab.locator("#hero-run").click()
+        lab.wait_for_selector("#receipt")
+        challenge = lab.locator("#challenge-status").inner_text()
+        check("live three-way challenge separates matching and failing cases", "First draft: 1/3" in challenge and "Séance port: 3/3" in challenge, challenge)
+        rounding = lab.locator("#scores .case").nth(1)
+        check("rounding mismatch shows a one-cent difference and highlights the bytes", rounding.locator("mark").count() > 0
+              and "$0.01 monthly payment" in rounding.inner_text() and "$0.02 monthly payment" in rounding.inner_text())
+        with lab.expect_download() as receipt:
+            lab.locator("#receipt").click()
+        evidence = json.loads(receipt.value.path().read_text(encoding="utf-8"))
+        check("downloaded receipt has all three cases and code hashes", len(evidence["rows"]) == 3 and len(evidence["source_hashes"]) == 5)
+        audit(lab, "Proof Lab")
+        save_shot(lab, "proof-lab-challenge.png")
+        for conversion in ("json:yaml", "json:toml", "yaml:json", "yaml:toml", "toml:json", "toml:yaml", "kubernetes:compose"):
+            lab.locator("#route").select_option(conversion)
+            lab.locator("#example").click()
+            lab.locator("#convert-run").click()
+            lab.wait_for_selector("#output", state="visible")
+            check("Proof Lab converts and checks " + conversion, "Checks passed" in lab.locator("#result-status").inner_text())
+        check("Compose result calls out no live deployment", "no container was started" in lab.locator("#result-scope").inner_text())
+        with lab.expect_download() as artifact:
+            lab.locator("#artifact").click()
+        check("Compose output download uses the right filename", artifact.value.suggested_filename == "compose.yaml")
+        lab.locator("#review").click()
+        modal = lab.get_by_role("dialog")
+        modal.wait_for()
+        check("AI review displays the exact two artifacts and waits for approval",
+              modal.locator("#preview-source").text_content() == lab.locator("#source").input_value()
+              and modal.locator("#preview-result").text_content() == lab.locator("#output").text_content()
+              and not calls)
+        audit(lab, "Proof Lab review", "#review-dialog")
+        lab.keyboard.press("Escape")
+        modal.wait_for(state="hidden")
+        check("dismissing confirmation sends nothing", not calls)
+        lab.locator("#review").click()
+        modal.get_by_role("button", name="Send for review").click()
+        lab.locator("#review-output").wait_for()
+        check("confirmation sends only the exact shown source and result",
+              calls == [{"provider": "openai", "confirmation": True, "source": lab.locator("#source").input_value(),
+                         "result": lab.locator("#output").text_content()}])
+        check("provider review is shown as untrusted plain text",
+              lab.locator("#review-output").inner_text() == "<b>Advisory only</b>" and not lab.locator("#review-output b").count())
+        lab.set_viewport_size({"width": 390, "height": 844})
+        save_shot(lab, "proof-lab-mobile.png")
+        check("Proof Lab does not overflow on mobile", lab.evaluate("document.documentElement.scrollWidth === window.innerWidth"))
+        lab.locator("#route").select_option("json:toml")
+        lab.locator("#source").fill('{"revision": null}')
+        lab.locator("#convert-run").click()
+        lab.wait_for_function("document.querySelector('#conversion-status').classList.contains('error')")
+        check("unsupported input refuses conversion and clears previous evidence",
+              lab.locator("#results").is_hidden() and "null" in lab.locator("#conversion-status").inner_text().lower())
+        check("Proof Lab has no browser script errors", not lab_errors, lab_errors)
+        lab.goto(URL)
+        lab.locator("#helpBtn").click()
+        lab.locator("#proofLabMenu").click()
+        lab.wait_for_url("**/lab")
+        check("mobile users can find Proof Lab in the Help menu", lab.locator("h1").inner_text() == "Proof Lab")
+        lab.context.close()
+
 
         def drop(files):
             payload = [{"name": n, "b64": __import__("base64").b64encode(d).decode()} for n, d in files]

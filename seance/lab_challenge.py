@@ -1,0 +1,59 @@
+"""Run curated counterexamples against shipped code only, outside the user's workspace."""
+from __future__ import annotations
+
+import hashlib
+import runpy
+import shutil
+import tempfile
+from pathlib import Path
+from types import SimpleNamespace
+
+from .cases import run_cobol, run_python
+from .recorder import ROOT, LegacyRuntimeError, cobc_available, compile_legacy, get_model
+from .scenario import typed_case
+
+CASES = [
+    ("Control", "A zero-rate loan with an exact division.", "CONTROL ", 120000, 0, 12),
+    ("Rounding", "A half-cent payment tests the rounding rule.", "ROUNDING", 3, 0, 2),
+    ("Zero term", "An invalid loan tests the legacy error path.", "ZEROTERM", 120000, 0, 0),
+]
+
+
+def run() -> dict:
+    if not cobc_available():
+        raise LegacyRuntimeError("Install GnuCOBOL to run the live loan challenge. Format conversions do not need it.")
+    source = ROOT / "samples" / "loan"
+    rows = []
+    with tempfile.TemporaryDirectory(prefix="seance_challenge_") as work:
+        root = Path(work)
+        shutil.copytree(source / "legacy", root / "legacy" / "loan")
+        model = get_model("loan", root)
+        exe = compile_legacy("loan", root)
+        versions = [SimpleNamespace(**runpy.run_path(str(source / name))) for name in ("naive.py", "migrated.py")]
+        for label, explanation, loan_id, cents, rate, months in CASES:
+            record = f"{loan_id}{cents:09d}{rate:05d}{months:03d}"
+            case = typed_case(model, {"INPUT.DAT": [record]}, [])
+            original = run_cobol(exe, model, case, timeout=10)
+            cobol = _output(original)
+            if not cobol["record"]:
+                raise LegacyRuntimeError("The shipped COBOL did not produce its expected output. No score was recorded.")
+            attempts = []
+            for variant in versions:
+                attempt = _output(run_python(variant, case, limit=5))
+                attempts.append({**attempt, "matched": bool(
+                    attempt["record"] == cobol["record"] and attempt["return_code"] == cobol["return_code"]
+                    and not attempt["error"] and attempt["console"] == cobol["console"])})
+            rows.append({"label": label, "explanation": explanation, "input": record, "cobol": cobol,
+                         "first_draft": attempts[0], "checked_port": attempts[1]})
+    return {"scope": "Three curated records. CRLF is normalized to LF. No provider or personal data was used.",
+            "rows": rows, "source_hashes": {
+                path.relative_to(source).as_posix(): hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+                for path in (source / "legacy" / "loan.cbl", source / "legacy" / "INREC.cpy",
+                             source / "legacy" / "OUTREC.cpy", source / "naive.py", source / "migrated.py")
+            }}
+
+
+def _output(result) -> dict:
+    output = result.outputs.get("OUTPUT.DAT", b"").replace(b"\r\n", b"\n")
+    return {"record": output.decode("ascii") if output else "", "return_code": result.return_code,
+            "error": result.error, "console": result.stdout}
