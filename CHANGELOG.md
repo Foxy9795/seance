@@ -3,6 +3,11 @@
 All notable changes to Séance. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 version numbers follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.19]
+
+- Repair Replay lets judges find two deliberately planted mistakes and apply each repair independently.
+- Run 16 fresh, seeded cases against real COBOL and download a receipt for the exact candidate and run.
+
 ## [1.2.18]
 
 - Compare existing or edited artifacts side by side with exact field-level evidence and redacted receipts.

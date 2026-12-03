@@ -27,7 +27,7 @@ def scenario(cents: int, rate: int, months: int) -> dict:
                   "CUSTOM  ", cents, rate, months)])
 
 
-def run(cases=None) -> dict:
+def run(cases=None, *, trusted_candidate: str | None = None) -> dict:
     cases = CASES if cases is None else cases
     if not cobc_available():
         raise LegacyRuntimeError("Install GnuCOBOL to run the live loan challenge. Format conversions do not need it.")
@@ -38,13 +38,18 @@ def run(cases=None) -> dict:
         shutil.copytree(source / "legacy", root / "legacy" / "loan")
         model = get_model("loan", root)
         exe = compile_legacy("loan", root)
-        versions = [SimpleNamespace(**runpy.run_path(str(source / name))) for name in ("naive.py", "migrated.py")]
+        selected = source / "migrated.py"
+        if trusted_candidate is not None:
+            # The only caller is Repair Replay, which derives this from bundled source and fixed flags.
+            selected = root / "candidate.py"
+            selected.write_text(trusted_candidate, encoding="utf-8", newline="\n")
+        versions = [SimpleNamespace(**runpy.run_path(str(path))) for path in (source / "naive.py", selected)]
         for label, explanation, loan_id, cents, rate, months in cases:
             record = f"{loan_id}{cents:09d}{rate:05d}{months:03d}"
             case = typed_case(model, {"INPUT.DAT": [record]}, [])
             original = run_cobol(exe, model, case, timeout=10)
             cobol = _output(original)
-            if not cobol["record"]:
+            if not cobol["record"] or cobol["return_code"] or cobol["error"]:
                 raise LegacyRuntimeError("The shipped COBOL did not produce its expected output. No score was recorded.")
             attempts = []
             for variant in versions:

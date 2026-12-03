@@ -21,6 +21,18 @@ dialog{border:1px solid var(--border);border-radius:.6rem;padding:1.25rem;width:
 .evidence-table code{font:.84rem/1.5 var(--mono);overflow-wrap:anywhere}.evidence-table thead{background:var(--paper)}
 .loan-fields{display:flex;gap:.8rem;flex-wrap:wrap;margin:.8rem 0}.loan-fields>div{flex:1 1 9rem}.loan-fields input{width:100%;padding:.45rem;color:var(--ink);border:1px solid #859aaf;border-radius:.4rem;min-height:44px}
 @media(max-width:720px){.evidence-grid{grid-template-columns:1fr}.evidence-table table{font-size:.86rem}}
+#repair{border-top:4px solid #326e65;scroll-margin-top:1rem}
+.repair-controls{border:1px solid var(--border);border-radius:.4rem;margin:1rem 0;padding:.6rem .9rem .8rem}
+.repair-controls legend{font-weight:650;padding:0 .35rem}
+.repair-flags{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.repair-flags label{display:flex;align-items:flex-start;gap:.55rem;min-height:46px;padding:.45rem 0;margin:0}
+.repair-flags small{display:block;font-weight:400;color:var(--muted)}
+.repair-flags input{inline-size:1.1rem;block-size:1.1rem;flex:none}
+.repair-seed{max-width:8rem;min-height:44px;border:1px solid #859aaf;border-radius:.4rem;padding:.4rem}
+.repair-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.repair-rule-list{padding-inline-start:1.2rem}
+.repair-filter{display:flex;align-items:center;gap:.45rem;margin:0;min-height:44px}
+@media(max-width:720px){.repair-flags,.repair-two{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -29,7 +41,7 @@ dialog{border:1px solid var(--border);border-radius:.6rem;padding:1.25rem;width:
 <a class="product" href="/"><span aria-hidden="true">↪</span>Séance</a><a href="/">COBOL workspace</a>
 </div></header>
 <section class="hero" aria-labelledby="title"><div class="frame">
-<div><h1 id="title">Proof Lab</h1><p>Convert code and configuration without losing the behavior that matters. Run both sides, inspect what changed, and keep a record of what was actually checked.</p><div class="actions"><button class="btn primary" id="hero-run">Run the loan challenge</button><a class="btn" href="#convert">Choose a converter</a><a class="btn" href="#evidence">Compare artifacts</a></div></div>
+<div><h1 id="title">Proof Lab</h1><p>Convert code and configuration without losing the behavior that matters. Run both sides, inspect what changed, and keep a record of what was actually checked.</p><div class="actions"><a class="btn primary" href="#repair" id="hero-repair">Try Repair Replay</a><button class="btn" id="hero-run">Run the loan challenge</button><a class="btn" href="#convert">Choose a converter</a><a class="btn" href="#evidence">Compare artifacts</a></div></div>
 <div aria-hidden="true">
 <svg viewBox="0 0 400 218" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M48 38h77l57 66h163M48 176h77l57-64h163M48 107h297" stroke="#93adc6" stroke-width="2"/>
@@ -41,6 +53,25 @@ dialog{border:1px solid var(--border);border-radius:.6rem;padding:1.25rem;width:
 </svg></div>
 </div></section>
 <main id="main" class="frame">
+<section class="section" id="repair" tabindex="-1" aria-labelledby="repair-title">
+<h2 id="repair-title">Repair Replay</h2>
+<p>Two bugs were planted in this Python port. Run both versions, turn on the repairs one at a time, and see which records change. Then try 16 new cases against the original COBOL.</p>
+<fieldset class="repair-controls"><legend>Candidate repairs</legend>
+<div class="repair-flags">
+<label><input type="checkbox" id="repair-rounding"><span>Round the payment to cents<small>Preserve how COBOL rounds a half-cent payment.</small></span></label>
+<label><input type="checkbox" id="repair-status"><span>Return the legacy error status<small>An invalid loan must produce an error record, not a normal one.</small></span></label>
+</div></fieldset>
+<div class="actions"><button class="btn primary" id="repair-run">Run 3 known cases</button>
+<label for="repair-seed" style="margin:0">Seed</label><input id="repair-seed" class="repair-seed" type="number" min="0" max="999999" step="1" value="73019" aria-describedby="seed-help">
+<button class="btn" id="repair-fresh">Run 16 fresh cases</button></div>
+<p class="subtle" id="seed-help">Use the same seed to repeat the same 16 inputs. Use a different seed to generate another set.</p>
+<p id="repair-live" role="status"></p>
+<div id="repair-proof" hidden>
+<div class="scope" id="repair-scope-box"><strong id="repair-score"></strong><p id="repair-scope"></p>
+<details><summary>Which rules ran?</summary><ul class="repair-rule-list" id="repair-rules"></ul></details></div>
+<div class="actions"><button class="btn" id="repair-download">Download replay evidence</button><label class="repair-filter"><input type="checkbox" id="repair-filter">Only show mismatches</label></div>
+<div id="repair-rows" class="scores"></div></div>
+</section>
 <section class="section" id="challenge" tabindex="-1" aria-labelledby="challenge-title">
 <h2 id="challenge-title">Can you trust the first draft?</h2>
 <p>A loan program is ported to Python. The first draft looks reasonable. Watch what happens when both versions meet the same edge cases, with real COBOL as the reference.</p>
@@ -271,6 +302,59 @@ function lane(title, item, reference) {
   node.append(code);
   return node;
 }
+let replay = null;
+let replayRevision = 0;
+function clearReplay() {
+  replayRevision += 1;
+  replay = null; $('repair-proof').hidden = true; $('repair-rows').replaceChildren();
+  status('repair-live','Options changed. Run again to update the score.');
+}
+['repair-rounding','repair-status','repair-seed'].forEach(id => $(id).addEventListener('input',clearReplay));
+function repairRows() {
+  const filtered = replay.rows.filter(r => !$('repair-filter').checked || !r.candidate.matched);
+  $('repair-rows').replaceChildren(...filtered.map(r => {
+    const card = element('article',null,'case'), top = element('header');
+    top.append(element('h3',r.label),element('p',r.explanation),element('code','Input: '+r.input));
+    const lanes = element('div',null,'repair-two');
+    lanes.append(lane('COBOL reference',r.cobol),lane('Python candidate',r.candidate,r.cobol));
+    card.append(top,lanes); return card;
+  }));
+  if (!filtered.length) $('repair-rows').append(element('p','No mismatches in this run.'));
+}
+async function runReplay(fresh) {
+  const seedInput = $('repair-seed');
+  if (fresh && (!seedInput.value || !seedInput.checkValidity())) {
+    status('repair-live','Enter a whole seed from 0 to 999999.',true); seedInput.focus(); return;
+  }
+  if ($('repair-run').disabled) return;
+  const revision = ++replayRevision;
+  const data = {rounding:$('repair-rounding').checked,error_status:$('repair-status').checked,
+                seed:fresh ? Number(seedInput.value) : null};
+  replay = null; $('repair-proof').hidden = true;
+  $('repair-run').disabled = $('repair-fresh').disabled = true;
+  status('repair-live','Running the Python candidate and real COBOL…');
+  try {
+    const result = await request('/api/lab/repair',data);
+    if (revision !== replayRevision) return;
+    replay = result;
+    const score = result.matches + '/' + result.rows.length + ' cases matched';
+    const suite = result.seed === null ? 'Known cases' : 'Generated cases, seed '+result.seed;
+    write('repair-score',score + ' · ' + suite); status('repair-live',score + '.');
+    write('repair-scope',result.scope);
+    $('repair-scope-box').classList.toggle('warn',result.matches !== result.rows.length);
+    $('repair-rules').replaceChildren(...result.rules.map(r => element('li',
+      (r.enabled ? r.after : r.before) + ' (COBOL lines ' + r.cobol_lines.join(', ') + ').')));
+    $('repair-filter').checked = false;
+    repairRows(); $('repair-proof').hidden = false;
+  } catch(e) { if (revision === replayRevision) status('repair-live',e.message,true); }
+  finally { $('repair-run').disabled = $('repair-fresh').disabled = false; }
+}
+$('repair-run').addEventListener('click',() => runReplay(false));
+$('repair-fresh').addEventListener('click',() => runReplay(true));
+$('repair-filter').addEventListener('change',() => { if (replay) repairRows(); });
+$('repair-download').addEventListener('click',() => {
+  if (replay) download('seance-repair-replay.json',JSON.stringify(replay,null,2),'application/json');
+});
 function renderChallenge(row) {
   const root = element('article',null,'case'), header = element('header');
   header.append(element('h3',row.label),element('p',row.explanation),element('code','Input: '+row.input));

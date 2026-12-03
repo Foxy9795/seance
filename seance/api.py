@@ -953,6 +953,13 @@ class LabEvidence(LabConversion):
     candidate: str = Field(min_length=1, max_length=120_000)
 
 
+class RepairReplay(BaseModel):
+    model_config = {"extra": "forbid"}
+    rounding: bool = Field(strict=True)
+    error_status: bool = Field(strict=True)
+    seed: int | None = Field(default=None, strict=True, ge=0, le=999_999)
+
+
 class LoanScenario(BaseModel):
     cents: int = Field(strict=True, ge=0, le=999_999_999)
     rate: int = Field(strict=True, ge=0, le=99_999)
@@ -1000,6 +1007,16 @@ def lab_evidence(payload: LabEvidence):
         return evidence.review(payload.source, payload.target, payload.text, payload.candidate)
     except (evidence.FormatEvidenceError, compose_lab.ComposeLabError, format_lab.FormatLabError) as exc:
         raise HTTPException(422, str(exc)) from None
+
+
+@app.post("/api/lab/repair")
+def lab_repair(payload: RepairReplay):
+    from .repair_replay import replay
+
+    try:
+        return replay(payload.rounding, payload.error_status, payload.seed)
+    except LegacyRuntimeError as exc:
+        raise HTTPException(503, str(exc)) from None
 
 
 @app.post("/api/lab/scenario")

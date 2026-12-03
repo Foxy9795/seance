@@ -79,7 +79,7 @@ def audit(page, name, scope=None):
         return check.violations.map(v => ({rule: v.id, elements: v.nodes.map(n => n.target)}));
     }""", scope)
     print(f"AXE {name}: {json.dumps(issues)}", flush=True)
-    if name in {"empty workspace", "demo dialog", "check tab, failed demo", "Settings", "documentation", "Proof Lab", "Proof Lab review", "Evidence Bench"}:
+    if name in {"empty workspace", "demo dialog", "check tab, failed demo", "Settings", "documentation", "Proof Lab", "Proof Lab review", "Evidence Bench", "Repair Replay"}:
         check(f"no axe WCAG A/AA violations in {name}", not issues, issues or "")
 
 
@@ -177,6 +177,42 @@ try:
         check("downloaded receipt has all three cases and code hashes", len(evidence["rows"]) == 3 and len(evidence["source_hashes"]) == 5)
         audit(lab, "Proof Lab")
         save_shot(lab, "proof-lab-challenge.png")
+        lab.locator("#hero-repair").click()
+        lab.wait_for_url("**/lab#repair")
+        check("Repair Replay can be opened from the lab hero", lab.locator("#repair-title").is_visible())
+        lab.locator("#repair-run").click()
+        lab.wait_for_function("document.querySelector('#repair-score').textContent.startsWith('1/3')")
+        check("initial score is based on two real divergences", lab.locator("#repair-rows .bad").count() == 2)
+        lab.locator("#repair-filter").check()
+        check("mismatch filter keeps both failures but hides the passing control", lab.locator("#repair-rows article").count() == 2)
+        lab.locator("#repair-rounding").check()
+        check("changing a repair removes stale evidence", lab.locator("#repair-proof").is_hidden())
+        lab.locator("#repair-run").click()
+        lab.wait_for_function("document.querySelector('#repair-score').textContent.startsWith('2/3')")
+        check("rounding repair closes only the rounding mismatch",
+              "Zero term" in lab.locator("#repair-rows article").filter(has=lab.locator(".bad")).inner_text())
+        lab.locator("#repair-status").check()
+        lab.locator("#repair-run").click()
+        lab.wait_for_function("document.querySelector('#repair-score').textContent.startsWith('3/3')")
+        audit(lab, "Repair Replay", "#repair")
+        lab.locator("#repair-seed").fill("318")
+        lab.locator("#repair-fresh").click()
+        lab.wait_for_function("document.querySelector('#repair-score').textContent.startsWith('16/16')")
+        check("seeded run verifies sixteen fresh cases", "seed 318" in lab.locator("#repair-score").inner_text())
+        with lab.expect_download() as replay_file:
+            lab.locator("#repair-download").click()
+        replay_report = json.loads(replay_file.value.path().read_text(encoding="utf-8"))
+        check("downloaded replay names the selected rules, seed and code fingerprint",
+              replay_report["seed"] == 318 and replay_report["rounding"] and replay_report["error_status"]
+              and len(replay_report["candidate_sha256"]) == 64 and len(replay_report["rows"]) == 16)
+        lab.locator("#repair-filter").check()
+        check("no mismatches filter has a useful empty state", "No mismatches" in lab.locator("#repair-rows").inner_text())
+        save_shot(lab, "repair-replay.png")
+        lab.locator("#repair-seed").fill("1000000")
+        lab.locator("#repair-fresh").click()
+        check("invalid seed never shows a stale result", "whole seed" in lab.locator("#repair-live").inner_text()
+              and lab.locator("#repair-proof").is_hidden())
+
         for conversion in ("json:yaml", "json:toml", "yaml:json", "yaml:toml", "toml:json", "toml:yaml", "kubernetes:compose"):
             lab.locator("#route").select_option(conversion)
             lab.locator("#example").click()
