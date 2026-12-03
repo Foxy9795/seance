@@ -36,7 +36,9 @@ shutil.copy(SRC / "samples" / "catalog.json", T / "samples" / "catalog.json")
 for f in ("pyproject.toml",):
     if (SRC / f).exists():
         shutil.copy(SRC / f, T / f)
-env = dict(os.environ, PYTHONPATH=str(T))
+sys.path.insert(0, str(SRC))
+from seance.recorder import cobol_env  # noqa: E402  the throwaway copy has no tools/, so hand it the repo's GnuCOBOL (bundled or on PATH)
+env = dict(cobol_env(), PYTHONPATH=str(T))
 srv = subprocess.Popen([sys.executable, "-m", "seance", "serve", "--no-browser", "--port", "8100"], cwd=T, env=env,
                        stdout=subprocess.DEVNULL, stderr=open(T / "server.log", "w"))
 results = []

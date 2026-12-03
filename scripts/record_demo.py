@@ -38,7 +38,9 @@ for d in ("legacy", "migrated", "fixtures"):
 for f in ("pyproject.toml",):
     if (SRC / f).exists():
         shutil.copy(SRC / f, T / f)
-env = dict(os.environ, PYTHONPATH=str(T))
+sys.path.insert(0, str(SRC))
+from seance.recorder import cobol_env  # noqa: E402  the throwaway copy has no tools/, so hand it the repo's GnuCOBOL (bundled or on PATH)
+env = dict(cobol_env(), PYTHONPATH=str(T))
 
 # key: (caption, narration)
 S = {
