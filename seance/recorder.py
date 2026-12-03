@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 from functools import lru_cache
@@ -86,10 +87,48 @@ def _prepare(model: ProgramModel, out_dir: Path) -> Path:
     return prepared
 
 
+# System routines of GnuCOBOL 3.1.2 (`cobc --list-system`) that run a command or change files and folders on this computer.
+RISKY_CALLS = ("SYSTEM", "CBL_GC_FORK", "CBL_DELETE_FILE", "CBL_DELETE_DIR", "CBL_COPY_FILE", "CBL_RENAME_FILE", "CBL_CREATE_DIR",
+               "CBL_CHANGE_DIR", "CBL_CREATE_FILE", "CBL_OPEN_FILE", "CBL_WRITE_FILE", "C$CHDIR", "C$COPY", "C$DELETE", "C$MAKEDIR")
+_RISKY_RX = re.compile(r"""\bCALL\s+["'](%s)["']""" % "|".join(re.escape(n) for n in RISKY_CALLS), re.IGNORECASE)
+_SOURCE_SUFFIXES = {".cbl", ".cob", ".cobol", ".cpy", ".copy"}
+
+
+def risky_calls(src_dir: Path) -> list[tuple[str, int, str]]:
+    """Every literal CALL of a command-running or file-changing routine in a program's folder, as (file, line, routine).
+    Comment lines are skipped. A CALL through a data name (CALL WS-NAME) cannot be seen here."""
+    found = []
+    for f in sorted(src_dir.rglob("*")):
+        if not f.is_file() or f.suffix.lower() not in _SOURCE_SUFFIXES:
+            continue
+        for n, line in enumerate(f.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+            if len(line) > 6 and line[6] in "*/":  # fixed-format comment
+                continue
+            m = _RISKY_RX.search(line.split("*>")[0])  # free-format comment
+            if m:
+                found.append((f.name, n, m.group(1).upper()))
+    return found
+
+
+def refuse_risky_calls(program: str, src_dir: Path) -> None:
+    """Running the COBOL runs it with your rights, so a program that CALLs SYSTEM can do anything you can.
+    Refuse it unless the person has said they trust the source (SEANCE_ALLOW_SYSTEM_CALLS=1)."""
+    if os.environ.get("SEANCE_ALLOW_SYSTEM_CALLS") == "1":
+        return
+    found = risky_calls(src_dir)
+    if found:
+        f, n, name = found[0]
+        more = f" (and {len(found) - 1} more)" if len(found) > 1 else ""
+        raise LegacyRuntimeError(
+            f"{program} calls {name} at line {n} of {f}{more}. Running it would run that on this computer, with your rights, "
+            "so Séance will not run it. If you wrote or reviewed this source and trust it, set SEANCE_ALLOW_SYSTEM_CALLS=1 and try again.")
+
+
 def compile_legacy(program: str, root: Path = ROOT) -> Path:
     """Compile the program, and every program it CALLs as a module next to it (found through COB_LIBRARY_PATH)."""
-    model = get_model(program, root)
     src_dir = root / "legacy" / program
+    refuse_risky_calls(program, src_dir)
+    model = get_model(program, root)
     exe = root / "build" / program / f"{program}{'.exe' if os.name == 'nt' else ''}"
     exe.parent.mkdir(parents=True, exist_ok=True)
     newest = _newest(src_dir)
