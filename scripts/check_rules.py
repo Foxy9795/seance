@@ -146,8 +146,30 @@ def steering() -> list[Result]:
     return out
 
 
+def docs() -> list[Result]:
+    """The files the documentation tells people to run or open must exist (a deleted script was still in the README)."""
+    rx = re.compile(r"(?<![\w/.:-])((?:scripts|docs|samples|tests)[\\/][\w./\\-]*\.(?:py|ps1|md|json|cbl|yml))")
+    # docs/review/ records what existed when each review was written; it is history, not instructions
+    pages = [ROOT / n for n in ("README.md", "CONTRIBUTING.md", "SECURITY.md")] + [p for p in sorted((ROOT / "docs").rglob("*.md")) if "review" not in p.relative_to(ROOT).parts]
+    missing = []
+    for page in pages:
+        if not page.is_file():
+            continue
+        for n, line in enumerate(page.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+            if "http" in line and "](" in line and not rx.search(line.split("](")[0]):
+                continue  # a link line whose only path is inside the URL
+            for m in rx.finditer(line):
+                rel = m.group(1).replace("\\", "/")
+                if "<" in rel or "*" in rel or "NAME" in rel or rel.startswith("docs/review/"):
+                    continue
+                if not (ROOT / rel).exists():
+                    missing.append(f"{page.relative_to(ROOT).as_posix()}:{n} names {rel}")
+    msg = "; ".join(missing[:6]) + (f" (and {len(missing) - 6} more)" if len(missing) > 6 else "") if missing else f"{len(pages)} pages checked"
+    return [("FAIL" if missing else "PASS", "the files the documentation names exist", msg)]
+
+
 def run() -> list[Result]:
-    return kiroween() + steering()
+    return kiroween() + steering() + docs()
 
 
 def main(argv: list[str] | None = None) -> int:
