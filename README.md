@@ -42,7 +42,12 @@ python -m venv .venv
 Any `cobc` already on PATH also works; on Linux or macOS, install GnuCOBOL 3.1.2 with your package manager.
 Séance runs from the folder you cloned: that folder is its workspace, so install it in place (`pip install -e .`), not into
 another environment. `seance` with no arguments lists the commands. The workspace starts empty. The first time you open the app, a short tutorial explains the five steps (it reopens under Settings, Help). Add your own COBOL by dropping
-files on the page, or load a demo with `python -m seance samples load loan`.
+files on the page or select **Try a Demo**. A demo loads a bundled program, two Python implementations and saved
+test data into your workspace. It will not replace your own program of the same name.
+
+**One-minute live demo:** Choose **Try a Demo → Load Loan Demo**, then **Run Check**. Run it again with the
+**Hand-written port (floats)** selected to see how a failing port differs. To load it from a shell:
+`python -m seance samples load loan`.
 
 ## The App
 
@@ -60,7 +65,8 @@ Lists and menus are the app's own, so they look and behave the same everywhere a
 
 **Workspace.** Totals, filters by result (matched, restless, needs attention, not checked) and by kind (indexed, SQL, CICS,
 JCL, CALL ...), sorting, list or cards, and **Check All** with progress. Tick rows to check or delete several programs at
-once, or use the menu at the end of a row.
+once, or use the menu at the end of a row. The **Migration review** panel filters the list to the programs that need attention,
+have not been checked, or currently match. Pin a program from its three-dot menu to keep it first in the workspace and sidebar.
 
 **Assessment** (sidebar, or search for it). One table for everything in the workspace: lines, statements, complexity rating,
 GO TOs, CALLs, files, dead code, translation readiness and the last verdict. Click a heading to sort. Below it, a dependency
@@ -74,17 +80,26 @@ first. Export it as CSV.
 | **Overview** | Every file it reads, writes or updates with its record layout, and a line-numbered description generated from the COBOL. For a job: its steps, programs and data sets. |
 | **Code** | COBOL beside Python, including the programs it CALLs. Click a Python line to find its COBOL line. Lines no saved run reaches are marked. Edit the Python in place (unsaved edits are kept when you change tab). |
 | **Analysis** | Size and complexity figures; the **paragraph flow** drawn as a graph (PERFORM, GO TO, fall-through, and paragraphs nothing can reach); **business rules** in plain English with their line numbers, exportable as Gherkin; a **data dictionary** with where each field is read and written (CSV); **lineage** from input fields to output fields; and the files, calls, copybooks, SQL tables and CICS resources it depends on. |
-| **Check** | "Spirit Matched" or "Spirit Restless", lines compared, random runs, coverage, a receipt (hashes of the COBOL, the Python and the test data), the smallest failing input and field-by-field differences. A mutation test, and the **history** of every check. |
+| **Check** | "Spirit Matched" or "Spirit Restless", lines compared, random runs, coverage, a receipt (hashes of the COBOL, the Python and the test data), the smallest failing input and field-by-field differences. A mutation test, and the **history** of every check. Search reported differences by file, field or output and switch between saved runs and the random run. |
 | **Try Input** | Type input or replay a saved set; both programs' output side by side. Databases and CICS screens are shown as tables and terminal screens. |
 | **Test Data** | The saved sets, **Record Again**, upload of your own files (ASCII or EBCDIC), and **parallel runs**: give the data a real job read and the output your own mainframe wrote, and the Python is checked against that. Séance also runs GnuCOBOL on the same data and tells you whether it agrees with your mainframe. |
+
+If a random check finds a mismatch, use **Save as Regression** to put its exact inputs in Test Data. Séance runs the original
+COBOL again to record the expected output. After changing the Python, use **Run Saved Tests Only** for a quick retest without
+generating new inputs. Use **Run Check** for both saved and random cases. In **Test Data**, **Verify This Set** compares just
+one saved set against its stored COBOL or mainframe output without replacing the last program-wide report. If test data
+changes after a program-wide check, Séance marks that report out of date.
+
+Use **Code → Translate Again** to preview the changes before applying a replacement. If your saved Python or the COBOL
+changes after the preview, Séance asks you to review it again. **Test Draft** replays saved test data against the preview without replacing the Python or its last report. It does not run new random checks. **Restore Previous Python** previews the backup and swaps
+it with the current version, so neither version is lost.
 
 **Export** gives the Python file, a standalone package with a pytest suite of the saved runs, and the check report as HTML
 (one page to share or print), Markdown or JSON. The business rules export as a `.feature` file. **Settings** covers density,
 text size, animation, code display, random runs per check and the workspace defaults.
 
-**The tutorial.** On first launch, and under Settings, Help at any time: a five-step explanation of how Séance works. Demo programs
-load from the command line (`python -m seance samples load loan`). They become ordinary programs, and they can be deleted one at a
-time or all at once.
+**The tutorial.** On first launch, and under Settings, Help at any time: a five-step explanation of how Séance works. Open the loan or payroll demo from the empty workspace, the Help menu, or search.
+These examples become ordinary workspace programs and can be deleted like your own.
 
 **Find anything.** The command bar (Ctrl K) searches programs, actions and the code itself: type part of a field or
 paragraph name to see every program that uses it, then open **Where Used** for each line that defines, changes or reads it.
@@ -102,7 +117,8 @@ record layout, with CSV export.
 
 ## Sample Library
 
-Fifteen small programs ship in `samples/`, not in your workspace. Load one with `python -m seance samples load NAME`.
+Fifteen programs ship in `samples/`, not in your workspace. The loan and payroll demos can be loaded from the app.
+Load any bundled program with `python -m seance samples load NAME`.
 
 | Group | Samples |
 | --- | --- |
@@ -304,9 +320,9 @@ The tests load the sample library into the workspace for the run and remove it a
   GLOBAL data shared between programs of one file. A program that uses them is accepted; an untranslatable statement raises
   an error naming its line, so the check fails there. `docs/STRESS.md` measures the translator against GnuCOBOL's own test
   programs (165 of 464 usable ones match; the suite is deliberately full of edge cases).
-- `BLANK WHEN ZERO` on a field with a `V` is not matched: GnuCOBOL 3.1.2 gives it an extra byte and an extra decimal digit, which looks
-  like a compiler quirk rather than a rule (`build`-style probe in `CHANGELOG.md` 1.2.11). An indexed file with several record
-  descriptions that share a key name is refused (qualify the name with OF).
+- Unsigned DISPLAY fields with `BLANK WHEN ZERO` and an implied decimal point follow GnuCOBOL 3.1.2, including its extra
+  storage byte where digits follow `V`. Combining `BLANK WHEN ZERO` with `P` scaling in a plain numeric picture is not supported.
+  An indexed file with several record descriptions that share a key name is refused (qualify the name with OF).
 - `seance bigcheck` reads the whole input and both outputs into memory: for a file larger than the machine's memory, split it.
   The commands work on the workspace of the folder Séance is installed in, so run them from there.
 - IMS and the REPORT and SCREEN sections are the main things to add next.
@@ -331,3 +347,12 @@ The tests load the sample library into the workspace for the run and remove it a
 License: MIT.
 
 Séance began as an entry to Kiroween 2026 (Resurrection). The earlier submission notes are in `docs/hackathon/`.
+
+
+### Daily migration work
+
+Start on the dashboard for the suggested next step and recent program tabs. Search by program, ID, description or kind.
+Use **Try Input** to compare matching typed data. After a run, name it and select **Save Test** to replay that exact input
+in future checks. Expected output is always recorded from real COBOL. In **Test Data**, search and filter sets by source, or
+sort by name or size. **Export Handoff** downloads workspace verification status and next steps without attaching your code
+or input data.

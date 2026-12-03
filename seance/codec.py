@@ -29,7 +29,13 @@ def encode(spec, value) -> bytes:
             return raw[-size:].rjust(size, b" ") if size else b""
         return raw[:size].ljust(size, b" ")
     if kind == "edited":
-        return format_edited(Decimal(value), pic, "$", blank_zero).encode(ENC)[:size].ljust(size, b" ")
+        text = format_edited(Decimal(value), pic, "$", blank_zero)
+        if blank_zero and size == len(text) + 1:
+            from .editing import blank_decimal_tail
+
+            if blank_decimal_tail(pic):
+                text += "0" if text.strip() else " "
+        return text.encode(ENC)[:size].ljust(size, b" ")
     value = Decimal(value)
     negative = value.is_signed() and signed
     if usage in ("float", "double"):

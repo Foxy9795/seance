@@ -134,15 +134,29 @@ def bundle(program: str, implementation: str | None = None, root: Path = ROOT) -
     implementation = implementation or f"migrated.{program}"
     model = get_model(program, root)
     module = program
-    impl_src = (root / (implementation.replace(".", "/") + ".py")).read_text(encoding="utf-8-sig")
+    import hashlib
+
+    from .programs import last_check
+
+    impl_bytes = (root / (implementation.replace(".", "/") + ".py")).read_bytes()
+    impl_src = impl_bytes.decode("utf-8-sig")
     report_md = root / "build" / "reports" / f"{implementation.replace('.', '_')}.md"
     report_json = root / "build" / "reports" / f"{implementation.replace('.', '_')}.json"
-    verdict = ""
-    if report_json.exists():
+    verdict = "No current Séance check is included. Run the bundled tests to verify this copy."
+    include_report = False
+    status = last_check(implementation, root)
+    if status:
         r = json.loads(report_json.read_text(encoding="utf-8"))
-        rc = r.get("receipt", {})
-        verdict = (f"Last Séance check: **{r.get('verdict')}** ({rc.get('saved_records', 0)} saved records, "
-                   f"{rc.get('random_runs', r.get('random_runs', 0))} random runs).")
+        rc = r.get("receipt") or {}
+        include_report = (status["current"] and "evidence_sha256" in rc
+                          and rc.get("python_sha256") == hashlib.sha256(impl_bytes).hexdigest()[:16])
+        if include_report:
+            scope = "saved tests only" if status["saved_only"] else "saved and generated tests"
+            verdict = (f"Last Séance check: **{r.get('verdict')}** ({scope}; {rc.get('saved_records', 0)} saved records, "
+                       f"{rc.get('random_runs', r.get('random_runs', 0))} random runs).")
+        else:
+            changed = ", ".join(status["changed"]) or "the saved check has incomplete verification details"
+            verdict = f"The last Séance check is not current ({changed}). It is not included as proof for this package."
     folder = f"{program}_python"
     inputs = ", ".join(f.assign for f in model.inputs) or "none"
     outputs = ", ".join(f.assign for f in model.outputs) or "none"
@@ -158,7 +172,7 @@ Migrated from `{model.path.name}` with Séance on {date.today().isoformat()}.
 python run.py
 ```
 
-It reads {inputs} and writes {outputs} in the current folder, byte for byte the way the COBOL did.
+It reads {inputs} and writes {outputs} in the current folder. Use verification results to judge whether it matches the COBOL.
 {"It also reads console input (ACCEPT), one value per line on stdin." if model.all_accepts else ""}
 Set `DD_<NAME>` to point a file elsewhere, for example `DD_{(model.all_files[0].assign if model.all_files else 'INPUT')}=data/today.dat`.
 Python 3.10 or newer, no other packages.
@@ -170,7 +184,7 @@ Python 3.10 or newer, no other packages.
 | `{module}.py` | The program |
 | `seance/` | COBOL data and number rules (records, packed decimal, rounding, truncation, edited pictures) |
 | `run.py` | Runs the program on the files in this folder |
-| `REPORT.md` | The last Séance check, if one was run |
+| `REPORT.md` | The matching check receipt, if available and current |
 """
     suite = _test_suite(program, model, root)
     if suite:
@@ -183,7 +197,7 @@ Python 3.10 or newer, no other packages.
         z.writestr(f"{folder}/seance/__init__.py", '"""COBOL runtime rules used by the migrated program."""\n')
         for name in RUNTIME_FILES:
             z.writestr(f"{folder}/seance/{name}", (Path(__file__).resolve().parent / name).read_text(encoding="utf-8-sig"))
-        if report_md.exists():
+        if include_report and report_md.exists():
             z.writestr(f"{folder}/REPORT.md", report_md.read_text(encoding="utf-8"))
         for name, data in suite.items():
             z.writestr(f"{folder}/{name}", data)

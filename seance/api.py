@@ -15,6 +15,7 @@ import secrets
 import subprocess
 import sys
 from pathlib import Path
+from typing import Literal
 
 from fastapi.exceptions import RequestValidationError
 from fastapi import FastAPI, HTTPException, Request
@@ -30,7 +31,6 @@ from .programs import (
     ProgramError,
     create_program,
     delete_program,
-    draft_python,
     implementations,
     program_info,
     program_names,
@@ -179,7 +179,26 @@ class GoldenData(BaseModel):
 class VerifyRequest(BaseModel):
     program: str
     implementation: str
-    rounds: int = Field(default=config.DEFAULT_ROUNDS, ge=5, le=config.MAX_ROUNDS)
+    rounds: int = Field(default=config.DEFAULT_ROUNDS, ge=0, le=config.MAX_ROUNDS)
+
+    @field_validator("rounds")
+    @classmethod
+    def validate_rounds(cls, rounds: int) -> int:
+        if 0 < rounds < 5:
+            raise ValueError("Use zero for saved tests only, or at least five random runs.")
+        return rounds
+
+
+class VerifySetRequest(BaseModel):
+    program: str
+    implementation: str
+    dataset: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{0,79}$")
+
+
+class SaveRegression(BaseModel):
+    program: str
+    implementation: str
+    key: str = Field(pattern=r"^[0-9a-f]{24}$")
 
 
 def _plain_lines(lines: list[str]) -> list[str]:
@@ -211,6 +230,11 @@ class TryRequest(BaseModel):
     @classmethod
     def _stdin(cls, lines: list[str]) -> list[str]:
         return _plain_lines(lines)
+
+
+class SaveScenario(TryRequest):
+    label: str = Field(min_length=1, max_length=80)
+    source: str = Field(pattern=r"^[0-9a-f]{16}$")
 
 
 class MutateRequest(BaseModel):
@@ -318,6 +342,17 @@ def programs():
     return {"legacy_runtime": cobc_available(), "programs": infos}
 
 
+@app.get("/api/workspace/handoff")
+def download_workspace_handoff():
+    from .handoff import workspace_markdown
+
+    body = workspace_markdown(programs()["programs"])
+    return Response(body, media_type="text/markdown", headers={
+        "Content-Disposition": 'attachment; filename="seance-migration-handoff.md"',
+        "Cache-Control": "no-store",
+    })
+
+
 @app.get("/api/programs/{name}")
 def one_program(name: str):
     """One program, as listed in the workspace. Cheaper than the whole list after a check or an edit."""
@@ -406,13 +441,48 @@ def remove_program(name: str):
     return {"deleted": name}
 
 
-@app.post("/api/programs/{name}/draft")
-async def redraft(name: str):
+class ApplyTranslation(BaseModel):
+    mode: Literal["translate", "restore"] = "translate"
+    fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+@app.get("/api/programs/{name}/draft-preview")
+async def redraft_preview(name: str, mode: Literal["translate", "restore"] = "translate"):
     _require(name)
     if _is_job(name):
         raise HTTPException(400, "A job runs the Python of its programs. Translate those instead.")
-    result = await run_in_threadpool(draft_python, name, ROOT, True)
-    return result
+    from .redraft import DraftError, StaleDraft, preview
+
+    try:
+        return await run_in_threadpool(preview, name, ROOT, mode)
+    except StaleDraft as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except DraftError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@app.post("/api/programs/{name}/draft-check")
+async def check_draft(name: str, request: ApplyTranslation):
+    _require(name)
+    if _is_job(name):
+        raise HTTPException(400, "A job runs the Python of its programs. Test those drafts instead.")
+    payload = request.model_dump_json()
+    return await run_in_threadpool(_run_cli, ["draft-check", name], config.VERIFY_TIMEOUT, payload)
+
+
+@app.post("/api/programs/{name}/draft")
+async def redraft(name: str, request: ApplyTranslation):
+    _require(name)
+    if _is_job(name):
+        raise HTTPException(400, "A job runs the Python of its programs. Translate those instead.")
+    from .redraft import DraftError, StaleDraft, apply
+
+    try:
+        return await run_in_threadpool(apply, name, ROOT, request.mode, request.fingerprint)
+    except StaleDraft as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except DraftError as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
 @app.get("/api/source")
@@ -432,6 +502,7 @@ def source(program: str, implementation: str):
         "migrated": impl_path.read_text(encoding="utf-8-sig"),
         "spec": spec_path.read_text(encoding="utf-8") if spec_path.exists() else "",
         "editable": implementation == f"migrated.{program}",
+        "backup_available": implementation == f"migrated.{program}" and impl_path.with_suffix(".py.bak").is_file(),
     }
 
 
@@ -456,8 +527,9 @@ def save_source(req: SaveSource):
     except SyntaxError as exc:
         raise HTTPException(400, f"Syntax error on line {exc.lineno}: {exc.msg}")
     target = ROOT / "migrated" / f"{req.program}.py"
-    target.parent.mkdir(exist_ok=True)
-    target.write_text(req.code, encoding="utf-8")
+    from .redraft import save_python
+
+    save_python(target, req.code)
     return {"saved": target.relative_to(ROOT).as_posix()}
 
 
@@ -666,6 +738,33 @@ def delete_data(program: str, name: str):
     return {"deleted": name}
 
 
+@app.post("/api/regressions")
+async def save_regression(req: SaveRegression):
+    _require(req.program, req.implementation)
+    if _is_job(req.program):
+        raise HTTPException(400, "Only individual programs currently support saved random failures.")
+    if not cobc_available():
+        raise HTTPException(503, "GnuCOBOL runtime not found")
+    from .regression import UnavailableCapture, promote
+
+    try:
+        return await run_in_threadpool(promote, req.program, req.implementation, req.key, ROOT)
+    except UnavailableCapture as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except (ValueError, LegacyRuntimeError) as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@app.post("/api/verify-set")
+async def run_verify_set(req: VerifySetRequest):
+    _require(req.program, req.implementation)
+    if _is_job(req.program):
+        raise HTTPException(400, "Use Run Saved Tests Only for a JCL job.")
+    return await run_in_threadpool(
+        _run_cli, ["verify-set", req.program, req.dataset, "--impl", req.implementation], config.VERIFY_TIMEOUT
+    )
+
+
 @app.post("/api/verify")
 async def run_verify(req: VerifyRequest):
     _require(req.program, req.implementation)
@@ -770,6 +869,21 @@ async def try_input(req: TryRequest):
         raise HTTPException(503, "GnuCOBOL runtime not found")
     payload = json.dumps({"files": req.files, "stdin": req.stdin, "set": req.set})
     return await run_in_threadpool(_run_cli, ["try", req.program, "--impl", req.implementation], config.COMPARE_TIMEOUT, payload)
+
+
+@app.post("/api/try/save")
+async def save_try_input(req: SaveScenario):
+    _require(req.program, req.implementation)
+    if _is_job(req.program) or req.set:
+        raise HTTPException(400, "Only typed input for a program can be saved as a new test.")
+    if not cobc_available():
+        raise HTTPException(503, "GnuCOBOL runtime not found")
+    from .scenario import save
+
+    try:
+        return await run_in_threadpool(save, req.program, req.label, req.files, req.stdin, req.source, ROOT)
+    except (ValueError, LegacyRuntimeError) as exc:
+        raise HTTPException(400, str(exc)) from exc
 
 
 @app.get("/api/report")

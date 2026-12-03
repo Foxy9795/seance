@@ -53,6 +53,63 @@ def test_two_different_stops_are_not_a_match():
     assert diffs
 
 
+@pytest.mark.parametrize(("expected", "actual", "actual_status", "matches"), [
+    ("libcob: division by zero", "CobolError: sort work area corrupted", 1, False),
+    ("CobolError: unknown stop", "CobolError: unknown stop", 1, False),
+    ("libcob: subscript out of bounds", "CobolError: subscript out of range", 0, False),
+    ("libcob: subscript out of bounds", "CobolError: subscript out of range", 1, True),
+    ("libcob: missing file (status = 35)", "CobolError: file IN-FILE does not exist", 1, True),
+])
+def test_compare_only_matches_known_stops_with_the_same_status(expected, actual, actual_status, matches):
+    from types import SimpleNamespace
+
+    from seance.cases import Result, compare
+
+    diffs, _ = compare(SimpleNamespace(all_files=[]), Result(error=expected, return_code=1),
+                       Result(error=actual, return_code=actual_status))
+    assert (not diffs) is matches
+
+
+def test_python_result_distinguishes_an_uncaught_error_from_normal_exit():
+    from types import SimpleNamespace
+
+    from seance.cases import Case, run_python
+    from seance.rt import CobolError
+
+    def abort(io):
+        io.return_code = 42
+        raise CobolError("fatal error")
+
+    def finish(io):
+        io.return_code = 42
+
+    assert run_python(SimpleNamespace(main=abort), Case()).return_code == 1
+    assert run_python(SimpleNamespace(main=finish), Case()).return_code == 42
+
+
+@pytest.mark.parametrize(("left", "right", "exit_code"), [
+    ({"empty.dat": b""}, {}, 1),
+    ({}, {"empty.dat": b""}, 1),
+    ({"empty.dat": b""}, {"empty.dat": b""}, 0),
+])
+def test_bigcheck_distinguishes_missing_and_empty_output(tmp_path, monkeypatch, capsys, left, right, exit_code):
+    from types import SimpleNamespace
+
+    from seance import cases, cli, recorder
+
+    source = tmp_path / "input.txt"
+    source.write_bytes(b"test\n")
+    model = SimpleNamespace(inputs=[SimpleNamespace(assign="input.txt", organization="line")], all_files=[])
+    monkeypatch.setattr(recorder, "get_model", lambda _: model)
+    monkeypatch.setattr(recorder, "compile_legacy", lambda _: None)
+    monkeypatch.setattr(cases, "run_cobol", lambda *a, **kw: cases.Result(outputs=left))
+    monkeypatch.setattr(cases, "run_python", lambda *a, **kw: cases.Result(outputs=right))
+    assert cli._bigcheck(["example", str(source), "--impl", "seance"]) == exit_code
+    output = capsys.readouterr().out
+    assert ("not written by" in output) is bool(exit_code)
+    assert ("Spirit matched" in output) is not bool(exit_code)
+
+
 def test_windows_line_ends_are_not_doubled():
     from seance.programs import _lf
 

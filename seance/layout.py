@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 
 from .cobol_num import edited_supported
-from .editing import EditError, alpha_edited_ok, parse_numeric
+from .editing import EditError, alpha_edited_ok, blank_decimal_tail, parse_numeric
 
 _PIC_REPEAT = re.compile(r"([9XSVAPZB0*$+\-,./CRDN])\((\d+)\)")
 _ITEM = re.compile(r"^(\d{1,2})\s+([A-Z0-9][A-Z0-9-]*)(?:\s+(.*))?$", re.S | re.I)
@@ -150,6 +150,13 @@ def _numeric_from_pic(item: Item, p: str, tail: str, inherited: str = "") -> Non
         item.sign = _sign_clause(tail) or inherited or "trailing_over"
     if item.usage == "display":
         item.size = item.digits + (1 if item.sign.endswith("_sep") else 0)
+        if item.blank_zero and not item.signed:
+            if "P" in p:
+                raise LayoutError(f"{item.name}: BLANK WHEN ZERO with P scaling is not supported.")
+            # GnuCOBOL 3.1.2 assigns numeric-edited semantics to these
+            # unsigned fields, and adds a storage byte when V has digits after it.
+            item.kind = "edited"
+            item.size += bool(blank_decimal_tail(p))
     elif item.usage == "packed":
         item.size = item.digits // 2 + 1
     elif item.usage in ("binary", "native"):

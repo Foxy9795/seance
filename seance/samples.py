@@ -1,10 +1,10 @@
-"""The sample library: programs that ship with Séance so the guide can show a real check.
+"""The sample library: programs that ship with Séance for running a real check.
 
 They are not part of the workspace. Loading one copies it in as an ordinary program (COBOL, saved test data and
 Python) marked with legacy/<name>/.sample, so it can be edited, checked and deleted like your own, and all samples
 can be removed in one step.
 
-    samples/catalog.json              what the guide offers
+    samples/catalog.json              the catalog
     samples/<name>/legacy/            the COBOL (or the JCL of a job), its copybooks and called programs
     samples/<name>/fixtures/          recorded runs of the real COBOL
     samples/<name>/migrated.py        the Python that matches it
@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import shutil
+from threading import Lock
 from pathlib import Path
 
 from .programs import SAMPLE_MARKER, ProgramError, clear_reports, delete_program, is_sample, program_names
@@ -28,7 +29,7 @@ def _load() -> dict:
 
 
 def catalog(root: Path = ROOT) -> dict:
-    """The groups and samples the guide shows, each with whether it is already in the workspace."""
+    """The sample catalog, with an indication of what is already in the workspace."""
     data = _load()
     have = set(program_names(root)) | _job_names(root)
     for s in data["samples"]:
@@ -61,8 +62,16 @@ def _copy_tree(src: Path, dst: Path) -> None:
     shutil.copytree(src, dst, copy_function=shutil.copy2)  # copy2 keeps file times, so compiled programs stay valid
 
 
+_install_lock = Lock()
+
+
 def install(name: str, root: Path = ROOT) -> dict:
-    """Load a sample and anything it needs (a job needs the programs it runs). Returns what was added."""
+    """Load a sample and its dependencies without replacing an existing workspace program."""
+    with _install_lock:
+        return _install(name, root)
+
+
+def _install(name: str, root: Path) -> dict:
     entries = {s["name"]: s for s in _load()["samples"]}
     if name not in entries:
         raise ProgramError(f"There is no sample named '{name}'.")
@@ -75,6 +84,17 @@ def install(name: str, root: Path = ROOT) -> dict:
             order.append(n)
 
     visit(name)
+    # Preflight all dependencies before writing, including files left without a legacy folder.
+    for n in order:
+        target = root / "legacy" / n
+        if is_sample(n, root):
+            continue
+        if target.exists() or target.is_symlink():
+            raise ProgramError(f"Your workspace already has a program named '{n}'. No demo files were copied.")
+        existing = (root / "fixtures" / n, root / "migrated" / f"{n}.py",
+                    root / "migrated" / f"{n}_naive.py", root / "migrated" / f"{n}.py.bak")
+        if any(p.exists() or p.is_symlink() for p in existing):
+            raise ProgramError(f"Your workspace already has files for '{n}'. No demo files were copied.")
     added, already = [], []
     for n in order:
         target = root / "legacy" / n

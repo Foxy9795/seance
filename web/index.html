@@ -5,33 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="Séance migrates COBOL to Python and proves the Python gives the same answers.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 80 90%27%3E%3Cpath d=%27M40 6C22 6 12 20 12 38v40c0 3 3 4 5 2l6-6 6 6c2 2 4 2 6 0l5-6 5 6c2 2 4 2 6 0l6-6 6 6c2 2 5 1 5-2V38C68 20 58 6 40 6Z%27 fill=%27%23f1ead9%27/%3E%3Ccircle cx=%2730%27 cy=%2738%27 r=%275%27 fill=%27%232a2118%27/%3E%3Ccircle cx=%2750%27 cy=%2738%27 r=%275%27 fill=%27%232a2118%27/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%23223242%22%2F%3E%3Cpath%20d%3D%22M7.5%2023V13a8.5%208.5%200%200%201%2017%200v3%22%20fill%3D%22none%22%20stroke%3D%22%23f2b95f%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22m14%2021%204%204%208.5-8.5%22%20fill%3D%22none%22%20stroke%3D%22%237cddbb%22%20stroke-width%3D%222.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <title>Séance</title>
 <style>
   :root {
     color-scheme: dark;
-    --bg: #0e0c10; --panel: #15131a; --panel2: #1c1921; --sunk: #0a090c; --hover: #24202b;
-    --line: #2a2630; --line2: #3b3643;
-    --text: #ece6dc; --muted: #b0a8b4; --faint: #928a99;
-    --amber: #e9a83e; --amber-text: #eeb04a; --amber-ink: #1f1405;
-    --good: #6fd3ae; --bad: #ff8f7e; --warn: #f2c66d;
-    --good-bg: rgba(111,211,174,.09); --bad-bg: rgba(255,143,126,.10); --warn-bg: rgba(242,198,109,.09);
-    --mono: "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
+    --bg: #10151c; --panel: #161e28; --panel2: #1c2733; --sunk: #0b1118; --hover: #263544;
+    --line: #344454; --line2: #4a5e72;
+    --text: #edf2f7; --muted: #b9c7d4; --faint: #9caec0;
+    --amber: #f2b95f; --amber-text: #ffd28a; --amber-ink: #211608;
+    --good: #7cddbb; --bad: #ffa298; --warn: #f4cb77;
+    --good-bg: rgba(124,221,187,.09); --bad-bg: rgba(255,162,152,.10); --warn-bg: rgba(244,203,119,.09);
+    --mono: "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-    --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
-    --top: 52px; --side: 268px; --code-fs: 12.5px; --pad: 14px;
+    --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --heading: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    --top: 52px; --side: 268px; --code-fs: 13px; --pad: 14px;
   }
-  html { font-size: 14px; scroll-padding-top: 120px; }
-  * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: #4a4452 transparent; }
+  html { font-size: 15px; scroll-padding-top: 120px; }
+  * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: #50667a transparent; }
   ::-webkit-scrollbar { width: 10px; height: 10px; } ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: #4a4452; border-radius: 6px; border: 2px solid var(--bg); } ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #50667a; border-radius: 6px; border: 2px solid var(--bg); } ::-webkit-scrollbar-corner { background: transparent; }
   html, body { background: var(--bg); }
   body { margin: 0; color: var(--text); font: 1rem/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
   body[data-density=compact] { --pad: 9px; line-height: 1.4; }
   :focus-visible { outline: 2px solid var(--good); outline-offset: 2px; }
   [hidden] { display: none !important; }
   h1, h2, h3, p { margin: 0; } h1, h2, h3 { font-weight: 600; line-height: 1.3; }
-  h1 { font: 600 1.6rem/1.25 var(--serif); letter-spacing: .005em; }
+  h1 { font: 650 1.6rem/1.22 var(--heading); letter-spacing: -.022em; }
   h2 { font-size: 1.05rem; } h3 { font-size: .95rem; }
   a { color: var(--amber-text); }
   code, .mono { font-family: var(--mono); font-size: .9em; }
@@ -67,7 +68,7 @@
   .btn.primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--amber); }
   .btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
   .btn.ghost:hover:not(:disabled) { color: var(--text); border-color: var(--line2); background: transparent; }
-  .btn.danger { background: transparent; color: var(--bad); border-color: rgba(255,143,126,.4); }
+  .btn.danger { background: transparent; color: var(--bad); border-color: rgba(255,162,152,.4); }
   .btn.danger:hover:not(:disabled) { background: var(--bad-bg); border-color: var(--bad); }
   .btn.sm { height: 28px; padding: 0 9px; font-size: .88rem; } .btn.lg { height: 38px; padding: 0 18px; font-size: 1rem; }
   .btn:disabled, .btn[aria-disabled=true] { opacity: .5; cursor: not-allowed; }
@@ -76,7 +77,7 @@
   select, input[type=text], input[type=search], input[type=number], textarea { background: var(--sunk); border: 1px solid var(--line2); border-radius: 6px; }
   select, input[type=text], input[type=search], input[type=number] { height: 32px; padding: 0 10px; }
   select { appearance: none; padding-right: 28px; cursor: pointer; max-width: 100%;
-    background: var(--sunk) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23b0a8b4' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center; }
+    background: var(--sunk) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23b9c7d4' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center; }
   select option { background: var(--panel2); color: var(--text); }
   input[type=number] { width: 72px; text-align: right; }
   input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--good); outline-offset: 0; border-color: var(--good); }
@@ -95,7 +96,7 @@
   .chipbtn:hover { color: var(--text); border-color: var(--muted); } .chipbtn[aria-pressed=true] { color: var(--text); background: var(--panel2); border-color: var(--muted); }
   .chipbtn:focus-visible { outline: 2px solid var(--good); outline-offset: 1px; } .chipbtn b { color: var(--text); font-variant-numeric: tabular-nums; font-weight: 600; }
   .badge { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border: 1px solid var(--line2); border-radius: 4px; color: var(--muted); font-size: .76rem; font-weight: 600; letter-spacing: .02em; white-space: nowrap; }
-  .badge.sample { color: var(--amber-text); border-color: rgba(238,176,74,.45); } .badge.new { color: var(--good); border-color: rgba(111,211,174,.45); }
+  .badge.sample { color: var(--amber-text); border-color: rgba(238,176,74,.45); } .badge.new { color: var(--good); border-color: rgba(124,221,187,.45); }
   .chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px 2px 9px; border: 1px solid var(--line2); border-radius: 6px; font-size: .9rem; background: var(--panel2); }
   .chip .icon-btn { width: 20px; height: 20px; }
 
@@ -112,7 +113,7 @@
 
   /* the page's own lists, so nothing looks like the operating system */
   .dd, .menu.floating { position: fixed; z-index: 90; }
-  .menu.floating { right: auto; top: 0; left: 0; }
+  .menu.floating { right: auto; top: 0; left: 0; overflow:auto; }
   .dd { background: var(--panel2); border: 1px solid var(--line2); border-radius: 8px; padding: 4px; box-shadow: 0 16px 40px rgba(0,0,0,.55); max-height: 300px; overflow: auto; min-width: 120px; }
   .dd-opt { display: flex; align-items: center; gap: 6px; padding: 6px 12px 6px 6px; border-radius: 5px; cursor: pointer; white-space: nowrap; color: var(--muted); }
   .dd-opt.on, .dd-opt:hover { background: var(--hover); color: var(--text); }
@@ -120,7 +121,7 @@
   .dd-opt[aria-disabled=true] { opacity: .45; cursor: not-allowed; }
   .dd-ck { width: 16px; flex: none; color: var(--amber-text); display: inline-flex; }
   select:hover:not(:disabled) { border-color: var(--muted); } select[aria-expanded=true] { border-color: var(--amber); }
-  .selbar { display: flex; width: fit-content; max-width: 100%; align-items: center; justify-content: flex-start; gap: 14px; flex-wrap: wrap; padding: 4px 6px 4px 12px; margin-bottom: 10px; border: 1px solid rgba(233,168,62,.5); background: rgba(233,168,62,.08); border-radius: 8px; }
+  .selbar { display: flex; width: fit-content; max-width: 100%; align-items: center; justify-content: flex-start; gap: 14px; flex-wrap: wrap; padding: 4px 6px 4px 12px; margin-bottom: 10px; border: 1px solid rgba(242,185,95,.5); background: rgba(242,185,95,.08); border-radius: 8px; }
   td.chk, th.chk { width: 36px; padding-right: 0; } td.act, th.act { width: 44px; padding-left: 0; text-align: right; }
   .card { position: relative; } .card .cardtools { position: absolute; top: 8px; right: 8px; display: flex; align-items: center; gap: 2px; }
   .card h3 { padding-right: 70px; }
@@ -166,7 +167,7 @@
   .panel > .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px var(--pad); border-bottom: 1px solid var(--line); min-height: 46px; flex-wrap: wrap; }
   .body { padding: var(--pad); } .body.flush { padding: 0; }
   .note { padding: 9px 12px; border-radius: 6px; border: 1px solid var(--line2); background: var(--panel2); }
-  .note.bad { border-color: rgba(255,143,126,.4); background: var(--bad-bg); } .note.good { border-color: rgba(111,211,174,.4); background: var(--good-bg); } .note.warn { border-color: rgba(242,198,109,.4); background: var(--warn-bg); }
+  .note.bad { border-color: rgba(255,162,152,.4); background: var(--bad-bg); } .note.good { border-color: rgba(124,221,187,.4); background: var(--good-bg); } .note.warn { border-color: rgba(244,203,119,.4); background: var(--warn-bg); }
   .note b:first-child { color: var(--text); }
   .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
   .lede { color: var(--muted); max-width: 74ch; margin-top: 6px; }
@@ -230,7 +231,7 @@
   .sumhead { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 16px; padding: 18px var(--pad) 16px; align-items: start; }
   .sumicon { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; border: 2px solid currentColor; }
   .sumicon.good { color: var(--good); background: var(--good-bg); } .sumicon.bad { color: var(--bad); background: var(--bad-bg); } .sumicon.warn { color: var(--warn); background: var(--warn-bg); }
-  .word { font: 600 1.45rem/1.2 var(--serif); } .word small { font: 500 .93rem var(--sans); color: var(--muted); margin-left: 10px; }
+  .word { font: 600 1.45rem/1.2 var(--heading); } .word small { font: 500 .93rem var(--sans); color: var(--muted); margin-left: 10px; }
   .metrics { display: flex; gap: 8px 28px; flex-wrap: wrap; margin-top: 10px; }
   .metrics b { font-size: 1.15rem; font-variant-numeric: tabular-nums; display: block; line-height: 1.3; } .metrics span { color: var(--faint); font-size: .82rem; }
   .receipt { font: .82rem/1.7 var(--mono); color: var(--muted); padding: 10px var(--pad); word-break: break-all; }
@@ -239,7 +240,7 @@
   .diff { padding: 10px var(--pad); border-bottom: 1px solid var(--line); } .diff:last-child { border-bottom: 0; } .diff .where { font-size: .93rem; margin-bottom: 5px; }
   .pair { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 2px 10px; } .pair > span { color: var(--muted); font-size: .84rem; padding-top: 1px; }
   .pair code { white-space: pre; overflow-x: auto; display: block; font-size: var(--code-fs); }
-  mark { background: rgba(255,143,126,.34); color: var(--text); border-radius: 2px; }
+  mark { background: rgba(255,162,152,.34); color: var(--text); border-radius: 2px; }
   .fields { margin-top: 6px; width: auto; } .fields td, .fields th { padding: 3px 14px 3px 0; border: 0; background: none; position: static; }
   .wisp [class^=m-] { display: none; }
   .wisp[data-mood=calm] .m-calm, .wisp[data-mood=happy] .m-happy { display: block; }
@@ -251,8 +252,8 @@
   .ln { display: flex; white-space: pre; min-width: max-content; padding-right: 14px; border-left: 3px solid transparent; }
   body.wrap .ln { white-space: pre-wrap; min-width: 0; word-break: break-word; } body.wrap .ln i { flex: none; }
   .ln i { font-style: normal; color: #9a92a4; width: 46px; text-align: right; padding-right: 12px; flex: none; user-select: none; }
-  .ln.cm { color: #9a92a4; } .ln.hl { background: rgba(233,168,62,.18); } .ln.gap { background: var(--bad-bg); }
-  body.cov .ln.miss { border-left-color: var(--warn); background: rgba(242,198,109,.07); }
+  .ln.cm { color: #9a92a4; } .ln.hl { background: rgba(242,185,95,.18); } .ln.gap { background: var(--bad-bg); }
+  body.cov .ln.miss { border-left-color: var(--warn); background: rgba(244,203,119,.07); }
   .ln[data-cobol] { cursor: pointer; } .ln[data-cobol]:hover { background: rgba(255,255,255,.04); }
   textarea.code { padding: 8px 10px; resize: none; border: 0; border-radius: 0 0 8px 8px; white-space: pre; }
   body.wrap textarea.code { white-space: pre-wrap; }
@@ -284,7 +285,7 @@
   .dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); flex: none; }
   .dlg-body { padding: 16px 18px; overflow: auto; display: grid; gap: 14px; flex: 1; min-height: 0; align-content: start; }
   .dlg-foot { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); flex: none; flex-wrap: wrap; }
-  .drop { border: 1px dashed #5a5363; border-radius: 8px; padding: 16px; text-align: center; color: var(--muted); } .drop.over { border-color: var(--amber); background: rgba(233,168,62,.07); }
+  .drop { border: 1px dashed #5a5363; border-radius: 8px; padding: 16px; text-align: center; color: var(--muted); } .drop.over { border-color: var(--amber); background: rgba(242,185,95,.07); }
   .field-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; } @media (max-width: 640px) { .field-grid { grid-template-columns: 1fr; } }
   .setting { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); } .setting:last-child { border-bottom: 0; }
   .setting small { display: block; color: var(--muted); }
@@ -295,7 +296,7 @@
   .three > div { padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); } .three b { display: block; margin-bottom: 3px; } .three p { color: var(--muted); font-size: .92rem; }
   .group-title { display: flex; align-items: baseline; gap: 12px; margin: 4px 0 8px; } .group-title p { color: var(--faint); font-size: .88rem; }
   .sample-card { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); min-width: 0; }
-  .sample-card.rec { border-color: rgba(233,168,62,.5); } .sample-card h3 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .sample-card p { color: var(--muted); font-size: .9rem; flex: 1; }
+  .sample-card.rec { border-color: rgba(242,185,95,.5); } .sample-card h3 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .sample-card p { color: var(--muted); font-size: .9rem; flex: 1; }
   .sample-card .row { justify-content: space-between; margin-top: 4px; }
   .sgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
 
@@ -320,7 +321,7 @@
   .rule .rw { font-weight: 600; } .rule ul { margin: 4px 0 0; padding-left: 20px; color: var(--muted); } .rule .oth { margin-top: 6px; color: var(--faint); font-size: .86rem; }
   .barcell { display: inline-block; vertical-align: middle; width: 54px; height: 6px; background: var(--sunk); border-radius: 3px; overflow: hidden; margin-right: 8px; } .barcell i { display: block; height: 100%; background: var(--amber); }
   .tag { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 4px; font-size: .76rem; font-weight: 600; border: 1px solid var(--line2); color: var(--muted); }
-  .tag.good { color: var(--good); border-color: rgba(111,211,174,.4); } .tag.bad { color: var(--bad); border-color: rgba(255,143,126,.45); } .tag.amber { color: var(--amber-text); border-color: rgba(238,176,74,.45); }
+  .tag.good { color: var(--good); border-color: rgba(124,221,187,.4); } .tag.bad { color: var(--bad); border-color: rgba(255,162,152,.45); } .tag.amber { color: var(--amber-text); border-color: rgba(238,176,74,.45); }
   th.sortable { cursor: pointer; user-select: none; } th.sortable:hover { color: var(--text); } th[aria-sort] { color: var(--text); }
   .lineage { display: grid; gap: 8px; padding: var(--pad); } .lineage .lr { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
   .hist td { padding-top: 4px; padding-bottom: 4px; } .spark { display: flex; gap: 3px; align-items: flex-end; height: 22px; } .spark i { width: 7px; border-radius: 1px; background: var(--good); } .spark i.x { background: var(--bad); }
@@ -331,8 +332,8 @@
 
   /* palette */
   dialog#palDlg { --prow: 36px; inset: auto; margin: 0; left: var(--pl, 50%); top: var(--pt, 11vh); width: var(--pw, min(640px, 94vw));
-    max-height: min(72vh, calc(100vh - var(--pt, 11vh) - 16px)); overflow: hidden; border-radius: 10px; border-color: rgba(233,168,62,.6); background: var(--panel);
-    box-shadow: 0 0 0 3px rgba(233,168,62,.13), 0 24px 60px rgba(0,0,0,.55); transform: none; opacity: 1; transition: opacity .1s ease, display .1s allow-discrete, overlay .1s allow-discrete; }
+    max-height: min(72vh, calc(100vh - var(--pt, 11vh) - 16px)); overflow: hidden; border-radius: 10px; border-color: rgba(242,185,95,.6); background: var(--panel);
+    box-shadow: 0 0 0 3px rgba(242,185,95,.13), 0 24px 60px rgba(0,0,0,.55); transform: none; opacity: 1; transition: opacity .1s ease, display .1s allow-discrete, overlay .1s allow-discrete; }
   dialog#palDlg:not([open]) { opacity: 0; }
   @starting-style { dialog#palDlg[open] { opacity: 1; transform: none; } }
   dialog#palDlg::backdrop { background: rgba(5,4,7,.38); backdrop-filter: none; transition: background .16s ease, display .16s allow-discrete, overlay .16s allow-discrete; }
@@ -405,27 +406,27 @@
 /* ================= design layer: depth, hierarchy, calm motion ================= */
   :root { --top: 56px; --edge: rgba(255,255,255,.07); --edge2: rgba(255,255,255,.11); --lift: inset 0 1px 0 rgba(255,255,255,.035), 0 1px 2px rgba(0,0,0,.35);
     --lift2: inset 0 1px 0 rgba(255,255,255,.04), 0 14px 34px rgba(0,0,0,.38); --ease: cubic-bezier(.2,.7,.2,1); }
-  body { background-image: radial-gradient(1200px 520px at 62% -180px, rgba(233,168,62,.085), transparent 70%), radial-gradient(900px 640px at -10% 120%, rgba(111,211,174,.04), transparent 70%); }
+  body { background-image: radial-gradient(1200px 520px at 62% -180px, rgba(242,185,95,.085), transparent 70%), radial-gradient(900px 640px at -10% 120%, rgba(124,221,187,.04), transparent 70%); }
   /* header */
-  .top { background: #15131a; backdrop-filter: none; border-bottom-color: var(--edge); gap: 12px; padding: 0 16px; }
-  .top::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: linear-gradient(90deg, transparent, rgba(233,168,62,.32) 30%, rgba(233,168,62,.32) 70%, transparent); pointer-events: none; }
+  .top { background: #161e28; backdrop-filter: none; border-bottom-color: var(--edge); gap: 12px; padding: 0 16px; }
+  .top::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: linear-gradient(90deg, transparent, rgba(242,185,95,.32) 30%, rgba(242,185,95,.32) 70%, transparent); pointer-events: none; }
   .brand { font-size: 1.28rem; }
   .searchbtn { flex: 0 1 600px; height: 38px; border-radius: 10px; gap: 10px; padding: 0 8px 0 12px; font-size: .95rem; box-shadow: inset 0 1px 2px rgba(0,0,0,.35); transition: border-color .16s ease, box-shadow .16s ease; }
-  .searchbtn:hover { border-color: #5d5566; box-shadow: inset 0 1px 2px rgba(0,0,0,.35), 0 0 0 3px rgba(233,168,62,.08); color: var(--muted); }
+  .searchbtn:hover { border-color: #62798f; box-shadow: inset 0 1px 2px rgba(0,0,0,.35), 0 0 0 3px rgba(242,185,95,.08); color: var(--muted); }
   @media (max-width: 900px) { .pal-esc { display: none; } }
   @media (max-width: 720px) { .searchbtn { flex: 0 0 38px; width: 38px; padding: 0; justify-content: center; } .searchbtn span, .searchbtn kbd { display: none; } }
   /* sidebar */
   .side { background: linear-gradient(180deg, rgba(255,255,255,.018), transparent 260px), var(--panel); border-right-color: var(--edge); }
   .side-item { position: relative; border-left: 0; padding: 7px 10px; border-radius: 8px; font-size: .95rem; transition: background-color .14s ease, color .14s ease; }
-  .side-item.on { background: linear-gradient(90deg, rgba(233,168,62,.15), rgba(233,168,62,.035)); color: var(--text); }
-  .side-item.on::before { content: ""; position: absolute; left: -6px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--amber); box-shadow: 0 0 10px rgba(233,168,62,.55); }
+  .side-item.on { background: linear-gradient(90deg, rgba(242,185,95,.15), rgba(242,185,95,.035)); color: var(--text); }
+  .side-item.on::before { content: ""; position: absolute; left: -6px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--amber); box-shadow: 0 0 10px rgba(242,185,95,.55); }
   .side-head .label { letter-spacing: .08em; }
   /* page */
   main { padding: 28px 34px 96px; }
-  h1 { font-size: 2.05rem; letter-spacing: .004em; }
+  h1 { font-size: 2.05rem; letter-spacing: -.025em; }
   .lede { font-size: 1.02rem; line-height: 1.6; }
   .page-head { margin-bottom: 18px; }
-  .pbar { background: #0e0c10; backdrop-filter: none; border-bottom-color: var(--edge); margin-left: -34px; margin-right: -34px; padding-left: 34px; padding-right: 34px; }
+  .pbar { background: #10151c; backdrop-filter: none; border-bottom-color: var(--edge); margin-left: -34px; margin-right: -34px; padding-left: 34px; padding-right: 34px; }
   .tabs button { font-size: .98rem; padding: 13px 14px 12px; }
   .tabs button[aria-selected=true] { font-weight: 600; }
   /* surfaces */
@@ -434,54 +435,54 @@
   .panel > .head h2 { font-size: 1.1rem; }
   th { font-size: .74rem; text-transform: uppercase; letter-spacing: .065em; padding-top: 10px; padding-bottom: 10px; border-bottom-color: var(--edge); }
   td { padding-top: 10px; padding-bottom: 10px; border-bottom-color: rgba(255,255,255,.055); }
-  tbody tr.link:hover td, tbody tr.link.picked td { background: rgba(233,168,62,.05); }
+  tbody tr.link:hover td, tbody tr.link.picked td { background: rgba(242,185,95,.05); }
   .note { border-radius: 10px; }
   .tag, .badge { border-radius: 999px; padding: 0 9px; }
-  .drop { border-radius: 12px; border-color: #5d5566; background: rgba(255,255,255,.012); transition: border-color .16s ease, background-color .16s ease; }
-  .drop:hover { border-color: rgba(233,168,62,.55); }
+  .drop { border-radius: 12px; border-color: #62798f; background: rgba(255,255,255,.012); transition: border-color .16s ease, background-color .16s ease; }
+  .drop:hover { border-color: rgba(242,185,95,.55); }
   /* controls */
-  .btn { height: 34px; padding: 0 14px; border-radius: 8px; border-color: #3f3947; background: #1f1c25 linear-gradient(180deg, #232029, #1b1820); box-shadow: inset 0 1px 0 rgba(255,255,255,.045), 0 1px 2px rgba(0,0,0,.3); }
-  .btn:hover:not(:disabled):not([aria-disabled=true]) { background: #26222c linear-gradient(180deg, #2a2631, #211d27); border-color: #5d5566; }
-  .btn.primary { background: var(--amber) linear-gradient(180deg, #f2b955, #e5a232); border-color: #e9a83e; color: var(--amber-ink); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 4px 16px rgba(233,168,62,.2); }
-  .btn.primary:hover:not(:disabled) { background: var(--amber) linear-gradient(180deg, #f5c164, #e9a83e); border-color: #f2b955; filter: none; box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 6px 20px rgba(233,168,62,.28); }
+  .btn { height: 34px; padding: 0 14px; border-radius: 8px; border-color: #475a6c; background: #1f2a36 linear-gradient(180deg, #263342, #1b2632); box-shadow: inset 0 1px 0 rgba(255,255,255,.045), 0 1px 2px rgba(0,0,0,.3); }
+  .btn:hover:not(:disabled):not([aria-disabled=true]) { background: #273646 linear-gradient(180deg, #2c3a4a, #222e3a); border-color: #62798f; }
+  .btn.primary { background: var(--amber) linear-gradient(180deg, #f2b955, #e5a232); border-color: #f2b95f; color: var(--amber-ink); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 4px 16px rgba(242,185,95,.2); }
+  .btn.primary:hover:not(:disabled) { background: var(--amber) linear-gradient(180deg, #f5c164, #f2b95f); border-color: #f2b955; filter: none; box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 6px 20px rgba(242,185,95,.28); }
   .btn.ghost { background: transparent; box-shadow: none; } .btn.danger { background: transparent; box-shadow: none; }
   .btn.sm { height: 29px; padding: 0 10px; } .btn.lg { height: 40px; padding: 0 20px; }
   .icon-btn { border-radius: 8px; }
   select, input[type=text], input[type=search], input[type=number] { height: 34px; border-radius: 8px; }
   textarea { border-radius: 8px; }
   .seg { border-radius: 9px; }
-  .menu, .dd { border-radius: 12px; border-color: #3a3442; background: #1f1b24; box-shadow: 0 18px 44px rgba(0,0,0,.6); }
+  .menu, .dd { border-radius: 12px; border-color: #3e5265; background: #202c38; box-shadow: 0 18px 44px rgba(0,0,0,.6); }
   .dd .dd-opt { font-size: inherit; }
   .selbar { border-radius: 10px; }
   /* stat tiles */
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; border: 0; background: transparent; overflow: visible; margin-bottom: 12px; }
   .stats > div, .stats > div:last-child { min-width: 0; padding: 14px 16px 13px; border: 1px solid var(--edge); border-radius: 12px; background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,0)), var(--panel); box-shadow: var(--lift); }
-  .stats b { font: 600 1.8rem/1.12 var(--serif); }
+  .stats b { font: 600 1.8rem/1.12 var(--heading); }
   .stats span { display: block; margin-top: 3px; font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; }
-  .stats > div:has(> b.good) { border-color: rgba(111,211,174,.24); background: linear-gradient(180deg, rgba(111,211,174,.085), rgba(111,211,174,0) 80%), var(--panel); }
-  .stats > div:has(> b.bad) { border-color: rgba(255,143,126,.3); background: linear-gradient(180deg, rgba(255,143,126,.09), rgba(255,143,126,0) 80%), var(--panel); }
-  .stats > div:has(> b.warn) { border-color: rgba(242,198,109,.26); background: linear-gradient(180deg, rgba(242,198,109,.08), rgba(242,198,109,0) 80%), var(--panel); }
+  .stats > div:has(> b.good) { border-color: rgba(124,221,187,.24); background: linear-gradient(180deg, rgba(124,221,187,.085), rgba(124,221,187,0) 80%), var(--panel); }
+  .stats > div:has(> b.bad) { border-color: rgba(255,162,152,.3); background: linear-gradient(180deg, rgba(255,162,152,.09), rgba(255,162,152,0) 80%), var(--panel); }
+  .stats > div:has(> b.warn) { border-color: rgba(244,203,119,.26); background: linear-gradient(180deg, rgba(244,203,119,.08), rgba(244,203,119,0) 80%), var(--panel); }
   .mcard { border-radius: 12px; border-color: var(--edge); background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,0)), var(--panel); box-shadow: var(--lift); }
   /* cards */
   .card { border-radius: 12px; border-color: var(--edge); background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,0) 70%), var(--panel); box-shadow: var(--lift); }
-  .card:hover { border-color: rgba(233,168,62,.4); background: linear-gradient(180deg, rgba(233,168,62,.05), rgba(255,255,255,0) 70%), var(--panel); }
+  .card:hover { border-color: rgba(242,185,95,.4); background: linear-gradient(180deg, rgba(242,185,95,.05), rgba(255,255,255,0) 70%), var(--panel); }
   /* the verdict */
   .sumhead { grid-template-columns: 66px minmax(0, 1fr); padding: 22px var(--pad) 20px; border-radius: 12px 12px 0 0; }
-  .sumhead:has(.sumicon.good) { background: radial-gradient(760px 240px at 0 0, rgba(111,211,174,.11), transparent 70%); }
-  .sumhead:has(.sumicon.bad) { background: radial-gradient(760px 240px at 0 0, rgba(255,143,126,.11), transparent 70%); }
+  .sumhead:has(.sumicon.good) { background: radial-gradient(760px 240px at 0 0, rgba(124,221,187,.11), transparent 70%); }
+  .sumhead:has(.sumicon.bad) { background: radial-gradient(760px 240px at 0 0, rgba(255,162,152,.11), transparent 70%); }
   .sumicon { width: 60px; height: 60px; }
-  .sumicon.good { box-shadow: 0 0 0 6px rgba(111,211,174,.06), 0 0 34px rgba(111,211,174,.2); }
-  .sumicon.bad { box-shadow: 0 0 0 6px rgba(255,143,126,.06), 0 0 34px rgba(255,143,126,.2); }
+  .sumicon.good { box-shadow: 0 0 0 6px rgba(124,221,187,.06), 0 0 34px rgba(124,221,187,.2); }
+  .sumicon.bad { box-shadow: 0 0 0 6px rgba(255,162,152,.06), 0 0 34px rgba(255,162,152,.2); }
   .word { font-size: 1.85rem; }
-  .metrics b { font: 600 1.3rem/1.25 var(--serif); }
+  .metrics b { font: 600 1.3rem/1.25 var(--heading); }
   /* first run */
-  .welcome { border-radius: 16px; border-color: var(--edge); background: radial-gradient(760px 320px at 12% -10%, rgba(233,168,62,.1), transparent 70%), var(--panel); box-shadow: var(--lift2); }
-  .welcome-mark { margin-bottom: 14px; filter: drop-shadow(0 0 14px rgba(233,168,62,.35)); }
+  .welcome { border-radius: 16px; border-color: var(--edge); background: radial-gradient(760px 320px at 12% -10%, rgba(242,185,95,.1), transparent 70%), var(--panel); box-shadow: var(--lift2); }
+  .welcome-mark { margin-bottom: 14px; filter: drop-shadow(0 0 14px rgba(242,185,95,.35)); }
   /* dialogs and toasts */
   dialog { border-radius: 14px; border-color: var(--edge2); background: linear-gradient(180deg, rgba(255,255,255,.026), rgba(255,255,255,0) 180px), var(--panel); }
   .dlg-head { border-bottom-color: var(--edge); } .dlg-foot { border-top-color: var(--edge); }
-  .dlg-head h2 { font: 600 1.18rem/1.3 var(--serif); }
-  .toast { border-radius: 12px; background: #1f1b24; backdrop-filter: none; animation: toastIn .2s var(--ease); }
+  .dlg-head h2 { font: 600 1.18rem/1.3 var(--heading); }
+  .toast { border-radius: 12px; background: #202c38; backdrop-filter: none; animation: toastIn .2s var(--ease); }
   .toast.out { transform: translateY(6px); }
   @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   /* every floating surface is opaque: nothing behind a menu, the header, a toast or a dialog shows through */
@@ -504,25 +505,25 @@
 /* ================= home: what is here, how to add a program, every feature ================= */
   .home { display: grid; gap: 30px; }
   .h-hero { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: 30px; align-items: center; padding: 30px 32px; border: 1px solid var(--edge); border-radius: 16px;
-    background: radial-gradient(760px 340px at 10% -10%, rgba(233,168,62,.11), transparent 70%), radial-gradient(520px 300px at 100% 110%, rgba(111,211,174,.05), transparent 70%), var(--panel); box-shadow: var(--lift2); }
+    background: radial-gradient(760px 340px at 10% -10%, rgba(242,185,95,.11), transparent 70%), radial-gradient(520px 300px at 100% 110%, rgba(124,221,187,.05), transparent 70%), var(--panel); box-shadow: var(--lift2); }
   .eyebrow { color: var(--amber-text); font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; }
   .h-hero h1 { font-size: 2.35rem; line-height: 1.14; margin-bottom: 12px; }
   .h-cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 16px; }
-  .h-drop { all: unset; box-sizing: border-box; display: flex; gap: 12px; align-items: center; width: 100%; padding: 13px 16px; border: 1.5px dashed #5d5566; border-radius: 12px; color: var(--muted);
-    cursor: pointer; background: #17151c; font-size: .92rem; line-height: 1.45; transition: border-color .16s ease, background-color .16s ease; }
-  .h-drop:hover, .h-drop:focus-visible { border-color: rgba(233,168,62,.65); background: #1c1820; } .h-drop:focus-visible { outline: 2px solid var(--good); outline-offset: 2px; }
+  .h-drop { all: unset; box-sizing: border-box; display: flex; gap: 12px; align-items: center; width: 100%; padding: 13px 16px; border: 1.5px dashed #62798f; border-radius: 12px; color: var(--muted);
+    cursor: pointer; background: #17212b; font-size: .92rem; line-height: 1.45; transition: border-color .16s ease, background-color .16s ease; }
+  .h-drop:hover, .h-drop:focus-visible { border-color: rgba(242,185,95,.65); background: #1e2b38; } .h-drop:focus-visible { outline: 2px solid var(--good); outline-offset: 2px; }
   .h-drop b { color: var(--text); } .h-drop .ic { color: var(--amber-text); }
   .h-sect-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-bottom: 13px; }
-  .h-sect-head h2 { font: 600 1.4rem/1.3 var(--serif); display: flex; align-items: center; gap: 9px; } .h-sect-head h2 .ic { color: var(--amber-text); }
+  .h-sect-head h2 { font: 600 1.4rem/1.3 var(--heading); display: flex; align-items: center; gap: 9px; } .h-sect-head h2 .ic { color: var(--amber-text); }
   .h-sect-head p { flex: 1 1 380px; }
   .h-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .h-steps li { position: relative; padding: 16px 16px 15px; border: 1px solid var(--edge); border-radius: 12px; background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,0)), var(--panel); box-shadow: var(--lift); }
-  .h-num { position: absolute; top: 12px; right: 15px; color: var(--faint); font: 600 1.5rem/1 var(--serif); }
-  .h-ic { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: #2a2015; color: var(--amber-text); margin-bottom: 11px; border: 1px solid rgba(233,168,62,.25); }
+  .h-num { position: absolute; top: 12px; right: 15px; color: var(--faint); font: 600 1.5rem/1 var(--heading); }
+  .h-ic { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: #2a2015; color: var(--amber-text); margin-bottom: 11px; border: 1px solid rgba(242,185,95,.25); }
   .h-steps b { display: block; margin-bottom: 4px; } .h-steps p { color: var(--muted); font-size: .9rem; line-height: 1.5; }
   .h-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
   .h-group { border: 1px solid var(--edge); border-radius: 14px; background: linear-gradient(180deg, rgba(255,255,255,.025), rgba(255,255,255,0) 120px), var(--panel); padding: 15px 12px 10px; box-shadow: var(--lift); }
-  .h-gtitle { display: flex; align-items: center; gap: 8px; font: 600 1.12rem var(--serif); color: var(--amber-text); padding: 0 6px; } .h-group > p { padding: 2px 6px 0; }
+  .h-gtitle { display: flex; align-items: center; gap: 8px; font: 600 1.12rem var(--heading); color: var(--amber-text); padding: 0 6px; } .h-group > p { padding: 2px 6px 0; }
   .h-feats { display: grid; gap: 4px; margin-top: 10px; }
   .h-feat { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 0 11px; align-items: start; padding: 10px; border-radius: 10px; cursor: pointer;
     border: 1px solid transparent; transition: background-color .14s ease, border-color .14s ease; }
@@ -551,13 +552,13 @@ dialog, .dlg-body, .pal-list, .dd, .menu, .code, .scroll, .out, .graph, .rec-scr
 body:has(dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .vbar i { transition: none; } }
 /* WCAG 1.4.11: the edge of a field or a button must be 3:1 against what is behind it */
-select, input[type=text], input[type=search], input[type=number], textarea, .btn:not(.ghost), .seg, .chipbtn { border-color: #7d7589; }
+select, input[type=text], input[type=search], input[type=number], textarea, .btn:not(.ghost), .seg, .chipbtn { border-color: #7e91a6; }
 .tip { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin-left: 6px; border: 1px solid #8a8294; border-radius: 50%; font: italic 700 .68rem Georgia, serif; color: var(--muted); cursor: help; vertical-align: middle; position: relative; }
 .tip:hover, .tip:focus-visible { color: var(--text); border-color: var(--amber); outline: none; }
-.tip::after { content: attr(data-tip); position: absolute; left: 50%; top: calc(100% + 8px); transform: translateX(-30%); width: max-content; max-width: min(340px, 80vw); padding: 9px 11px; background: #211d27; border: 1px solid #6f6879; border-radius: 8px; color: var(--text); font: 400 .82rem/1.45 var(--sans, system-ui); font-style: normal; text-align: left; white-space: normal; box-shadow: 0 8px 28px rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: opacity .12s ease; z-index: 90; }
+.tip::after { content: attr(data-tip); position: absolute; left: 50%; top: calc(100% + 8px); transform: translateX(-30%); width: max-content; max-width: min(340px, 80vw); padding: 9px 11px; background: #222e3a; border: 1px solid #71869b; border-radius: 8px; color: var(--text); font: 400 .82rem/1.45 var(--sans, system-ui); font-style: normal; text-align: left; white-space: normal; box-shadow: 0 8px 28px rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: opacity .12s ease; z-index: 90; }
 .tip:hover::after, .tip:focus-visible::after { opacity: 1; }
 .info-wrap { position: relative; }
-.infotip { position: absolute; right: -40px; top: calc(100% + 10px); width: min(460px, 92vw); max-height: min(78vh, 640px); overflow: auto; overscroll-behavior: contain; padding: 14px 16px; background: #1d1a22; border: 1px solid #6f6879; border-radius: 12px; box-shadow: 0 14px 44px rgba(0,0,0,.6); font-size: .86rem; line-height: 1.5; opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity .14s ease, transform .14s ease, visibility .14s; z-index: 100; }
+.infotip { position: absolute; right: -40px; top: calc(100% + 10px); width: min(460px, 92vw); max-height: min(78vh, 640px); overflow: auto; overscroll-behavior: contain; padding: 14px 16px; background: #1e2a36; border: 1px solid #71869b; border-radius: 12px; box-shadow: 0 14px 44px rgba(0,0,0,.6); font-size: .86rem; line-height: 1.5; opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity .14s ease, transform .14s ease, visibility .14s; z-index: 100; }
 .info-wrap:hover .infotip, .info-wrap:focus-within .infotip { opacity: 1; visibility: visible; transform: none; }
 .infotip h3 { font-size: 1.05rem; margin-bottom: 6px; } .infotip h4 { margin: 12px 0 4px; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--amber); }
 .infotip ol { padding-left: 18px; display: grid; gap: 4px; } .infotip dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; } .infotip dt { font-weight: 600; } .infotip dd { margin: 0; color: var(--muted); }
@@ -572,20 +573,20 @@ body:not([data-adv-strength]) #strengthPanel > :not(.head), body:not([data-adv-h
 /* dashboard */
 .dash { display: grid; grid-template-columns: minmax(230px, 280px) 1fr; gap: 14px; align-items: stretch; margin-bottom: 14px; }
 .health { display: flex; gap: 14px; align-items: center; padding: 16px; background: var(--panel); border: 1px solid var(--line2); border-radius: 12px; }
-.hring { --p: 0; width: 76px; height: 76px; flex: none; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--good) calc(var(--p) * 1%), #2a2630 0); position: relative; }
+.hring { --p: 0; width: 76px; height: 76px; flex: none; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--good) calc(var(--p) * 1%), #344454 0); position: relative; }
 .hring::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: var(--panel); } .hring b { position: relative; font-size: 1.1rem; }
 .dash .stats { margin: 0; }
 .wiz { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 4px 0 10px; }
 .wiz li { display: flex; align-items: center; gap: 8px; padding: 7px 14px 7px 8px; border: 1px solid var(--line2); border-radius: 999px; color: var(--muted); }
 .wiz li .wn { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; border: 1px solid #8a8294; font-size: .8rem; }
 .wiz li.done { color: var(--text); } .wiz li.done .wn { background: var(--good); border-color: var(--good); color: #0b1a12; }
-.wiz li.cur { color: var(--text); border-color: var(--amber); background: rgba(233,168,62,.08); } .wiz li.cur .wn { border-color: var(--amber); color: var(--amber); }
+.wiz li.cur { color: var(--text); border-color: var(--amber); background: rgba(242,185,95,.08); } .wiz li.cur .wn { border-color: var(--amber); color: var(--amber); }
 .next { margin: 0 0 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .issue { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; padding: 12px 14px; margin-bottom: 12px; border: 1px solid var(--bad); border-radius: 10px; background: rgba(224,96,96,.07); }
-.importbox { display: grid; justify-items: center; gap: 6px; padding: 38px 20px; margin: 8px 0 14px; text-align: center; border: 2px dashed #7d7589; border-radius: 16px; cursor: pointer; color: var(--muted); transition: border-color .15s, background-color .15s; }
-.importbox:hover, .importbox:focus-visible, body.dragging .importbox { border-color: var(--amber); background: rgba(233,168,62,.07); outline: none; } .importbox b { font-size: 1.2rem; color: var(--text); } .importbox small { max-width: 62ch; }
+.importbox { display: grid; justify-items: center; gap: 6px; padding: 38px 20px; margin: 8px 0 14px; text-align: center; border: 2px dashed #7e91a6; border-radius: 16px; cursor: pointer; color: var(--muted); transition: border-color .15s, background-color .15s; }
+.importbox:hover, .importbox:focus-visible, body.dragging .importbox { border-color: var(--amber); background: rgba(242,185,95,.07); outline: none; } .importbox b { font-size: 1.2rem; color: var(--text); } .importbox small { max-width: 62ch; }
 body.dragging::after { content: "Drop your COBOL files to add them"; position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; font-size: 1.6rem; background: rgba(14,12,16,.82); border: 3px dashed var(--amber); color: var(--text); pointer-events: none; }
-#importBar { position: fixed; top: 58px; left: 50%; transform: translateX(-50%); z-index: 130; display: flex; gap: 10px; align-items: center; padding: 9px 16px; background: #1f1b24; border: 1px solid var(--amber); border-radius: 999px; box-shadow: 0 8px 28px rgba(0,0,0,.5); }
+#importBar { position: fixed; top: 58px; left: 50%; transform: translateX(-50%); z-index: 130; display: flex; gap: 10px; align-items: center; padding: 9px 16px; background: #202c38; border: 1px solid var(--amber); border-radius: 999px; box-shadow: 0 8px 28px rgba(0,0,0,.5); }
 .h-feat.locked { opacity: .55; cursor: not-allowed; filter: grayscale(.6); } .h-feat.locked .h-go { color: var(--muted); }
 .words { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; } .words dt { font-weight: 600; } .words dd { margin: 0; color: var(--muted); }
 .side-foot { display: grid; gap: 2px; }
@@ -602,20 +603,20 @@ body.dragging::after { content: "Drop your COBOL files to add them"; position: f
 .reveal { animation: rise .55s cubic-bezier(.2, .7, .2, 1) both; }
 .stats > .reveal:nth-child(2), .stepcards > li:nth-child(2) { animation-delay: .06s; } .stats > .reveal:nth-child(3), .stepcards > li:nth-child(3) { animation-delay: .12s; }
 .stats > .reveal:nth-child(4), .stepcards > li:nth-child(4) { animation-delay: .18s; } .stats > .reveal:nth-child(5), .stepcards > li:nth-child(5) { animation-delay: .24s; }
-.hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 28px; align-items: center; padding: 30px 34px; margin-bottom: 18px; border: 1px solid var(--line2); border-radius: 18px; background: radial-gradient(120% 140% at 100% 0%, rgba(233,168,62,.13), transparent 55%), var(--panel); }
+.hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 28px; align-items: center; padding: 30px 34px; margin-bottom: 18px; border: 1px solid var(--line2); border-radius: 18px; background: radial-gradient(120% 140% at 100% 0%, rgba(242,185,95,.13), transparent 55%), var(--panel); }
 .hero h1 { font-size: clamp(1.7rem, 3.2vw, 2.4rem); line-height: 1.15; margin: 6px 0 12px; } .hero .lede { max-width: 52ch; }
 .chips-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.pill-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border: 1px solid #6f6879; border-radius: 999px; font-size: .82rem; color: var(--text); background: rgba(255,255,255,.03); } .pill-chip svg { color: var(--good); }
+.pill-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border: 1px solid #71869b; border-radius: 999px; font-size: .82rem; color: var(--text); background: rgba(255,255,255,.03); } .pill-chip svg { color: var(--good); }
 .hero-art { width: 100%; height: auto; overflow: visible; }
-.ha-card rect:first-child { fill: #1c1921; stroke: #6f6879; stroke-width: 1.5; } .ha-card { animation: bob 5s ease-in-out infinite; } .ha-r { animation-delay: -2.4s; }
+.ha-card rect:first-child { fill: #1c2733; stroke: #71869b; stroke-width: 1.5; } .ha-card { animation: bob 5s ease-in-out infinite; } .ha-r { animation-delay: -2.4s; }
 .ha-t { fill: var(--text); font: 600 15px Georgia, serif; } .ha-line { fill: #4a4453; } .ha-r .ha-line { fill: #3b5a46; }
 .ha-flow { fill: none; stroke: var(--amber); stroke-width: 2.5; stroke-dasharray: 6 6; animation: dash 1.2s linear infinite; }
 .ha-core circle:first-child { fill: #26210f; stroke: url(#gA); stroke-width: 2.5; } .ha-halo { fill: none; stroke: var(--amber); stroke-width: 1; transform-origin: 260px 131px; animation: pulse 3s ease-in-out infinite; }
 .ha-s { fill: var(--amber); font: 600 13px Georgia, serif; }
 .ha-badge rect { fill: rgba(95,201,141,.12); stroke: var(--good); stroke-width: 1.5; } .ha-badge { animation: pop .7s .5s both; transform-origin: 260px 256px; }
 .ha-tick { fill: none; stroke: var(--good); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .ha-b { fill: var(--good); font: 600 16px system-ui, sans-serif; }
-.importbox .ib-ic { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; background: rgba(233,168,62,.12); color: var(--amber); transition: transform .25s ease; } .importbox:hover .ib-ic { transform: translateY(-4px) scale(1.06); }
-.ib-types { display: flex; gap: 8px; } .ib-types code { padding: 2px 10px; border: 1px solid #6f6879; border-radius: 6px; color: var(--text); }
+.importbox .ib-ic { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; background: rgba(242,185,95,.12); color: var(--amber); transition: transform .25s ease; } .importbox:hover .ib-ic { transform: translateY(-4px) scale(1.06); }
+.ib-types { display: flex; gap: 8px; } .ib-types code { padding: 2px 10px; border: 1px solid #71869b; border-radius: 6px; color: var(--text); }
 .stepcards { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; padding: 0; margin: 0 0 24px; counter-reset: none; }
 .stepcards li { position: relative; display: grid; gap: 4px; justify-items: start; padding: 16px; border: 1px solid var(--line2); border-radius: 14px; background: var(--panel); transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
 .stepcards li:hover { transform: translateY(-4px); border-color: var(--amber); box-shadow: 0 10px 26px rgba(0,0,0,.35); }
@@ -630,10 +631,10 @@ body.dragging::after { content: "Drop your COBOL files to add them"; position: f
 .summary .icon-btn { margin-left: auto; }
 .h-feat.info { cursor: default; } .h-feat.info:hover { transform: none; }
 .infobtn { gap: 7px; } .info-wrap.open .infotip { opacity: 1; visibility: visible; transform: none; }
-dialog.tut { width: min(560px, 94vw); padding: 0; overflow: hidden; border: 1px solid #6f6879; border-radius: 18px; background: var(--panel); }
-.tut-art { position: relative; display: grid; place-items: center; height: 190px; background: radial-gradient(circle at 50% 120%, rgba(233,168,62,.25), transparent 60%), #17141b; }
+dialog.tut { width: min(560px, 94vw); padding: 0; overflow: hidden; border: 1px solid #71869b; border-radius: 18px; background: var(--panel); }
+.tut-art { position: relative; display: grid; place-items: center; height: 190px; background: radial-gradient(circle at 50% 120%, rgba(242,185,95,.25), transparent 60%), #17141b; }
 .tut-orb { position: relative; z-index: 1; display: grid; place-items: center; width: 92px; height: 92px; border-radius: 50%; background: #26210f; border: 2px solid var(--amber); color: var(--amber); animation: bob 3.4s ease-in-out infinite; }
-.tut-rings { position: absolute; width: 200px; height: 200px; fill: none; stroke: rgba(233,168,62,.35); stroke-dasharray: 4 7; animation: dash 3s linear infinite; }
+.tut-rings { position: absolute; width: 200px; height: 200px; fill: none; stroke: rgba(242,185,95,.35); stroke-dasharray: 4 7; animation: dash 3s linear infinite; }
 .tut-body { padding: 20px 28px 8px; } .tut-body h2 { margin: 2px 0 8px; } .tut-extra { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; min-height: 30px; }
 .tut-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 28px 20px; } .tut-dots { display: inline-flex; gap: 6px; } .tut-dots i { width: 8px; height: 8px; border-radius: 50%; background: #4a4453; transition: all .25s; } .tut-dots i.on { width: 22px; border-radius: 8px; background: var(--amber); }
 dialog.tut.flip .tut-body, dialog.tut.flip .tut-orb { animation: rise .35s ease both; }
@@ -643,8 +644,8 @@ body[data-motion="reduce"] .reveal, body[data-motion="reduce"] .stepcards li, bo
 @media (prefers-reduced-motion: reduce) { body[data-motion="system"] * { animation: none !important; transition: none !important; } }
 @media (max-width: 900px) { .hero { grid-template-columns: 1fr; padding: 22px; } .stepcards { grid-template-columns: 1fr 1fr; } }
 /* ---- lighter */
-.hring { background: conic-gradient(var(--good) calc(var(--p) * 1%), #2a2630 calc(var(--p) * 1%)); }
-.hring[style*="--p:100"] { background: var(--good); } .hring[style*="--p:0"] { background: #2a2630; }
+.hring { background: conic-gradient(var(--good) calc(var(--p) * 1%), #344454 calc(var(--p) * 1%)); }
+.hring[style*="--p:100"] { background: var(--good); } .hring[style*="--p:0"] { background: #344454; }
 .hero { padding: 20px 26px; gap: 20px; } .hero h1 { font-size: clamp(1.5rem, 2.6vw, 2rem); } .ha-card { animation: none; }
 .stat { padding: 9px 12px; border-radius: 10px; } .stat b { font-size: 1.3rem; } .stat .sic { position: absolute; right: 10px; top: 9px; opacity: .8; } .stat:hover { transform: none; }
 .dash .stats, .stats { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
@@ -657,6 +658,110 @@ body[data-motion="reduce"] .reveal, body[data-motion="reduce"] .stepcards li, bo
 .side-row .side-more { position: absolute; z-index: 3; right: 4px; top: 50%; transform: translateY(-50%); opacity: 0; transition: opacity .12s; }
 .side-row:hover .side-more, .side-row:focus-within .side-more, .side-more[aria-expanded="true"] { opacity: 1; }
 @media (hover: none) { .side-more { opacity: 1; } }
+/* Workspace workbench: navigation and verification have distinct lanes. */
+.workbench { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); margin:0 0 18px; border:1px solid var(--line2); border-radius:11px; background:var(--panel); overflow:hidden; }
+.workbench-lane { padding:18px 19px; min-width:0; }
+.workbench-lane + .workbench-lane { border-left:1px solid var(--line); }
+.workbench-lane h2 { font:600 1.25rem/1.25 var(--heading); margin-bottom:7px; }
+.workbench-lane p { max-width:50ch; overflow-wrap:anywhere; }
+.workbench .work-next-context { margin-bottom:13px; }
+.workbench .work-next-context strong { color:var(--text); }
+.work-resume { display:grid; gap:3px; padding:9px 12px; margin:8px 0; border:1px solid var(--line2); border-left:3px solid var(--amber); border-radius:6px; color:var(--text); text-decoration:none; overflow-wrap:anywhere; }
+.work-recent { list-style:none; margin:5px 0 0; padding:0; }
+.work-recent a { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; padding:6px 8px; border-radius:5px; color:var(--text); text-decoration:none; }
+.work-recent a span:first-child { min-width:0; overflow-wrap:anywhere; }
+.work-recent a:hover,.work-resume:hover { background:var(--hover); }
+@media (max-width:750px) {
+  .workbench { grid-template-columns:minmax(0,1fr); }
+  .workbench-lane + .workbench-lane { border-left:0; border-top:1px solid var(--line); }
+  .workbench-lane { padding:13px 15px; }
+}
+/* Migration review and evidence */
+.work-review { display:grid; grid-template-columns:minmax(245px,1.28fr) repeat(3,minmax(0,1fr)); margin:0 0 18px; overflow:hidden; border:1px solid var(--line2); border-top:2px solid var(--amber); border-radius:11px; background:var(--panel); }
+.review-intro { padding:17px 18px; background:linear-gradient(115deg,rgba(242,185,95,.08),transparent 78%); }
+.review-intro h2 { font:600 1.25rem/1.25 var(--heading); margin:0 0 5px; }
+.review-intro p { max-width:36ch; }
+.review-tile { display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:3px; min-width:0; min-height:88px; padding:11px 15px; border:0; border-left:1px solid var(--line); background:transparent; text-align:left; }
+.review-tile:not(:disabled) { cursor:pointer; } .review-tile:not(:disabled):hover,.review-tile[aria-pressed=true] { background:var(--hover); }
+.review-tile:focus-visible { outline-offset:-3px; } .review-tile b { font:600 1.65rem/1 var(--mono); }
+.review-tile span { color:var(--text); overflow-wrap:anywhere; }
+.program-headline { display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; margin:20px 0 9px; }
+.program-headline h2 { font:600 1.3rem/1.3 var(--heading); scroll-margin-top:calc(var(--top) + 16px); }
+.pin-mark { display:inline-flex; align-items:center; margin-inline-start:5px; color:var(--amber-text); vertical-align:middle; }
+.side-item .pin-mark { margin-inline-start:0; flex:none; }
+.evidence-head { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+.evidence-head h3 { font:600 1.2rem/1.3 var(--heading); }
+.evidence-tools { display:flex; align-items:center; flex-wrap:wrap; gap:7px; margin-top:9px; }
+.evidence-tools input { min-width:0; flex:1 1 200px; max-width:360px; }
+.evidence-tools .seg { flex-wrap:wrap; }
+.evidence-item { min-width:0; border-top:1px solid var(--line); }
+.evidence-item code { white-space:pre-wrap; overflow-wrap:anywhere; }
+.evidence-list { max-height:min(65vh, 680px); overflow:auto; }
+@media (max-width:960px) { .work-review { grid-template-columns:repeat(3,minmax(0,1fr)); } .review-intro { grid-column:1/-1; border-bottom:1px solid var(--line); } .review-tile:first-of-type { border-left:0; } }
+@media (max-width:520px) {
+  .top { gap:4px; padding:0 8px; }
+  .top .brand { gap:4px; padding:4px 2px; }
+  .top .icon-btn, .top .searchbtn { width:34px; flex-basis:34px; }
+  .top #runtimeBtn, .top #infoBtn { width:28px; justify-content:center; padding:0; }
+  .top #addBtn { width:36px; padding:0; }
+  .top .grow { min-width:0; }
+  #toasts { left:10px; right:10px; width:auto; }
+  .review-intro { padding:13px; } .review-tile { padding:9px 8px; min-height:65px; } .review-tile span { font-size:.82rem; }
+  #workPrograms .hide-phone { display:none; } #workPrograms td { white-space:normal; overflow-wrap:anywhere; } #workPrograms .status { white-space:normal; align-items:flex-start; }
+}
+@media (max-width:370px) { .top .brand { font-size:0; gap:0; } }
+/* Translation review */
+#draftReviewDlg { width:min(900px, calc(100vw - 24px)); }
+#draftReviewDiff { max-height:50vh; overflow:auto; background:var(--sunk); border:1px solid var(--line2); border-radius:7px; margin-top:10px; }
+#draftReviewDiff span { display:block; min-width:max-content; min-height:1.35em; padding:0 9px; white-space:pre; font:var(--code-fs)/1.5 var(--mono); }
+#draftReviewDiff .plus { color:var(--good); background:var(--good-bg); }
+#draftReviewDiff .minus { color:var(--bad); background:var(--bad-bg); }
+#draftReviewDiff .hunk { color:var(--warn); }
+.demo-entry { display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; color:var(--muted); }
+.demo-options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 235px),1fr)); gap:12px; margin:14px 0; }
+.demo-tile { text-align:left; padding:14px; min-width:0; }
+.demo-tile p { margin:6px 0 12px; }
+#demoStatus { min-height:1.5em; }
+
+.try-bench { border-top: 3px solid var(--amber); }
+.try-bench h2 { margin-bottom: 4px; }
+.try-toolbar { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:12px; max-width:640px; }
+.try-toolbar label,.try-toolbar select { min-width:0; width:100%; }
+.try-save-row { align-items:flex-end; }
+.try-save-row label { flex: 1 1 240px; max-width: 420px; }
+.try-save-row input { width:100%; }
+#tryInputs[hidden] { display:none; }
+#tryStatus:empty,#trySaved:empty { display:none; }
+@media(max-width:480px) { .try-toolbar { grid-template-columns:minmax(0,1fr); } .try-toolbar button { justify-content:center; } }
+/* Saved test set browser */
+#pData .case-controls {display:flex; flex-wrap:wrap; align-items:end; gap:10px; padding-bottom:8px;}
+#pData .case-controls label {display:grid; gap:4px; min-width:0; flex:0 1 158px;}
+#pData .case-controls .case-search {flex:1 1 230px;}
+#pData .case-controls input, #pData .case-controls select {width:100%; min-width:0;}
+#pData .case-count {margin:0; padding-top:4px;}
+#pData .case-tags {display:flex; gap:4px; flex-wrap:wrap; margin-top:4px;}
+#pData .case-actions {display:flex; justify-content:flex-end; flex-wrap:wrap; gap:6px;}
+#pData .case-results td:first-child {min-width:140px; overflow-wrap:anywhere;}
+#pData .case-results .case-empty {padding:16px;}
+#pData .case-results tbody td {vertical-align:middle;}
+@media (max-width:640px) {
+  #pData .case-search {flex-basis:100%;}
+  #pData .case-actions {justify-content:flex-start;}
+  #pData .case-count {min-width:100%;}
+}
+
+
+/* Workbench typography: keep labels crisp, evidence readable, and identity in the wordmark. */
+.try-bench h2, .panel > .head h2 { font-family: var(--heading); font-weight: 650; letter-spacing: -.015em; }
+.stats b,.metrics b,.health b { font-variant-numeric: tabular-nums; }
+
+.seance-mark { display:block; width:31px; height:31px; border-radius:8px; animation:none !important; }
+#logo { flex:none; }
+.work-details { border:1px solid var(--line); border-radius:10px; margin:0 0 15px; background:var(--panel); }
+.work-details summary { padding:11px 14px; cursor:pointer; font-weight:650; }
+.work-details summary span { font-weight:400; padding-left:7px; }
+.work-details-body { padding:0 14px 12px; }
+@media(max-width:580px) { .seance-mark { width:27px; height:27px; } .brand { gap:5px; } .work-details summary span { display:none; } }
 </style>
 </head>
 <body data-density="comfortable" data-motion="system" data-side="on">
@@ -664,8 +769,8 @@ body[data-motion="reduce"] .reveal, body[data-motion="reduce"] .stepcards li, bo
 
 <header class="top" role="banner">
   <button class="icon-btn" id="sideToggle" aria-label="Show or hide the program list" aria-controls="side" title="Program list (Ctrl+B)"><i data-ic="sidebar" data-size="18"></i></button>
-  <a class="brand" href="#/" aria-label="Séance, workspace"><span id="logo"></span>Séance<small id="verTag"></small></a>
-  <button class="searchbtn" id="palOpen" aria-haspopup="dialog" title="Search programs, actions, features and help (Ctrl+K)"><i data-ic="search"></i><span>Search programs, actions, features and help</span><kbd>Ctrl K</kbd></button>
+  <a class="brand" href="#/" aria-label="Séance, workspace"><span id="logo" aria-hidden="true"><svg class="seance-mark" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#223242"/><path d="M7.5 23V13a8.5 8.5 0 0 1 17 0v3" fill="none" stroke="#f2b95f" stroke-width="2.5" stroke-linecap="round"/><path d="m14 21 4 4 8.5-8.5" fill="none" stroke="#7cddbb" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Séance<small id="verTag"></small></a>
+  <button class="searchbtn" id="palOpen" aria-label="Search programs, actions, features and help" aria-haspopup="dialog" title="Search programs, actions, features and help (Ctrl+K)"><i data-ic="search"></i><span>Search programs, actions, features and help</span><kbd>Ctrl K</kbd></button>
   <div class="grow"></div>
   <div class="menu-wrap">
     <button class="pill" id="runtimeBtn" data-menu="runtimeMenu" aria-haspopup="true" aria-expanded="false"><span class="dot" id="runtimeDot"></span><span id="runtimeText">Checking runtime</span></button>
@@ -699,6 +804,7 @@ body[data-motion="reduce"] .reveal, body[data-motion="reduce"] .stepcards li, bo
     <button class="icon-btn" id="helpBtn" data-menu="helpMenu" aria-haspopup="true" aria-expanded="false" aria-label="Help" title="Help"><i data-ic="help" data-size="18"></i></button>
     <div class="menu" id="helpMenu" role="menu" hidden>
       <button role="menuitem" data-act="docs"><i data-ic="book"></i>Documentation</button>
+      <button role="menuitem" data-act="demo"><i data-ic="play"></i>Try a Demo</button>
       <button role="menuitem" data-act="keys"><i data-ic="keyboard"></i>Keyboard shortcuts</button>
       <button role="menuitem" data-act="about"><i data-ic="info"></i>About and supported COBOL</button>
     </div>
@@ -834,6 +940,25 @@ body[data-motion="reduce"] .reveal, body[data-motion="reduce"] .stepcards li, bo
   <div class="dlg-body" id="aboutBody"></div>
 </dialog>
 
+<dialog id="demoDlg" aria-labelledby="demoTitle" aria-describedby="demoIntro">
+  <div class="dlg-head"><h2 id="demoTitle">Try a Demo</h2><button class="icon-btn" data-close aria-label="Close demo"><i data-ic="x"></i></button></div>
+  <div class="dlg-body">
+    <p id="demoIntro">Choose a bundled COBOL program. Séance adds it with saved test data and two Python versions. You run the check locally; nothing is uploaded.</p>
+    <div class="demo-options">
+      <article class="panel demo-tile"><h3>Loan calculator</h3><p>See how a zero input can make a Python port crash while COBOL finishes.</p><button class="btn" id="demoLoan" data-demo="loan" autofocus>Load Loan Demo</button></article>
+      <article class="panel demo-tile"><h3>Payroll calculator</h3><p>See how floating-point rounding can change pay by one cent.</p><button class="btn" id="demoPayroll" data-demo="payroll">Load Payroll Demo</button></article>
+    </div>
+    <p id="demoStatus" role="status"></p>
+  </div>
+  <div class="dlg-foot"><button class="btn" data-close id="demoCancel">Close</button></div>
+</dialog>
+
+<dialog id="draftReviewDlg" class="wide" aria-labelledby="draftReviewTitle">
+  <div class="dlg-head"><h2 id="draftReviewTitle">Review Python changes</h2><button class="icon-btn" data-close aria-label="Close"><i data-ic="x"></i></button></div>
+  <div class="dlg-body" id="draftReviewBody"></div>
+  <div class="dlg-foot"><button class="btn" data-close id="draftReviewCancel">Cancel</button><button class="btn" type="button" id="draftReviewTest" disabled>Test Draft</button><button class="btn primary" type="button" id="draftReviewApply" disabled>Apply Translation</button></div>
+</dialog>
+
 <dialog id="confirmDlg" aria-labelledby="cfTitle" class="narrow">
   <div class="dlg-head"><h2 id="cfTitle"></h2></div>
   <div class="dlg-body"><p id="cfBody" style="white-space:pre-line"></p></div>
@@ -875,6 +1000,10 @@ const BUILD = '__BUILD__';
 })();
 const $ = (id) => document.getElementById(id);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+document.querySelector('a.skip').addEventListener('click', (e) => {
+  e.preventDefault();
+  $('main').focus();
+});
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const per = (n, one, many) => (n === 1 ? one : many); // a label under a count: 1 Job, 2 Jobs
@@ -912,6 +1041,7 @@ const IC = {
   zap: '<path d="M13 3 5 13h6l-1 8 8-10h-6z"/>', plug: '<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>',
   terminal: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+  pin: '<path d="m16 3 5 5-4 2-2 5-3 3-6-6 3-3 5-2 2-4ZM3 21l6-6"/>',
   locate: '<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5M11 8v6M8 11h6"/>',
 };
 function tip(text) { return `<span class="tip" tabindex="0" role="img" aria-label="${esc(text)}" data-tip="${esc(text)}">i</span>`; }
@@ -924,7 +1054,7 @@ const WISP = (mood, size = 28) => `<svg class="wisp" data-mood="${mood}" width="
 
 /* ================================================================ preferences */
 const PREF_KEY = 'seance.prefs.v1';
-const DEFAULTS = { density: 'comfortable', textSize: 14, motion: 'system', codeSize: 12.5, wrap: false, coverage: true, sideOpen: true, rounds: 0, confirmDelete: true, view: 'list', sort: 'name', guideSeen: false };
+const DEFAULTS = { density: 'comfortable', textSize: 15, motion: 'system', codeSize: 13, wrap: false, coverage: true, sideOpen: true, rounds: 0, confirmDelete: true, view: 'list', sort: 'name', guideSeen: false };
 let prefs = { ...DEFAULTS };
 try { prefs = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(PREF_KEY) || '{}') }; } catch { /* private mode: defaults */ }
 function setPref(k, v) { prefs[k] = v; try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch { /* ignore */ } applyPrefs(); }
@@ -971,6 +1101,37 @@ const S = {
   running: new Map(), checkAll: null, preset: null,
 };
 const prog = (name) => S.by.get(name);
+const PIN_KEY = 'seance.workspace.pins.v1';
+const pins = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem(PIN_KEY) || '[]');
+  if (Array.isArray(saved)) saved.filter((x) => typeof x === 'string').forEach((x) => pins.add(x));
+} catch { /* private mode: session only */ }
+const WORK_RECENT_KEY = 'seance.workspace.recent.v1';
+let workRecent = [];
+try {
+  const savedRecent = JSON.parse(localStorage.getItem(WORK_RECENT_KEY) || '[]');
+  if (Array.isArray(savedRecent)) workRecent = savedRecent.filter((v) => v && typeof v.name === 'string' && TABS.includes(v.tab)).slice(0, 4);
+} catch { /* session-only state if storage is unavailable */ }
+function rememberWorkVisit(name, tab) {
+  if (workRecent[0]?.name === name && workRecent[0]?.tab === tab) return;
+  workRecent = [{ name, tab }, ...workRecent.filter((v) => v.name !== name)].slice(0, 4);
+  try { localStorage.setItem(WORK_RECENT_KEY, JSON.stringify(workRecent)); } catch { /* session only */ }
+}
+const pinned = (p) => pins.has(p.name);
+const pinMark = (p) => pinned(p) ? `<span class="pin-mark" title="Pinned">${ic('pin', 13)}<span class="sr">Pinned</span></span>` : '';
+function togglePin(name) {
+  const p = prog(name); if (!p) return;
+  const focused = floatAnchor?.closest('#sideList') ? 'sideList' : 'vWork';
+  closeFloating();
+  if (pinned(p)) pins.delete(name); else pins.add(name);
+  try { localStorage.setItem(PIN_KEY, JSON.stringify([...pins])); } catch { /* session only */ }
+  renderSide(); if (S.view === 'work') renderWork();
+  const button = $(focused)?.querySelector(`[data-rowmenu="${CSS.escape(name)}"]`)
+    || $('workProgramTitle');
+  button?.focus({ preventScroll: true });
+  say(`${p.title} ${pinned(p) ? 'pinned' : 'unpinned'}.`, 'ok');
+}
 const isJob = (p) => p && p.kind === 'job';
 const primary = (p) => p.implementations.find((i) => i.role === 'yours' || i.role === 'job') || p.implementations[0];
 const curImpl = (p) => p.implementations.find((i) => i.module === S.impl[p.name]) || primary(p);
@@ -981,8 +1142,8 @@ function statusOf(p, impl) {
   if (S.running.has(p.name)) return { key: 'running', text: 'Running', cls: 'run' };
   const c = impl && impl.last_check;
   if (!c) return { key: 'new', text: 'Not checked', cls: '' };
-  if (!c.current) return { key: 'stale', text: 'Changed since check', cls: 'warn' };
-  return c.matched ? { key: 'matched', text: 'Spirit matched', cls: 'good' } : { key: 'restless', text: 'Spirit restless', cls: 'bad' };
+  if (!c.current) return { key: 'stale', text: c.changed?.join(' / ') ? c.changed.join(' / ') + ' changed' : 'Changed since check', cls: 'warn' };
+  return c.matched ? { key: 'matched', text: c.saved_only ? 'Saved tests matched' : 'Spirit matched', cls: 'good' } : { key: 'restless', text: 'Spirit restless', cls: 'bad' };
 }
 const dot = (st) => `<span class="dot ${st.cls}" aria-hidden="true"></span><span class="sr">${esc(st.text)}</span>`;
 const statusHtml = (st) => `<span class="status ${st.cls === 'run' ? '' : st.cls}">${dot(st)}${esc(st.text)}</span>`;
@@ -1049,7 +1210,7 @@ $$('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target ==
 
 /* ================================================================ dropdowns and floating menus */
 const DD = { el: null, sel: null, idx: -1, typed: '', at: 0 };
-let floating = null;
+let floating = null, floatAnchor = null, floatWidth = 220;
 function placeFloating(el, anchor, minWidth) {
   const r = anchor.getBoundingClientRect(); el.style.minWidth = (minWidth || r.width) + 'px';
   const w = el.offsetWidth, h = el.offsetHeight; let left = r.left, top = r.bottom + 4;
@@ -1059,11 +1220,11 @@ function placeFloating(el, anchor, minWidth) {
   el.style.left = left + 'px'; el.style.top = top + 'px';
 }
 const floatHost = () => document.querySelector('dialog[open]') || document.body;
-function closeFloating() { if (floating) { floating.remove(); floating = null; } }
+function closeFloating() { if (floating) floating.remove(); floating = null; floatAnchor = null; }
 function showFloating(anchor, html, minWidth = 220) {
   closeFloating(); closeMenus(); closeDropdown(false);
   const m = document.createElement('div'); m.className = 'menu floating'; m.setAttribute('role', 'menu'); m.id = 'floatMenu'; m.innerHTML = html;
-  floatHost().appendChild(m); floating = m; placeFloating(m, anchor, minWidth); m.querySelector('[role=menuitem]:not([aria-disabled=true])')?.focus({ preventScroll: true });
+  floatHost().appendChild(m); floating = m; floatAnchor = anchor; floatWidth = minWidth; placeFloating(m, anchor, minWidth); m.querySelector('[role=menuitem]:not([aria-disabled=true])')?.focus({ preventScroll: true });
 }
 function closeDropdown(focus = true) {
   if (!DD.el) return; const s = DD.sel; DD.el.remove(); DD.el = null; DD.sel = null; s?.setAttribute('aria-expanded', 'false');
@@ -1114,10 +1275,19 @@ document.addEventListener('keydown', (e) => {
     }
     return;
   }
-  if (floating && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeFloating(); return; }
+  if (floating && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); const a = floatAnchor; closeFloating(); a?.focus({ preventScroll: true }); return; }
   if (e.target.tagName === 'SELECT' && !e.target.disabled && ['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(e.key) && !e.ctrlKey && !e.metaKey) { e.preventDefault(); openDropdown(e.target); }
 }, true);
-window.addEventListener('scroll', (e) => { const t = e.target; if (t?.closest && (t.closest('.dd') || t.closest('.floating'))) return; closeDropdown(false); closeFloating(); }, true);
+window.addEventListener('scroll', (e) => {
+  const t = e.target; if (t?.closest && (t.closest('.dd') || t.closest('.floating'))) return;
+  closeDropdown(false);
+  if (!floating) return;
+  const r = floatAnchor?.getBoundingClientRect();
+  if (!floatAnchor?.isConnected || r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) {
+    closeFloating(); return;
+  }
+  placeFloating(floating, floatAnchor, floatWidth);
+}, true);
 window.addEventListener('resize', () => { closeDropdown(false); closeFloating(); });
 $$('dialog').forEach((d) => d.addEventListener('cancel', (e) => { if (DD.el || floating) e.preventDefault(); }));
 
@@ -1154,11 +1324,12 @@ function renderRuntime() {
 }
 function renderSide() {
   const q = S.sideQ.trim().toLowerCase();
-  const list = S.programs.filter((p) => !q || p.title.toLowerCase().includes(q) || p.name.includes(q));
+  const list = S.programs.filter((p) => !q || p.title.toLowerCase().includes(q) || p.name.includes(q))
+    .sort((a, b) => Number(pinned(b)) - Number(pinned(a)) || a.title.localeCompare(b.title));
   $('sideCount').textContent = S.programs.length ? String(S.programs.length) : '';
   $('sideList').innerHTML = list.map((p) => {
     const st = statusOf(p); const k = isJob(p) ? 'JCL' : (p.kinds || []).includes('sql') ? 'SQL' : (p.kinds || []).includes('cics') ? 'CICS' : '';
-    return `<div class="side-row"><a class="side-item${S.name === p.name ? ' on' : ''}" href="#/p/${enc(p.name)}" data-name="${esc(p.name)}" ${S.name === p.name ? 'aria-current="page"' : ''}>${dot(st)}<span class="nm">${esc(p.title)}</span>${k ? `<span class="tag">${k}</span>` : ''}</a><button class="icon-btn sm side-more" data-rowmenu="${esc(p.name)}" aria-label="More for ${esc(p.title)}" aria-haspopup="menu">${ic('more', 16)}</button></div>`;
+    return `<div class="side-row"><a class="side-item${S.name === p.name ? ' on' : ''}" href="#/p/${enc(p.name)}" data-name="${esc(p.name)}" ${S.name === p.name ? 'aria-current="page"' : ''}>${dot(st)}<span class="nm">${esc(p.title)}</span>${pinMark(p)}${k ? `<span class="tag">${k}</span>` : ''}</a><button class="icon-btn sm side-more" data-rowmenu="${esc(p.name)}" aria-label="More for ${esc(p.title)}" aria-haspopup="menu">${ic('more', 16)}</button></div>`;
   }).join('') || `<div class="side-empty">${S.programs.length ? 'No program matches.' : 'No programs yet. Add one to begin.'}</div>`;
 }
 $('sideFilter').addEventListener('input', (e) => { S.sideQ = e.target.value; renderSide(); });
@@ -1210,7 +1381,7 @@ async function route() {
   const changed = S.name !== r.name || S.view !== 'prog';
   let tab = r.tab || S.lastTab[r.name] || 'overview'; const p = prog(r.name);
   if (isJob(p) && tab === 'try') tab = 'overview';
-  S.view = 'prog'; S.name = r.name; S.tab = tab; S.lastTab[r.name] = tab;
+  S.view = 'prog'; S.name = r.name; S.tab = tab; S.lastTab[r.name] = tab; rememberWorkVisit(r.name, tab);
   $('vWork').hidden = true; $('vProg').hidden = false;
   if (changed) { S.preset = S.preset && S.preset.name === r.name ? S.preset : null; $$('#vProg [role=tabpanel]').forEach((el) => (el.innerHTML = '')); enter($('vProg')); window.scrollTo(0, 0); }
   renderProgHeader(); renderSide(); showTab(tab, changed);
@@ -1236,6 +1407,7 @@ function paletteItems() {
   items.push({ g: 'Actions', t: 'Check all programs', icon: 'play', run: () => checkAll(), skip: !S.programs.length });
   items.push({ g: 'Actions', t: 'Go to workspace', k: 'G W', icon: 'layers', run: goWork });
   items.push({ g: 'Actions', t: 'Assessment of every program', icon: 'layers', run: goAssessment, skip: !S.programs.length });
+  items.push({ g: 'Help', t: 'Try a Demo', sub: 'Load a bundled COBOL example', icon: 'play', run: openDemo });
   items.push({ g: 'Help', t: 'Tutorial', sub: 'Five steps: import, analyze, translate, verify, export', icon: 'compass', run: openTutorial });
   items.push({ g: 'Help', t: 'Documentation', sub: 'What it does, what it runs, the words', icon: 'book', run: () => { location.hash = '#/docs'; } });
   items.push({ g: 'Help', t: 'AI agent setup (MCP)', sub: 'Use Séance from Kiro or another agent', icon: 'plug', run: () => { location.hash = '#/agent'; } });
@@ -1336,10 +1508,10 @@ document.addEventListener('click', (e) => {
   if (el.dataset.href) { location.href = el.dataset.href; return; }
   const a = el.dataset.act, arg = el.dataset.arg;
   const map = {
-    add: openAdd, keys: openKeys, about: openAbout, settings: openSettings,
+    add: openAdd, keys: openKeys, about: openAbout, settings: openSettings, demo: openDemo,
     palette: openPalette, checkAll: () => checkAll(), export: () => doExport(arg), assess: goAssessment, rowGo: () => { const [n, t] = String(arg).split('|'); goTo(n, t); }, docs: () => { location.hash = '#/docs'; }, agent: () => { location.hash = '#/agent'; }, activity: () => { location.hash = '#/activity'; }, rules: exportRules, redraft: () => redraft(S.name), record: () => recordAgain(S.name), remove: () => deleteProgram(S.name),
     copyPath: () => copyText(`legacy/${S.name}/`, 'Folder path copied.'),
-    rowOpen: () => goTo(arg), rowCheck: () => startCheck(arg), rowExport: () => doExport('python', arg), rowDelete: () => deleteProgram(arg),
+    rowOpen: () => goTo(arg), rowPin: () => togglePin(arg), rowCheck: () => startCheck(arg), rowExport: () => doExport('python', arg), rowDelete: () => deleteProgram(arg),
     selCheck: () => checkAll([...S.sel]), selDelete: deleteSelected, selClear: () => { S.sel.clear(); renderWork(); },
   };
   if (map[a]) { e.preventDefault(); map[a](); }
@@ -1371,18 +1543,21 @@ function md(text) {
 const skeleton = (n = 4) => '<div class="panel body" aria-busy="true">' + Array.from({ length: n }, (_, i) => `<div class="skel" style="width:${90 - i * 14}%"></div>`).join('') + '</div>';
 
 /* ================================================================ workspace */
-const STATUS_FILTERS = [['all', 'All'], ['matched', 'Matched'], ['restless', 'Restless'], ['attention', 'Needs attention'], ['new', 'Not checked']];
+const STATUS_FILTERS = [['all', 'All'], ['matched', 'Matched'], ['restless', 'Restless'], ['attention', 'Needs attention'], ['new', 'Not checked'], ['pinned', 'Pinned']];
 function inFilter(p) {
   const f = S.filter; const st = statusOf(p).key;
+  if (f.status === 'pinned' && !pinned(p)) return false;
   if (f.status === 'matched' && st !== 'matched') return false;
   if (f.status === 'restless' && st !== 'restless') return false;
   if (f.status === 'attention' && !['restless', 'stale', 'broken'].includes(st)) return false;
   if (f.status === 'new' && st !== 'new') return false;
   if (f.kind !== 'all' && !(p.kinds || []).includes(f.kind)) return false;
-  const q = f.q.trim().toLowerCase();
-  return !q || p.title.toLowerCase().includes(q) || p.name.includes(q) || (p.purpose || '').toLowerCase().includes(q) || (p.program_id || '').toLowerCase().includes(q);
+  const tokens = f.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const searchable = [p.title, p.name, p.purpose, p.program_id, ...(p.kinds || []).map((k) => KIND_LABEL[k] || k)]
+    .filter(Boolean).join(' ').toLowerCase();
+  return tokens.every((token) => searchable.includes(token));
 }
-const lastOf = (p) => (primary(p).last_check) || {};
+const lastOf = (p) => primary(p)?.last_check || {};
 function sortList(list) {
   const by = {
     name: (a, b) => a.title.localeCompare(b.title),
@@ -1390,7 +1565,7 @@ function sortList(list) {
     recent: (a, b) => String(lastOf(b).checked_at || '').localeCompare(String(lastOf(a).checked_at || '')) || a.title.localeCompare(b.title),
     lines: (a, b) => (lastOf(b).compared || 0) - (lastOf(a).compared || 0) || a.title.localeCompare(b.title),
   };
-  return [...list].sort(by[prefs.sort] || by.name);
+  return [...list].sort((a, b) => Number(pinned(b)) - Number(pinned(a)) || (by[prefs.sort] || by.name)(a, b));
 }
 /* ================================================================ home: what is here, how to add a program, every feature */
 const FEATURES = [
@@ -1544,11 +1719,10 @@ function dashboardHtml(ps) {
   }
   const sm = S.importSummary && S.importSummary.names.map(prog).filter(Boolean);
   const summary = sm && sm.length ? `<div class="summary reveal" role="status"><span class="badge-ok">${ic('check', 16)}Import complete</span><span>${importStats(sm).map(([, v, l]) => `<b>${v}</b> ${l.toLowerCase()}`).join(' · ')}</span><button class="icon-btn sm" data-dismiss-summary aria-label="Dismiss">${ic('x', 14)}</button></div>` : '';
-  return `${summary}<div class="dash"><div class="health reveal"><div class="hring" style="--p:${health}"><b data-count="${health}" data-key="health">${health}</b></div><div><b>Workspace health</b><p class="muted sm">${health >= 90 ? 'Ready to export.' : health >= 50 ? 'Getting there.' : 'Just started.'} Half comes from programs translated without gaps, half from programs verified.</p></div></div>
+  return `${summary}<div class="dash"><div class="health reveal"><div class="hring" style="--p:${health}"><b data-count="${health}" data-key="health">${health}</b></div><div><b>Workspace health</b><p class="muted sm">${verified === n ? 'All programs have a current match.' : `${verified} of ${n} programs have a current match.`} The score also counts programs translated without gaps.</p></div></div>
     <div><h2 class="mini">What was imported</h2><div class="stats">${importStats(ps).map(([i, v, l]) => statCard(i, v, l)).join('')}</div></div></div>
     <p class="strip"><span><b>${translated}/${n}</b> translated</span><span><b class="${verified === n && n ? 'good' : ''}">${verified}/${n}</b> verified</span><span><b>${avg}</b> test coverage</span><span><b class="${S.issues.length ? 'bad' : ''}">${S.issues.length}</b> missing copybooks</span></p>
     ${wizardHtml(ps)}
-    ${issuesHtml()}
     ${attn.length ? `<div class="panel"><div class="head"><div><h2>Needs attention ${tip('What is stopping a program from being verified: it cannot be read, the translator left statements, or the Python differs from the COBOL.')}</h2></div></div><div class="body flush"><table><tbody>${attn.slice(0, 10).map(([p, t, d]) => `<tr class="link" data-go="${esc(p.name)}" data-tab="${p.error || p.unsupported?.length || p.draft?.gaps ? 'code' : 'check'}" tabindex="0"><td><b>${esc(p.title)}</b></td><td>${badgeOf(p)}</td><td><b>${esc(t)}</b><br><span class="muted sm">${esc(d || '')}</span></td></tr>`).join('')}</tbody></table></div></div>` : ''}`;
 }
 function renderDoc(kind) {
@@ -1590,15 +1764,45 @@ function emptyWorkspaceHtml() {
   const steps = [['upload', 'Import', 'Drop your COBOL'], ['target', 'Analyze', 'Read every paragraph'], ['pen', 'Translate', 'Python, byte for byte'], ['shield', 'Verify', 'Run both, compare'], ['download', 'Export', 'Python, tests, report']];
   return `<div class="home"><section class="hero reveal"><div class="hero-copy"><p class="eyebrow">COBOL to Python, with proof</p><h1 id="workTitle">Prove your COBOL migration is correct</h1>
       <p class="lede">Séance runs your original COBOL, writes the Python, runs both on the same inputs and compares every byte. Start by importing.</p>
-      <div class="chips-row"><span class="pill-chip">${ic('check', 13)}Runs offline</span><span class="pill-chip">${ic('check', 13)}Real GnuCOBOL as the judge</span><span class="pill-chip">${ic('check', 13)}Any file size</span></div></div>
+      <div class="chips-row"><span class="pill-chip">${ic('check', 13)}Runs offline</span><span class="pill-chip">${ic('check', 13)}Real GnuCOBOL as the judge</span><span class="pill-chip">${ic('check', 13)}Compares actual outputs</span></div></div>
       <div class="hero-art-wrap">${heroArt()}</div></section>
     ${issuesHtml()}
     <label class="importbox reveal" for="pickHome" tabindex="0" id="importBox"><span class="ib-ic">${ic('upload', 30)}</span><b>Drop your COBOL files here</b><span>or <u>Browse files</u></span>
       <span class="ib-types">${['.cbl', '.cob', '.cpy', '.jcl'].map((x) => `<code>${x}</code>`).join('')}</span>
       <small>Drop a program together with its copybooks and the programs it CALLs. Each JCL job goes in as its own job. Data files are added later, in a program's Test Data tab.</small></label>
     <input type="file" id="pickHome" multiple hidden accept=".cbl,.cob,.cobol,.cpy,.copy,.cpb,.jcl,.pco">
+    <div class="demo-entry"><span>No COBOL handy?</span> <button class="btn" id="tryDemo" data-act="demo" aria-haspopup="dialog">${ic('play', 15)}Try a Demo</button></div>
     <ol class="stepcards" aria-label="How a migration goes">${steps.map(([i, t, d], k) => `<li class="reveal"><span class="sc-n">${k + 1}</span><span class="sc-i">${ic(i, 24)}</span><b>${t}</b><span>${d}</span></li>`).join('')}</ol></div>`;
 }
+function openDemo() {
+  if ($('demoDlg').open) return;
+  $('demoStatus').textContent = loadingDemo ? 'Loading the demo…' : S.runtime ? '' : 'Install GnuCOBOL to run live comparisons. You can still open the demo.';
+  $('demoDlg').showModal();
+}
+let loadingDemo = false;
+$('demoDlg').addEventListener('click', async (e) => {
+  const button = e.target.closest('[data-demo]'); if (!button || loadingDemo) return;
+  const name = button.dataset.demo, dlg = $('demoDlg'), status = $('demoStatus');
+  loadingDemo = true;
+  $$('[data-demo]', dlg).forEach((b) => b.setAttribute('aria-disabled', 'true'));
+  status.textContent = 'Loading the demo…';
+  try {
+    await send('/api/samples/' + enc(name), {});
+    await loadPrograms();
+    if (dlg.open) {
+      dlg.close();
+      goTo(name, 'check');
+      say('Demo ready. Run a check, or select the hand-written port to see what differs.', 'ok');
+      requestAnimationFrame(() => $('main').focus({ preventScroll: true }));
+    } else say('Demo loaded. Open it from the program list.', 'ok');
+  } catch (err) {
+    status.textContent = err.message;
+    if (!dlg.open) say(err.message, 'error');
+  } finally {
+    loadingDemo = false;
+    $$('[data-demo]', dlg).forEach((b) => b.removeAttribute('aria-disabled'));
+  }
+});
 function openFirstDataSet() { setTimeout(() => { $('pData')?.querySelector('[data-viewset]')?.click(); }, 600); }
 async function tryFeature(id) {
   const f = allFeatures().find((x) => x.id === id); if (!f) return;
@@ -1637,13 +1841,48 @@ function renderWork() {
     requestAnimationFrame(() => { el.style.minHeight = ''; sc.scrollTop = y; requestAnimationFrame(() => el.querySelectorAll('.vbar i[data-to]').forEach((i) => { i.style.flexGrow = i.dataset.to; })); });
   }
 }
+function workspaceWorkbench(ps) {
+  const recent = workRecent.flatMap((v) => {
+    const p = prog(v.name); return p ? [{ p, tab: isJob(p) && v.tab === 'try' ? 'overview' : v.tab }] : [];
+  });
+  const visit = ({p, tab}, first) => `<a ${first ? 'class="work-resume"' : ''} href="#/p/${enc(p.name)}/${enc(tab)}" data-work-recent data-go="${esc(p.name)}" data-tab="${esc(tab)}"><span>${first ? '<strong>' + esc(p.title) + '</strong>' : esc(p.title)}</span><span class="muted sm">${esc(TAB_LABEL[tab])}</span></a>`;
+  const ranked = [
+    ['broken', 'Fix the source', 'Open the program to see what could not be read.', 'overview'],
+    ['restless', 'Inspect the differences', 'Compare the exact outputs where COBOL and Python disagree.', 'check'],
+    ['stale', 'Verify the changes', 'The last check no longer covers the current files.', 'check'],
+    ['draft', 'Review the Python draft', 'Open the code to review gaps or create a translation.', 'code'],
+    ['new', 'Run a first check', 'Compare the Python with recorded COBOL results and generated inputs.', 'check'],
+  ];
+  let next = null;
+  for (const [key, label, detail, tab] of ranked) {
+    const p = ps.find((entry) => {
+      const current = statusOf(entry).key;
+      if (current === 'running') return false;
+      return key === 'draft' ? !isJob(entry) && (!primary(entry) || !translatedOk(entry)) : current === key;
+    });
+    if (p) { next = { p, label, detail, tab }; break; }
+  }
+  const running = ps.find((p) => S.running.has(p.name));
+  if (!next && running) next = { p: running, label: 'View running check', detail: 'The results will appear when the check finishes.', tab: 'check' };
+  return `<section class="workbench" aria-label="Workspace workbench">
+    <div class="workbench-lane"><h2>Next step</h2>
+      ${next ? `<p class="work-next-context"><strong>${esc(next.p.title)}</strong><br><span class="muted">${esc(next.detail)}</span></p>
+        <a class="btn primary" id="workNextAction" href="#/p/${enc(next.p.name)}/${next.tab}" data-go="${esc(next.p.name)}" data-tab="${next.tab}">${esc(next.label)}</a>`
+        : `<p class="muted work-next-context">There are no outstanding checks in this workspace.</p><a class="btn" id="workNextAction" href="#/assessment">Open assessment</a>`}
+    </div>
+    <div class="workbench-lane"><h2>Resume work</h2>
+      ${recent.length ? visit(recent[0], true) + (recent.length > 1 ? '<ul class="work-recent" aria-label="Other recent programs">' + recent.slice(1).map((entry) => '<li>' + visit(entry, false) + '</li>').join('') + '</ul>' : '')
+        : '<p class="muted">Open any program or job below. It will appear here with the tab you last used.</p>'}
+    </div>
+  </section>`;
+}
 function renderWorkInner() {
   const el = $('vWork');
   if (!S.loaded) { el.innerHTML = skeleton(5); return; }
   const ps = S.programs;
   if (!ps.length) { el.innerHTML = emptyWorkspaceHtml(); return; }
   const sts = ps.map((p) => statusOf(p).key);
-  const count = (k) => k === 'all' ? ps.length : k === 'attention' ? sts.filter((s) => ['restless', 'stale', 'broken'].includes(s)).length : sts.filter((s) => s === k).length;
+  const count = (k) => k === 'all' ? ps.length : k === 'pinned' ? ps.filter(pinned).length : k === 'attention' ? sts.filter((s) => ['restless', 'stale', 'broken'].includes(s)).length : sts.filter((s) => s === k).length;
   const lines = ps.reduce((a, p) => a + (lastOf(p).compared || 0), 0);
   const kinds = [...new Set(ps.flatMap((p) => p.kinds || []))].sort();
   const rows = sortList(ps.filter(inFilter));
@@ -1651,27 +1890,34 @@ function renderWorkInner() {
   const cov = ps.map((p) => lastOf(p).coverage).filter((c) => c != null);
   const list = prefs.view === 'cards'
     ? `<div class="cards">${rows.map((p) => { const st = statusOf(p); const c = lastOf(p);
-        return `<div class="card" role="link" tabindex="0" data-go="${esc(p.name)}"><span class="cardtools"><input type="checkbox" class="chk" data-sel="${esc(p.name)}" aria-label="Select ${esc(p.title)}" ${S.sel.has(p.name) ? 'checked' : ''}><button class="icon-btn sm" data-rowmenu="${esc(p.name)}" aria-label="Actions for ${esc(p.title)}" aria-haspopup="menu">${ic('more', 16)}</button></span><h3>${esc(p.title)}</h3><div class="badges">${kindBadges(p)}</div><p class="clamp c3">${esc(p.error ? 'Séance cannot read this program yet. Open it to see why.' : p.purpose || '')}</p>
+        return `<div class="card" role="link" tabindex="0" data-go="${esc(p.name)}"><span class="cardtools"><input type="checkbox" class="chk" data-sel="${esc(p.name)}" aria-label="Select ${esc(p.title)}" ${S.sel.has(p.name) ? 'checked' : ''}><button class="icon-btn sm" data-rowmenu="${esc(p.name)}" aria-label="Actions for ${esc(p.title)}" aria-haspopup="menu">${ic('more', 16)}</button></span><h3>${esc(p.title)}${pinMark(p)}</h3><div class="badges">${kindBadges(p)}</div><p class="clamp c3">${esc(p.error ? 'Séance cannot read this program yet. Open it to see why.' : p.purpose || '')}</p>
           <div class="foot">${statusHtml(st)}<span>${c.compared != null ? c.compared.toLocaleString() + ' lines' : ''}${c.coverage != null ? ' · ' + c.coverage + '%' : ''}</span></div></div>`; }).join('')}</div>`
-    : `<div class="panel"><div class="body flush" style="overflow-x:auto"><table><thead><tr><th class="chk"><input type="checkbox" id="selAll" aria-label="Select every program shown" ${rows.length && rows.every((p) => S.sel.has(p.name)) ? 'checked' : ''}></th><th>Program</th><th class="hide-sm">What It Does</th><th>Last Check</th><th class="num">Lines Compared</th><th class="num hide-sm">Coverage</th><th class="act"><span class="sr">Actions</span></th></tr></thead><tbody>${rows.map((p) => {
+    : `<div class="panel"><div class="body flush" id="workPrograms" style="overflow-x:auto"><table><thead><tr><th class="chk"><input type="checkbox" id="selAll" aria-label="Select every program shown" ${rows.length && rows.every((p) => S.sel.has(p.name)) ? 'checked' : ''}></th><th>Program</th><th class="hide-sm">What It Does</th><th>Last Check</th><th class="num hide-phone">Lines Compared</th><th class="num hide-sm">Coverage</th><th class="act"><span class="sr">Actions</span></th></tr></thead><tbody>${rows.map((p) => {
         const st = statusOf(p); const c = lastOf(p);
-        return `<tr class="link${S.sel.has(p.name) ? ' picked' : ''}" data-go="${esc(p.name)}" tabindex="0"><td class="chk"><input type="checkbox" data-sel="${esc(p.name)}" aria-label="Select ${esc(p.title)}" ${S.sel.has(p.name) ? 'checked' : ''}></td><td><b>${esc(p.title)}</b> <span class="badges" style="display:inline-flex;margin-left:6px">${kindBadges(p)}</span><br><span class="faint mono">${esc(p.program_id || p.name)}</span></td>
+        return `<tr class="link${S.sel.has(p.name) ? ' picked' : ''}" data-go="${esc(p.name)}" tabindex="0"><td class="chk"><input type="checkbox" data-sel="${esc(p.name)}" aria-label="Select ${esc(p.title)}" ${S.sel.has(p.name) ? 'checked' : ''}></td><td><b>${esc(p.title)}</b>${pinMark(p)} <span class="badges" style="display:inline-flex;margin-left:6px">${kindBadges(p)}</span><br><span class="faint mono">${esc(p.program_id || p.name)}</span></td>
           <td class="muted hide-sm" style="max-width:440px"><div class="clamp">${esc(p.error ? 'Séance cannot read this program yet. Open it to see why.' : p.purpose || '')}</div></td>
           <td>${statusHtml(st)}${c.checked_at && st.key !== 'running' ? `<br><span class="faint xs">${esc(ago(c.checked_at))}</span>` : ''}</td>
-          <td class="num">${c.compared != null ? c.compared.toLocaleString() : '–'}</td>
+          <td class="num hide-phone">${c.compared != null ? c.compared.toLocaleString() : '–'}</td>
           <td class="num hide-sm${c.coverage != null && c.coverage < 100 ? ' warn' : ''}">${c.coverage != null ? c.coverage + '%' : '–'}</td><td class="act"><button class="icon-btn sm" data-rowmenu="${esc(p.name)}" aria-label="Actions for ${esc(p.title)}" aria-haspopup="menu">${ic('more', 16)}</button></td></tr>`; }).join('')}</tbody></table></div></div>`;
   el.innerHTML = `
     <div class="page-head"><div><h1 id="workTitle">Dashboard</h1><p class="lede">Where your migration stands, and what to do next.</p></div>
-      <div class="row"><button class="btn" data-act="checkAll" ${ca ? 'disabled' : ''}>${ic('play')}Check All</button></div></div>
+      <div class="row"><a class="btn" id="workHandoff" href="/api/workspace/handoff" download title="Download verification status, evidence counts, and next steps without including source or input data">${ic('download')}Export Handoff</a><button class="btn" data-act="checkAll" ${ca ? 'disabled' : ''}>${ic('play')}Check All</button></div></div>
     ${ca ? `<div class="panel body" style="margin-bottom:14px"><div class="row between"><span><span class="spin" aria-hidden="true"></span> &nbsp;Checking <b>${ca.done + 1}</b> of ${ca.total}: ${esc(ca.current)}</span><button class="btn sm" id="stopAll">Stop After This One</button></div></div>` : ''}
-    ${dashboardHtml(ps)}
+    ${issuesHtml()}
+    ${workspaceWorkbench(ps)}
+    <section class="work-review" aria-labelledby="reviewTitle">
+      <div class="review-intro"><h2 id="reviewTitle">Migration review</h2><p class="muted sm">${count('attention') ? 'Start with failed checks and changes that need another run.' : count('new') ? 'Run a first check to see how the Python compares.' : count('all') === count('matched') ? 'Every program has a current matching check.' : 'Checks in progress will show their results here.'}</p></div>
+      ${[['attention','Needs attention','bad'],['new','Not checked',''],['matched','Matched','good']].map(([k,l,c]) => `<button type="button" class="review-tile" data-review="${k}" aria-pressed="${S.filter.status === k}" ${count(k) ? '' : 'disabled'}><b class="${c}">${count(k)}</b><span>${l}</span></button>`).join('')}
+    </section>
+    <details class="work-details" id="workDetails" ${S.workDetails ? 'open' : ''}><summary>Workspace details <span class="muted sm">Import stats, health and migration steps</span></summary><div class="work-details-body">${dashboardHtml(ps)}</div></details>
+    <div class="program-headline"><h2 id="workProgramTitle" tabindex="-1">Programs and jobs</h2><span class="muted sm">${rows.length} of ${ps.length} shown</span></div>
     ${S.sel.size ? `<div class="selbar" role="region" aria-label="Selected programs"><span><b>${S.sel.size}</b> selected</span><span class="row"><button class="btn sm" data-act="selCheck">${ic('play', 14)}Run Checks</button><button class="btn danger sm" data-act="selDelete">${ic('trash', 14)}Delete</button><button class="btn ghost sm" data-act="selClear">Clear</button></span></div>` : ''}
     <div class="toolbar"><div class="chips" role="group" aria-label="Filter by result">${STATUS_FILTERS.map(([k, l]) => `<button class="chipbtn" data-filter="${k}" aria-pressed="${S.filter.status === k}">${l} <b>${count(k)}</b></button>`).join('')}</div>
-      <div class="row"><div class="searchbox"><span aria-hidden="true">${ic('search', 15)}</span><input type="search" id="wsSearch" placeholder="Filter by name" aria-label="Filter programs" value="${esc(S.filter.q)}"></div>
+      <div class="row"><div class="searchbox"><span aria-hidden="true">${ic('search', 15)}</span><input type="search" id="wsSearch" placeholder="Search programs" aria-label="Filter programs" value="${esc(S.filter.q)}"></div>
         ${kinds.length ? `<select id="kindSel" aria-label="Kind of program"><option value="all">All kinds</option>${kinds.map((k) => `<option value="${k}" ${S.filter.kind === k ? 'selected' : ''}>${esc(KIND_LABEL[k] || k)}</option>`).join('')}</select>` : ''}
         <select id="sortSel" aria-label="Sort by">${[['name', 'Name'], ['status', 'Needs attention first'], ['recent', 'Last checked'], ['lines', 'Lines compared']].map(([k, l]) => `<option value="${k}" ${prefs.sort === k ? 'selected' : ''}>Sort: ${l}</option>`).join('')}</select>
         <div class="seg" role="group" aria-label="View"><button data-view="list" aria-pressed="${prefs.view !== 'cards'}" title="List" aria-label="List view">${ic('list', 15)}</button><button data-view="cards" aria-pressed="${prefs.view === 'cards'}" title="Cards" aria-label="Card view">${ic('grid', 15)}</button></div></div></div>
-    ${rows.length ? list : `<div class="panel"><div class="empty-state">Nothing matches these filters. <button class="btn sm" id="clearFilters">Clear Filters</button></div></div>`}
+    ${rows.length ? list : `<div class="panel"><div class="empty-state">No programs match this search. Try a program name, ID, description or kind. <button class="btn sm" id="clearFilters">Clear Filters</button></div></div>`}
     `;
   if (S.refocus) { const t = $(S.refocus); S.refocus = null; if (t) { t.focus(); t.setSelectionRange?.(t.value.length, t.value.length); } }
 }
@@ -1679,6 +1925,7 @@ function openRowMenu(btn) {
   const name = btn.dataset.rowmenu; const p = prog(name); if (!p) return;
   showFloating(btn, menuHtml([
     { act: 'rowOpen', arg: name, icon: 'right', label: 'Open' },
+    { act: 'rowPin', arg: name, icon: 'pin', label: pinned(p) ? 'Unpin program' : 'Pin program' },
     { act: 'rowCheck', arg: name, icon: 'play', label: 'Run check' },
     { act: 'rowGo', arg: name + '|code', icon: 'pen', label: 'Show the Code' },
     ...(isJob(p) ? [] : [{ act: 'rowGo', arg: name + '|analysis', icon: 'target', label: 'Show the Analysis' }]),
@@ -1688,6 +1935,9 @@ function openRowMenu(btn) {
     { act: 'rowDelete', arg: name, icon: 'trash', label: p.sample ? 'Delete this sample' : 'Delete', danger: true },
   ]), 200);
 }
+$('vWork').addEventListener('toggle', (e) => {
+  if (e.target.id === 'workDetails' && e.target.isConnected) S.workDetails = e.target.open;
+}, true);
 $('vWork').addEventListener('change', (e) => {
   const c = e.target.closest('[data-sel]');
   if (c) { const k = c.dataset.sel; c.checked ? S.sel.add(k) : S.sel.delete(k); renderWork(); $('vWork').querySelector(`[data-sel="${CSS.escape(k)}"]`)?.focus({ preventScroll: true }); return; }
@@ -1695,9 +1945,23 @@ $('vWork').addEventListener('change', (e) => {
 });
 $('vWork').addEventListener('click', (e) => {
   const m = e.target.closest('[data-rowmenu]'); if (m) { e.preventDefault(); e.stopPropagation(); openRowMenu(m); return; }
-  const f = e.target.closest('[data-filter]'); if (f) { S.filter.status = f.dataset.filter; renderWork(); return; }
+  const jump = e.target.closest('[data-review]');
+  if (jump) {
+    S.filter = { status: jump.dataset.review, kind: 'all', q: '' };
+    renderWork();
+    requestAnimationFrame(() => {
+      const title = $('workProgramTitle');
+      title?.focus({ preventScroll: true });
+      title?.scrollIntoView({ block: 'start' });
+    });
+    return;
+  }
+  const f = e.target.closest('[data-filter]'); if (f) {
+    S.filter.status = f.dataset.filter; renderWork();
+    $('vWork').querySelector(`[data-filter="${CSS.escape(f.dataset.filter)}"]`)?.focus({ preventScroll: true }); return;
+  }
   const v = e.target.closest('[data-view]'); if (v) { setPref('view', v.dataset.view); renderWork(); return; }
-  if (e.target.id === 'clearFilters') { S.filter = { status: 'all', kind: 'all', q: '' }; renderWork(); }
+  if (e.target.id === 'clearFilters') { S.filter = { status: 'all', kind: 'all', q: '' }; S.refocus = 'wsSearch'; renderWork(); }
   if (e.target.id === 'stopAll' && S.checkAll) { S.checkAll.cancel = true; e.target.disabled = true; e.target.textContent = 'Stopping…'; }
 });
 $('vWork').addEventListener('input', (e) => { if (e.target.id === 'wsSearch') { S.filter.q = e.target.value; S.refocus = 'wsSearch'; renderWork(); } });
@@ -1893,8 +2157,8 @@ async function renderCode() {
     $('pyEdit').addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); $('savePy').click(); } });
     $('pyEdit').focus();
   } else {
-    tools.innerHTML = `<button class="icon-btn sm" data-copy="py" aria-label="Copy the Python" title="Copy">${ic('copy', 15)}</button>${src.editable ? `<button class="btn sm" id="redraft" title="Translate the COBOL again; the current file is kept as a .bak copy">${ic('refresh', 14)}Translate Again</button><button class="btn sm" id="editPy">${ic('pen', 14)}Edit</button>` : '<span class="faint sm">Read-only</span>'}`;
-    if (src.editable) { $('redraft').addEventListener('click', () => redraft(name)); $('editPy').addEventListener('click', () => { S.editing = name; renderCode(); }); }
+    tools.innerHTML = `<button class="icon-btn sm" data-copy="py" aria-label="Copy the Python" title="Copy">${ic('copy', 15)}</button>${src.editable ? `<button class="btn sm" id="redraft" title="Preview a new translation before replacing the saved Python">${ic('refresh', 14)}Translate Again</button>${src.backup_available ? '<button class="btn sm" id="restorePy">Restore Previous Python</button>' : ''}<button class="btn sm" id="editPy">${ic('pen', 14)}Edit</button>` : '<span class="faint sm">Read-only</span>'}`;
+    if (src.editable) { $('redraft').addEventListener('click', () => redraft(name)); $('restorePy')?.addEventListener('click', () => redraft(name, 'restore')); $('editPy').addEventListener('click', () => { S.editing = name; renderCode(); }); }
     $('pyPane').innerHTML = `<div class="code" tabindex="0" aria-label="Python source">${src.migrated.split('\n').map((l, i) => { const m = l.match(/#\s*(?:([A-Z0-9][A-Z0-9-]*)\s+)?L(\d+)\b/); const gap = /S\.unsupported\(/.test(l);
       return `<div class="ln${gap ? ' gap' : ''}${/^\s*#|^\s*"""/.test(l) ? ' cm' : ''}"${m ? ` data-cobol="${m[2]}" data-prog="${esc(m[1] || '')}" title="From ${m[1] ? esc(m[1]) + ' ' : ''}COBOL line ${m[2]}"` : ''}><i>${i + 1}</i>${esc(l) || ' '}</div>`; }).join('')}</div>`;
   }
@@ -1960,9 +2224,9 @@ async function startCheck(name, opts = {}) {
   const p = prog(name); if (!p) return;
   if (S.running.has(name)) { say(`${p.title} is already running.`); return; }
   if (!S.runtime) { say('GnuCOBOL was not found, so there is nothing to check against. See the status at the top right.', 'error'); return; }
-  const impl = opts.impl || curImpl(p).module; const rounds = prefs.rounds || S.about.defaults.rounds;
+  const impl = opts.impl || curImpl(p).module; const rounds = opts.savedOnly ? 0 : (prefs.rounds || S.about.defaults.rounds);
   if (!opts.stay && !here(name, 'check')) goTo(name, 'check');
-  S.errors.delete(name); S.running.set(name, { kind: 'check', impl, t: Date.now() }); afterRunChange(name);
+  S.errors.delete(name); S.running.set(name, { kind: 'check', impl, savedOnly: rounds === 0, t: Date.now() }); afterRunChange(name);
   try {
     const r = await send('/api/verify', { program: name, implementation: impl, rounds }, 'POST', 900000);
     S.cache.report.set(name + '|' + impl, Promise.resolve({ report: r, status: { current: true } })); forget(name, ['history']);
@@ -2027,24 +2291,60 @@ function gapHtml(g) {
       ${r.set ? `<p class="faint sm" style="margin-top:6px">Saved as a test set. The next check replays it (Data tab).</p>` : ''}</div>`;
   }).join('')}</div>`;
 }
-function diffBlock(d, title) {
+function diffBlock(d, title, reference = 'COBOL') {
   const where = d.index < 0 ? (d.stream === 'run' ? 'How the run ended' : `File ${esc(d.stream)}`) : `${d.stream === 'console' ? 'Console' : esc(d.stream)} line ${d.index + 1}`;
   const [a, b] = charDiff(d.expected, d.actual); const bad = (d.fields || []).filter((f) => !f.same);
   return `<div class="diff"><div class="where">${title ? `<span class="faint">${esc(title)} · </span>` : ''}<b>${where}</b></div>
-    <div class="pair"><span>COBOL</span><code>${a}</code><span>Python</span><code>${b}</code></div>
-    ${bad.length ? `<table class="fields"><tr><th>Field</th><th>COBOL</th><th>Python</th></tr>${bad.map((f) => `<tr><td class="mono">${esc(f.name)}</td><td class="mono">${esc(f.expected)}</td><td class="mono bad">${esc(f.actual)}</td></tr>`).join('')}</table>` : ''}</div>`;
+    <div class="pair"><span>${esc(reference)}</span><code>${a}</code><span>Python</span><code>${b}</code></div>
+    ${bad.length ? `<table class="fields"><tr><th>Field</th><th>${esc(reference)}</th><th>Python</th></tr>${bad.map((f) => `<tr><td class="mono">${esc(f.name)}</td><td class="mono">${esc(f.expected)}</td><td class="mono bad">${esc(f.actual)}</td></tr>`).join('')}</table>` : ''}</div>`;
+}
+function evidenceHtml(r, p, differing) {
+  const saved = r.diffs || [], random = r.random_failure?.diffs || [];
+  if (!saved.length && !random.length) return '';
+  const key = JSON.stringify([p.name, r.implementation, r.receipt?.checked_at || null]);
+  if (S.evidence?.key !== key) S.evidence = { key, q: '', scope: 'all' };
+  const groups = [['all', 'All', saved.length + random.length], ['saved', 'Saved runs', saved.length], ['random', 'Random run', random.length]];
+  const label = (d) => r.sets.find((s) => s.name === d.set)?.label.split(' (')[0] || d.set || 'Saved run';
+  const rows = (ds, kind) => ds.map((d) => `<div class="evidence-item" data-evidence="${kind}">${diffBlock(d, kind === 'saved' ? label(d) : 'Random run')}</div>`).join('');
+  return `<section class="sect" id="evidenceExplorer" aria-labelledby="evidenceTitle">
+    <div class="body"><div class="evidence-head"><div><h3 id="evidenceTitle">Compare differences</h3><p class="muted sm">Search the reported differences by file, field, or output.${differing > saved.length ? ` The check reports ${saved.length} of ${differing} saved-run differences.` : ''}</p></div></div>
+    <div class="evidence-tools"><input type="search" id="evidenceQuery" aria-label="Search differences" placeholder="File, field, or output" value="${esc(S.evidence.q)}">
+    <div class="seg" role="group" aria-label="Source of differences">${groups.filter(([, , n]) => n).map(([k, l, n]) => `<button type="button" data-ev-scope="${k}" aria-pressed="${S.evidence.scope === k}">${l} (${n})</button>`).join('')}</div>
+    <button class="btn ghost sm" id="evidenceClear" type="button">Clear Search</button></div>
+    <p class="muted sm" id="evidenceCount" role="status"></p></div>
+    <div class="evidence-list" id="evidenceList" tabindex="0" role="region" aria-label="Reported differences">${rows(saved,'saved')}${rows(random,'random')}</div>
+    <p class="body muted sm" id="noEvidence" hidden>No reported differences match. Try a different search or source.</p>
+  </section>`;
+}
+function applyEvidence() {
+  const root = $('evidenceExplorer'); if (!root || !S.evidence) return;
+  const tokens = S.evidence.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let shown = 0;
+  const items = [...root.querySelectorAll('[data-evidence]')];
+  for (const row of items) {
+    const text = row.textContent.toLowerCase();
+    const match = (S.evidence.scope === 'all' || row.dataset.evidence === S.evidence.scope) && tokens.every((t) => text.includes(t));
+    row.hidden = !match; if (match) shown++;
+  }
+  root.querySelectorAll('[data-ev-scope]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.evScope === S.evidence.scope)));
+  $('evidenceCount').textContent = `Showing ${shown} of ${items.length} reported differences`;
+  $('evidenceClear').disabled = !S.evidence.q;
+  $('noEvidence').hidden = shown > 0;
+  $('evidenceList').hidden = shown === 0;
+  $('evidenceList').scrollTop = 0;
 }
 function reportHtml(r, status, p) {
   const good = r.matched; const rc = r.receipt || {}; const cov = r.coverage; const f = r.random_failure;
   const differing = r.sets.reduce((a, s) => a + s.differing, 0), compared = r.sets.reduce((a, s) => a + s.compared, 0);
   const naive = p.implementations.find((i) => i.module === r.implementation)?.role === 'naive'; const stale = status && status.current === false;
-  const why = good ? 'Identical output to the COBOL in every saved run and every random run.'
+  const why = good ? 'Identical output to the COBOL in the runs shown here.'
     : naive ? 'This is the deliberately buggy hand-written port: its money math uses floats, so amounts drift by a cent and overflow differently. Below is exactly where.'
     : "The Python does not behave like the COBOL yet. The COBOL's output is the expected answer.";
   const cls = stale ? 'warn' : good ? 'good' : 'bad';
+  const changed = status?.changed?.join(', ') || 'Code or test data';
   let html = `<div class="sumhead sumbox"><div class="sumicon ${cls}${S.stamp && p && S.stamp.name === p.name && Date.now() - S.stamp.t < 3000 ? ' stamp' : ''}">${ic(good ? 'check' : 'alert', 26)}</div><div>
       <div class="word ${good ? 'good' : 'bad'}">${good ? 'Spirit matched' : 'Spirit restless'}${good ? '' : `<small>${differing ? plural(differing, 'line') + ' differ' : 'the run ends differently'}${f ? ', and a random run fails' : ''}</small>`}</div>
-      <p class="muted" style="margin-top:4px">${why}${stale ? ' <b class="warn">The code changed after this check. Run it again.</b>' : ''}</p>
+      <p class="muted" style="margin-top:4px">${why}${r.saved_only ? ' <b class="warn" id="scopeSavedOnly">Saved tests only. No new random inputs ran.</b>' : ''}${stale ? ` <b class="warn">${esc(changed)} changed after this check. Run it again.</b>` : ''}</p>
       <div class="metrics"><div><b>${compared.toLocaleString()}</b><span>${per(compared, 'Line compared', 'Lines compared')}</span></div><div><b class="${differing ? 'bad' : ''}">${differing}</b><span>${per(differing, 'Line differs', 'Lines differ')}</span></div><div><b>${r.random_runs}</b><span>${per(r.random_runs, 'Random run', 'Random runs')}</span></div>${cov ? `<div><b>${cov.percent}%</b><span>COBOL statements reached</span></div>` : ''}</div></div></div>`;
   if (rc.cobol_sha256) html += `<div class="receipt sect"><b style="color:var(--text);font-family:var(--sans)">Receipt</b> · COBOL ${esc(rc.cobol_sha256)} · Python ${esc(rc.python_sha256)} · Test data ${esc(rc.evidence_sha256 || '–')} · ${esc(rc.checked_at)}</div>`;
   html += `<div class="sect"><table><thead><tr><th>Saved set</th><th class="num">Input</th><th class="num">Compared</th><th class="num">Differ</th></tr></thead><tbody>${r.sets.map((s) => `<tr><td>${esc(s.label.split(' (')[0])}${s.python_error && !s.cobol_error ? `<br><span class="bad sm">Python stopped: ${esc(s.python_error)}</span>` : ''}</td><td class="num muted">${[s.records ? s.records + ' records' : '', s.console_lines ? s.console_lines + ' console lines' : ''].filter(Boolean).join(', ') || '–'}</td><td class="num">${s.compared}</td><td class="num ${s.differing ? 'bad' : 'good'}">${s.differing}</td></tr>`).join('')}</tbody></table></div>`;
@@ -2056,13 +2356,30 @@ function reportHtml(r, status, p) {
   if (f) {
     const inputs = Object.entries(f.inputs || {}).map(([k, rows]) => `<p style="margin:6px 0 3px"><span class="mono">${esc(k)}</span> <span class="faint">${plural(rows.length, 'record')}</span></p><div class="out">${rows.map((x) => `<div>${esc(x)}</div>`).join('')}</div>`).join('');
     const stdin = f.stdin?.length ? `<p style="margin:6px 0 3px">Console input</p><div class="out">${f.stdin.map((x) => `<div>${esc(x)}</div>`).join('')}</div>` : '';
-    html += `<div class="body sect"><div class="row between"><b>Smallest failing input</b>${isJob(p) ? '' : '<button class="btn sm" id="tryShrunk">Open In Try Input</button>'}</div><p class="muted sm" style="margin-top:2px">A random run failed. Séance shrank its input to this.</p>${inputs}${stdin}</div>
-      <div class="sect">${f.diffs.slice(0, 3).map((d) => diffBlock(d, 'Random run')).join('')}</div>`;
+    const saved = S.savedRegressions.has(p.name + '|' + f.save_key);
+    const save = f.save_key && !isJob(p) ? `<button class="btn sm" id="saveRegression" data-regression-key="${esc(f.save_key)}" ${saved ? 'disabled' : ''}>${saved ? 'Saved as Regression' : 'Save as Regression'}</button>` : '';
+    html += `<div class="body sect"><div class="row between"><b>Smallest failing input</b><div class="row">${save}${isJob(p) ? '' : '<button class="btn sm" id="tryShrunk">Open In Try Input</button>'}</div></div><p class="muted sm" style="margin-top:2px">A random run failed. Séance shrank its input to this.</p>${inputs}${stdin}</div>`;
   }
-  const label = (d) => r.sets.find((s) => s.name === d.set)?.label.split(' (')[0];
-  if (r.diffs.length) html += `<div class="sect"><div class="body"><b>Differences in the saved runs</b> <span class="muted">${plural(differing, 'line')}</span></div>${r.diffs.slice(0, 4).map((d) => diffBlock(d, label(d))).join('')}
-      ${r.diffs.length > 4 ? `<details><summary class="body" style="cursor:pointer;color:var(--amber-text)">Show ${Math.min(r.diffs.length, 20) - 4} more</summary>${r.diffs.slice(4, 20).map((d) => diffBlock(d, label(d))).join('')}</details>` : ''}</div>`;
+  html += evidenceHtml(r, p, differing);
   return html;
+}
+S.savedRegressions = new Set();
+async function saveRegression(btn) {
+  const name = S.name, impl = curImpl(prog(name)).module, key = btn.dataset.regressionKey;
+  btn.disabled = true; btn.textContent = 'Recording COBOL…';
+  try {
+    const r = await send('/api/regressions', { program: name, implementation: impl, key });
+    S.savedRegressions.add(name + '|' + key);
+    forget(name, ['sets', 'report']);
+    await refreshProgram(name);
+    say(r.created ? 'Regression saved. Run saved tests to check it.' : 'This regression is already in Test Data.', 'ok',
+        { action: { label: 'Test Data', run: () => goTo(name, 'data') } });
+    if (here(name, 'check')) renderCheck();
+    if (here(name, 'data')) renderData();
+  } catch (err) {
+    say(err.message, 'error');
+    btn.disabled = false; btn.textContent = 'Save as Regression';
+  }
 }
 async function renderCheck() {
   const name = S.name; const p = prog(name); const el = $('pCheck'); const impl = curImpl(p); const job = isJob(p);
@@ -2072,9 +2389,9 @@ async function renderCheck() {
   if (!here(name, 'check') || curImpl(p).module !== impl.module) return;
   const running = S.running.get(name); const err = S.errors.get(name); const naive = impl.role === 'naive';
   let result;
-  if (running && running.kind === 'check') result = `<div class="sumhead"><div class="sumicon warn"><span class="spin" style="width:22px;height:22px"></span></div><div><div class="word">Running both programs…</div><p class="muted" style="margin-top:4px">Replaying the saved runs, then generating fresh input for the COBOL and the Python. You can leave this page; the result appears in the workspace when it is done.</p></div></div>`;
+  if (running && running.kind === 'check') result = `<div class="sumhead"><div class="sumicon warn"><span class="spin" style="width:22px;height:22px"></span></div><div><div class="word">Running both programs…</div><p class="muted" style="margin-top:4px">${running.savedOnly ? 'Replaying the saved test sets without generating random inputs.' : 'Replaying the saved runs, then generating fresh input for the COBOL and the Python.'} You can leave this page; the result appears in the workspace when it is done.</p></div></div>`;
   else if (err) result = `<div class="body"><div class="note bad"><b>The check could not run.</b><br>${esc(err)}</div></div>`;
-  else if (rep) result = reportHtml(rep, status, p);
+  else if (rep) result = reportHtml(rep, curImpl(p).last_check || status, p);
   else result = `<div class="empty-state"><p><b>No check yet for ${naive ? 'this hand-written port' : 'this Python'}.</b></p><p style="margin:6px 0 14px">A check replays every recorded run of the real COBOL through the Python, then runs both on fresh random input.</p><p class="muted sm">Press <b>Run Check</b> at the top right of this page.</p></div>`;
   const key = name + '|' + impl.module; const mut = S.mutants.get(key); const gaps = S.gaps.get(key);
   const mrun = running && running.kind === 'mutate'; const grun = running && running.kind === 'gaps';
@@ -2089,9 +2406,21 @@ async function renderCheck() {
   const hist = await historyHtml(name, impl.module);
   if (!here(name, 'check') || curImpl(p).module !== impl.module) return;
   el.innerHTML = `<div class="panel" id="resultPanel"><div class="head"><p class="muted sm" style="max-width:74ch">Replays every saved run of the COBOL through the Python and compares each output byte, then runs both programs on fresh random input.</p>
-      <div class="row"><label class="inline" for="rounds">Random runs <input type="number" id="rounds" min="5" max="${S.about.defaults.max_rounds}" value="${prefs.rounds || S.about.defaults.rounds}"></label></div></div><div id="result">${result}</div></div>${strength}${hist}`;
+      <div class="row"><button class="btn sm" type="button" id="runSavedOnly" ${running ? 'disabled' : ''}>Run Saved Tests Only</button><label class="inline" for="rounds">Random runs <input type="number" id="rounds" min="5" max="${S.about.defaults.max_rounds}" value="${prefs.rounds || S.about.defaults.rounds}"></label></div></div><div id="result">${result}</div></div>${strength}${hist}`;
+  applyEvidence();
 }
+$('pCheck').addEventListener('input', (e) => {
+  if (e.target.id === 'evidenceQuery') { S.evidence.q = e.target.value; applyEvidence(); }
+});
 $('pCheck').addEventListener('click', (e) => {
+  const scope = e.target.closest('[data-ev-scope]');
+  if (scope) { S.evidence.scope = scope.dataset.evScope; applyEvidence(); return; }
+  if (e.target.closest('#evidenceClear')) {
+    S.evidence.q = ''; $('evidenceQuery').value = ''; $('evidenceQuery').focus(); applyEvidence(); return;
+  }
+  if (e.target.closest('#runSavedOnly')) { startCheck(S.name, { savedOnly: true }).catch(() => {}); return; }
+  const save = e.target.closest('#saveRegression');
+  if (save) { saveRegression(save); return; }
   if (e.target.closest('#runInline')) { startCheck(S.name); return; }
   if (e.target.closest('#runStrength')) { startMutate(S.name); return; }
   if (e.target.closest('#runGaps')) { startGaps(S.name); return; }
@@ -2118,41 +2447,137 @@ function dumpHtml(lines, otherLines) {
     return `<div class="dumptable"><h4>${esc(t.name)} <span class="faint">(${plural(t.rows.length, 'row')})</span></h4>${t.rows.length ? `<div class="scroll" style="max-height:220px"><table><thead><tr>${t.cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r) => { const cells = r.split(' | '); const head = cells.slice(0, n - 1); head.push(cells.slice(n - 1).join(' | ')); return `<tr class="${o.has(r) ? '' : 'bad'}">${head.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>` : '<div class="faint sm">Empty</div>'}</div>`;
   }).join('');
 }
+const tryPads = new Map();  // Scratch input stays in this tab's memory, never localStorage.
+function tryPad(name) {
+  if (!tryPads.has(name)) tryPads.set(name, { files: {}, stdin: [], selection: '', rev: 0, saved: null });
+  return tryPads.get(name);
+}
+const tryLines = (v) => v.replace(/\r/g, '').split('\n').filter((x, i, a) => x !== '' || i < a.length - 1);
 async function renderTry() {
-  const name = S.name; const p = prog(name); const el = $('pTry');
+  const name = S.name, p = prog(name), el = $('pTry'), pad = tryPad(name);
   if (p.error) { el.innerHTML = ''; return; }
-  if (el.querySelector('#tryInputs')) { applyPreset(); return; }
+  if (el.querySelector('#tryInputs') && el.dataset.tryImpl === curImpl(p)?.module) { applyPreset(); return; }
+  const impl = curImpl(p)?.module;
   el.innerHTML = skeleton(3);
-  let lay, sets; try { [lay, { sets }] = await Promise.all([getLayout(name), getSets(name)]); } catch (e) { if (here(name, 'try')) el.innerHTML = `<div class="note bad">${esc(e.message)}</div>`; return; }
-  if (!here(name, 'try')) return;
-  const inputs = lay.files.filter((f) => f.input); const typeable = inputs.some((f) => f.text) || lay.console_input?.length;
-  const blocks = inputs.map((f) => f.text
-    ? `<label class="block"><span class="mono">${esc(PSEUDO[f.assign] || f.assign)}</span><small>${f.fields.length ? 'One record per line · ' + esc(f.fields.map((x) => `${x.name} ${x.start}-${x.end}`).join(' · ')) : 'Plain text, as the program reads it'}</small><textarea rows="7" data-file="${esc(f.assign)}" spellcheck="false"></textarea></label>`
-    : `<div class="note"><span class="mono">${esc(f.assign)}</span> has packed or binary fields, which cannot be typed as text. Run Both replays the saved set picked above. To use a real file, add it under Test Data.</div>`);
-  if (lay.console_input?.length) blocks.push(`<label class="block">Console input<small>One value per line, in the order the program asks: ${esc(lay.console_input.join(', '))}</small><textarea rows="7" data-console spellcheck="false"></textarea></label>`);
-  if (!blocks.length) blocks.push('<p class="muted">This program reads no input. Run it to compare what both versions print.</p>');
-  el.innerHTML = `<div class="panel"><div class="head"><p class="muted sm" style="max-width:62ch">Type input, or replay a saved set, and run the COBOL and the Python side by side.</p>
-      <div class="row"><label class="inline" for="trySet">Start from <select id="trySet">${(typeable || !inputs.length ? '<option value="">What I type below</option>' : '') + sets.map((s) => `<option value="${esc(s.set)}">${esc(s.label.split(' (')[0])}</option>`).join('')}</select></label><button class="btn primary" id="runTry">${ic('play')}Run Both</button></div></div>
-      <div class="body stack" id="tryInputs">${blocks.join('')}</div></div><div id="tryResult" class="stack"></div>`;
-  if (!applyPreset()) { try { const s = await api('/api/sample?program=' + enc(name)); if (here(name, 'try')) fillTry(s.files, s.stdin); } catch { /* empty is fine */ } }
+  let lay, sets;
+  try { [lay, { sets }] = await Promise.all([getLayout(name), getSets(name)]); }
+  catch (e) { if (here(name, 'try')) el.innerHTML = `<div class="note bad" role="alert">${esc(e.message)}</div>`; return; }
+  if (!here(name, 'try') || curImpl(prog(name))?.module !== impl) return;
+  if (!impl) { el.innerHTML = '<p class="note">Translate this program before you compare it.</p>'; return; }
+  const inputs = lay.files.filter(f => f.input), manual = inputs.every(f => f.text);
+  const blocks = inputs.filter(f => f.text).map(f => `<label class="block"><span class="mono">${esc(PSEUDO[f.assign] || f.assign)}</span><small>One record per line${f.fields.length ? ' · ' + esc(f.fields.map(x => x.name + ' ' + x.start + '–' + x.end).join(' · ')) : ''}</small><textarea rows="5" data-file="${esc(f.assign)}" spellcheck="false"></textarea></label>`);
+  if (lay.console_input?.length) blocks.push(`<label class="block">Console input<small>One value per line, in this order: ${esc(lay.console_input.join(', '))}</small><textarea rows="4" data-console spellcheck="false"></textarea></label>`);
+  const options = (manual ? '<option value="">Type my own input</option>' : '<option value="" disabled>Choose a saved test</option>') + sets.map(s => `<option value="${esc(s.set)}">Replay: ${esc(s.label.split(' (')[0])}</option>`).join('');
+  el.dataset.tryImpl = impl;
+  el.innerHTML = `<section class="panel try-bench" aria-labelledby="tryHeading"><div class="head"><div><p class="eyebrow">Input lab</p><h2 id="tryHeading">Compare on your own data</h2><p class="muted sm">Run the same input through COBOL and Python. Keep useful inputs as named tests.</p></div></div>
+    <div class="body stack"><div class="try-toolbar"><label class="block" for="trySet">Input source<select id="trySet">${options}</select></label><button class="btn primary" id="runTry" type="button">${ic('play')}Run Both</button></div>
+    <p id="tryMode" class="sm muted"></p>
+    <div id="tryInputs" class="stack">${blocks.join('') || '<p class="muted">This program runs without input. Compare what each version produces.</p>'}
+    ${blocks.length ? '<div class="row"><button class="btn sm" id="tryExample" type="button">Load Example</button><button class="btn ghost sm" id="tryClear" type="button">Clear Input</button></div>' : ''}</div>
+    <p class="sm muted" id="tryStatus" role="status"></p></div></section><div id="tryResult" class="stack"></div>`;
+  const sel = $('trySet');
+  if ([...sel.options].some(o => o.value === pad.selection && !o.disabled)) sel.value = pad.selection;
+  else sel.value = manual ? '' : (sets[0]?.set || '');
+  pad.selection = sel.value;
+  fillTry(pad.files, pad.stdin);
+  renderTryMode();
+  applyPreset();
+}
+function renderTryMode() {
+  const sel = $('trySet'), manual = sel.querySelector('option[value=""]:not([disabled])');
+  $('tryInputs').hidden = !!sel.value || !manual;
+  $('runTry').disabled = !!$('runTry').dataset.running || (!manual && !sel.value);
+  $('tryMode').innerHTML = sel.value ? 'Replaying the selected saved test exactly. Your typed input is kept for later.'
+    : manual ? 'Scratch input stays here until you reload. It is only added to Test Data if you save it.'
+    : '<a href="#/p/' + enc(S.name) + '/data">Add data in Test Data</a> first. Binary inputs must be replayed from a saved test.';
 }
 function fillTry(files, stdin) {
-  $$('#tryInputs [data-file]').forEach((t) => (t.value = (files?.[t.dataset.file] || []).join('\n')));
-  const c = document.querySelector('#tryInputs [data-console]'); if (c) c.value = (stdin || []).join('\n');
+  $$('#tryInputs [data-file]').forEach(t => { t.value = (files?.[t.dataset.file] || []).join('\n'); });
+  const c = document.querySelector('#tryInputs [data-console]');
+  if (c) c.value = (stdin || []).join('\n');
+}
+function resetTryResult(pad, status = '') {
+  pad.rev++; pad.saved = null;
+  renderTryMode();
+  $('tryResult').replaceChildren(); $('tryStatus').textContent = status;
+}
+function trackTry(pad) {
+  pad.files = Object.fromEntries($$('#tryInputs [data-file]').map(t => [t.dataset.file, tryLines(t.value)]));
+  const c = document.querySelector('#tryInputs [data-console]');
+  pad.stdin = c ? tryLines(c.value) : [];
 }
 function applyPreset() {
   if (!S.preset || S.preset.name !== S.name || !$('trySet')) return false;
-  fillTry(S.preset.files, S.preset.stdin); if ($('trySet').querySelector('option[value=""]')) $('trySet').value = ''; S.preset = null; return true;
+  if (!$('trySet').querySelector('option[value=""]:not([disabled])')) {
+    S.preset = null; $('tryStatus').textContent = 'This input includes binary data. Save it as a regression and replay it here.'; return false;
+  }
+  const pad = tryPad(S.name);
+  fillTry(S.preset.files, S.preset.stdin);
+  $('trySet').value = pad.selection = '';
+  trackTry(pad); resetTryResult(pad); S.preset = null; return true;
 }
+$('pTry').addEventListener('input', (e) => {
+  if (!e.target.closest('#tryInputs textarea')) return;
+  const pad = tryPad(S.name);
+  trackTry(pad); resetTryResult(pad);
+});
+$('pTry').addEventListener('change', (e) => {
+  if (e.target.id !== 'trySet') return;
+  const pad = tryPad(S.name);
+  pad.selection = e.target.value;
+  resetTryResult(pad);
+});
+$('pTry').addEventListener('submit', (e) => {
+  if (e.target.id !== 'trySaveForm') return;
+  e.preventDefault();
+  const name = S.name, pad = tryPad(name), snapshot = pad.saved;
+  if (!snapshot) return;
+  const label = $('tryCaseName').value.trim();
+  if (!label) { $('tryCaseName').focus(); return; }
+  busyBtn($('trySave'), 'Recording', async () => {
+    const r = await send('/api/try/save', { ...snapshot, label }, 'POST', 180000);
+    forget(name, ['sets', 'report']);
+    if (here(name, 'try') && pad.saved === snapshot) {
+      $('trySaved').textContent = r.created ? 'Saved in Test Data.' : 'This test is already in Test Data.';
+      const option = [...$('trySet').options].find(o => o.value === r.set);
+      if (!option) $('trySet').append(new Option('Replay: ' + r.label, r.set));
+    }
+    say(r.created ? 'Test saved. The next program check will include it.' : 'That test was already saved.', 'ok');
+    await refreshProgram(name);
+  });
+});
 $('pTry').addEventListener('click', (e) => {
-  const b = e.target.closest('#runTry'); if (!b) return;
-  busyBtn(b, 'Running', async () => {
-    const name = S.name; const body = { program: name, implementation: curImpl(prog(name)).module, files: {}, stdin: [] };
-    const lines = (v) => v.replace(/\r/g, '').split('\n').filter((x, i, a) => x !== '' || i < a.length - 1);
-    if ($('trySet').value) body.set = $('trySet').value;
-    else { $$('#tryInputs [data-file]').forEach((t) => (body.files[t.dataset.file] = lines(t.value))); const c = document.querySelector('#tryInputs [data-console]'); if (c) body.stdin = lines(c.value); }
-    const r = await send('/api/try', body, 'POST', 180000);
-    if (!here(name, 'try')) return;
+  const button = e.target.closest('button');
+  if (!button) return;
+  const name = S.name, pad = tryPad(name), root = $('pTry');
+  if (button.id === 'tryClear') {
+    fillTry({}, []); trackTry(pad); resetTryResult(pad, 'Input cleared.');
+    return;
+  }
+  if (button.id === 'tryExample') {
+    const rev = pad.rev;
+    busyBtn(button, 'Loading', async () => {
+      const example = await api('/api/sample?program=' + enc(name));
+      if (!here(name, 'try') || !button.isConnected || pad.rev !== rev) return;
+      fillTry(example.files, example.stdin); trackTry(pad); resetTryResult(pad, 'Example loaded. You can edit it before running.');
+    });
+    return;
+  }
+  if (button.id !== 'runTry') return;
+  resetTryResult(pad, 'Running COBOL and Python…');
+  const rev = pad.rev, impl = curImpl(prog(name)).module;
+  const body = { program: name, implementation: impl, files: {}, stdin: [] };
+  if ($('trySet').value) body.set = $('trySet').value;
+  else { trackTry(pad); body.files = pad.files; body.stdin = pad.stdin; }
+  const active = () => here(name, 'try') && button.isConnected && root.dataset.tryImpl === impl && pad.rev === rev;
+  button.dataset.running = '1';
+  busyBtn(button, 'Running', async () => {
+    let r;
+    try { r = await send('/api/try', body, 'POST', 180000); }
+    catch (err) { if (active()) $('tryStatus').textContent = err.message; throw err; }
+    if (!active()) return;
+    $('tryStatus').textContent = r.match ? 'Outputs matched on this input.' : 'Outputs differed on this input.';
+    if (!body.set && !r.cobol.error && r.source) pad.saved = { ...body, source: r.source };
     const streams = [...new Set([...Object.keys(r.cobol.outputs), ...Object.keys(r.python.outputs)])];
     const badLines = (n) => new Set(r.diffs.filter((d) => d.stream === n && d.index >= 0).map((d) => d.index));
     const col = (rows, bad) => rows.length ? rows.map((x, i) => `<div class="${bad.has(i) ? 'bad' : ''}">${esc(x) || ' '}</div>`).join('') : '<div class="empty">(nothing)</div>';
@@ -2167,48 +2592,218 @@ $('pTry').addEventListener('click', (e) => {
     if (r.cobol.stdout || r.python.stdout) html += pane('Console', 'console', split(r.cobol.stdout), split(r.python.stdout));
     const fieldDiffs = r.diffs.filter((d) => (d.fields || []).some((x) => !x.same)).slice(0, 5);
     if (fieldDiffs.length) html += `<div class="panel"><div class="head"><h3>Field by field</h3></div>${fieldDiffs.map((d) => diffBlock(d)).join('')}</div>`;
-    $('tryResult').innerHTML = html; $('tryResult').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (pad.saved) html += `<form id="trySaveForm" class="panel"><div class="body stack"><div><h3>Keep this input as a test</h3><p class="sm muted">Séance records the COBOL answer for exactly the input you ran. It won’t change your Python.</p></div><div class="row try-save-row"><label class="block" for="tryCaseName">Test name<input id="tryCaseName" type="text" name="label" maxlength="80" required placeholder="e.g. Month-end zero balance"></label><button id="trySave" class="btn" type="submit">Save Test</button></div><p id="trySaved" role="status" class="sm good"></p><a class="sm" href="#/p/${enc(name)}/data">Open Test Data</a></div></form>`;
+    $('tryResult').innerHTML = html;
+    $('tryResult').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }).finally(() => {
+    delete button.dataset.running;
+    if (here(name, 'try') && button.isConnected) renderTryMode();
   });
 });
 
 /* ================================================================ test data */
+const CASE_TYPES = { generated: 'Generated', upload: 'Your data', scenario: 'Try Input', regression: 'Regression', gap: 'Gap filler', mainframe: 'Mainframe' };
+const casePrefs = new Map();
+const caseChecks = new Map();
+let caseList = null;
+function caseOptions(name) {
+  if (!casePrefs.has(name)) casePrefs.set(name, { query: '', type: '', sort: 'default' });
+  return casePrefs.get(name);
+}
+function caseType(s) {
+  return s.golden ? 'mainframe' : s.regression ? 'regression' : s.gap ? 'gap'
+    : s.set.startsWith('yours-scenario-') ? 'scenario' : s.set.startsWith('yours-') ? 'upload' : 'generated';
+}
+function caseImplKey(name) {
+  return JSON.stringify([name, curImpl(prog(name))?.module || '']);
+}
+function paintCaseRows() {
+  if (!caseList || !here(caseList.name, 'data') || !$('caseResults')) return;
+  const { name, sets, job } = caseList, prefs = caseOptions(name);
+  const terms = prefs.query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const rows = sets.filter((s) => {
+    const kind = caseType(s), searchable = [s.label, s.set, CASE_TYPES[kind]].join(' ').toLowerCase();
+    return (!prefs.type || prefs.type === kind) && terms.every((t) => searchable.includes(t));
+  });
+  if (prefs.sort === 'name') rows.sort((a, b) => a.label.localeCompare(b.label));
+  if (prefs.sort === 'size') rows.sort((a, b) => (b.records || 0) - (a.records || 0)
+    || (b.console_lines || 0) - (a.console_lines || 0) || a.label.localeCompare(b.label));
+  $('caseCount').textContent = rows.length === sets.length
+    ? plural(sets.length, 'test set') : rows.length + ' of ' + plural(sets.length, 'test set');
+  $('caseReset').disabled = !prefs.query && !prefs.type && prefs.sort === 'default';
+  const busy = caseChecks.get(caseImplKey(name));
+  $('caseResults').innerHTML = rows.map((s) => {
+    const kind = caseType(s), tag = CASE_TYPES[kind];
+    const inputs = [s.records ? plural(s.records, 'record') : '', s.console_lines ? plural(s.console_lines, 'console line') : ''].filter(Boolean).join(', ') || 'No input';
+    const ref = kind === 'mainframe' && typeof s.cobol_agrees === 'boolean'
+      ? '<span class="tag ' + (s.cobol_agrees ? 'good">GnuCOBOL agrees' : 'bad">GnuCOBOL differs') + '</span>' : '';
+    const busyLabel = busy?.dataset === s.set ? 'Checking…' : 'Verify This Set';
+    const actions = (job ? '' : '<button class="btn sm" data-verifyset="' + esc(s.set) + '"' + (busy ? ' disabled' : '')
+      + ' aria-label="' + esc(busyLabel + ': ' + s.label) + '">' + busyLabel + '</button><button class="btn sm" data-viewset="'
+      + esc(s.set) + '" data-label="' + esc(s.label) + '" aria-label="' + esc('View Records: ' + s.label) + '">View Records</button>')
+      + (s.removable ? '<button class="btn danger sm" data-rm="' + esc(s.set) + '" aria-label="' + esc('Remove: ' + s.label) + '">Remove</button>' : '');
+    return '<tr><td><div>' + esc(s.label) + '</div><div class="case-tags"><span class="tag'
+      + (kind === 'mainframe' ? ' amber' : '') + '">' + esc(tag) + '</span>' + ref + '</div>'
+      + (s.filled_from_cobol?.length ? '<div class="muted sm">' + esc(s.filled_from_cobol.join(', ')) + ' taken from the GnuCOBOL run</div>' : '')
+      + (s.cobol_error ? '<div class="muted sm">The COBOL stopped: ' + esc(s.cobol_error) + '</div>' : '')
+      + '</td><td class="num muted">' + esc(inputs) + '</td><td><div class="case-actions">' + actions + '</div></td></tr>';
+  }).join('') || '<tr><td colspan="3" class="muted case-empty">'
+    + (sets.length ? 'No test sets match. Try a shorter search or clear the filters.' : 'No sets yet. Use Record Again.') + '</td></tr>';
+}
+function resetCaseOptions() {
+  if (!caseList) return;
+  casePrefs.delete(caseList.name);
+  $('caseSearch').value = '';
+  $('caseType').value = '';
+  $('caseSort').value = 'default';
+  $('caseSearch').focus();
+  paintCaseRows();
+}
+
 async function renderData() {
   const name = S.name; const p = prog(name); const el = $('pData'); const job = isJob(p);
   if (p.error) { el.innerHTML = ''; return; }
   if (!el.innerHTML) el.innerHTML = skeleton(3);
   let sets, lay = null; try { [{ sets }, lay] = await Promise.all([getSets(name), job ? null : getLayout(name)]); } catch (e) { if (here(name, 'data')) el.innerHTML = `<div class="note bad">${esc(e.message)}</div>`; return; }
   if (!here(name, 'data')) return;
+  caseList = { name, sets, job };
+  const prefs = caseOptions(name);
   const targets = job ? [] : lay.files.filter((f) => f.input).map((f) => `<option value="file:${esc(f.assign)}">${esc(PSEUDO[f.assign] || f.assign)}</option>`);
   if (lay?.console_input?.length) targets.push('<option value="console">Console input</option>');
-  el.innerHTML = `<div class="panel"><div class="head"><div><h2>Saved test sets ${tip('Each set is an input plus what the real COBOL wrote for it. The Python must write exactly the same.')}</h2><p class="muted sm">The real COBOL's output for each set is the expected answer.</p></div><button class="btn" id="recordAgain" title="Run the real COBOL again on the generated data and save its answers">${ic('refresh')}Record Again</button></div>
-      <div class="body flush"><table><thead><tr><th>Set</th><th class="num">Input</th><th></th></tr></thead><tbody>${sets.map((s) => `<tr><td>${esc(s.label)}${s.gap ? ' <span class="tag">Gap filler</span>' : ''}${s.golden ? ` <span class="tag amber">Mainframe</span> <span class="tag ${s.cobol_agrees ? 'good' : 'bad'}">${s.cobol_agrees ? 'GnuCOBOL agrees' : 'GnuCOBOL differs'}</span>${s.filled_from_cobol?.length ? `<br><span class="faint sm">${esc(s.filled_from_cobol.join(', '))} taken from the GnuCOBOL run</span>` : ''}` : ''}${s.cobol_error ? `<br><span class="faint sm">The COBOL stopped: ${esc(s.cobol_error)}</span>` : ''}</td><td class="num muted">${[s.records ? s.records + ' records' : '', s.console_lines ? s.console_lines + ' lines' : ''].filter(Boolean).join(', ') || '–'}</td><td class="num"><span class="row" style="justify-content:flex-end;gap:6px;flex-wrap:nowrap">${isJob(prog(S.name)) ? '' : `<button class="btn sm" data-viewset="${esc(s.set)}" data-label="${esc(s.label)}">View Records</button>`}${s.removable ? `<button class="btn danger sm" data-rm="${esc(s.set)}">Remove</button>` : ''}</span></td></tr>`).join('') || '<tr><td colspan="3" class="muted">No sets yet. Use Record Again.</td></tr>'}</tbody></table></div></div>
-    ${targets.length ? `<div class="panel"><div class="head"><div><h2>Add your own data ${tip('Real data is the strongest test. Drop one or several files, any size. Séance runs the real COBOL on them and saves its answers as a new set.')}</h2><p class="muted sm">A real input file makes the strongest test. The COBOL runs on it first; other inputs come from the first saved set.</p></div></div>
+
+  el.innerHTML = '<div class="panel"><div class="head"><div><h2>Saved test sets</h2>'
+    + '<p class="muted sm">Each set pairs inputs with expected output from GnuCOBOL or your mainframe.</p></div>'
+    + '<button class="btn" id="recordAgain" title="Run the real COBOL again and save its answers">' + ic('refresh') + 'Record Again</button></div>'
+    + '<div class="body"><div class="case-controls">'
+    + '<label class="case-search"><span class="muted sm">Search test sets</span><input type="search" id="caseSearch" maxlength="160" placeholder="Label or set name" value="' + esc(prefs.query) + '"></label>'
+    + '<label><span class="muted sm">Source</span><select id="caseType"><option value="">All sources</option>'
+    + Object.entries(CASE_TYPES).map(([k, v]) => '<option value="' + k + '"' + (prefs.type === k ? ' selected' : '') + '>' + v + '</option>').join('')
+    + '</select></label>'
+    + '<label><span class="muted sm">Sort by</span><select id="caseSort">'
+    + [['default', 'Default order'], ['name', 'Name (A–Z)'], ['size', 'Most input records']].map(([k, v]) =>
+      '<option value="' + k + '"' + (prefs.sort === k ? ' selected' : '') + '>' + v + '</option>').join('')
+    + '</select></label><button type="button" class="btn" id="caseReset">Clear filters</button></div>'
+    + '<p class="case-count muted sm" id="caseCount" role="status" aria-atomic="true"></p></div>'
+    + '<div id="verifySetOut" role="region" aria-label="Selected test result" tabindex="-1" hidden></div>'
+    + '<div class="body flush scroll"><table class="case-results" aria-label="Saved test sets"><thead><tr><th scope="col">Set and source</th><th scope="col" class="num">Input</th><th scope="col" class="num">Actions</th></tr></thead><tbody id="caseResults"></tbody></table></div></div>'
+    + `    ${targets.length ? `<div class="panel"><div class="head"><div><h2>Add your own data ${tip('Real data is the strongest test. Drop one or several files, any size. Séance runs the real COBOL on them and saves its answers as a new set.')}</h2><p class="muted sm">A real input file makes the strongest test. The COBOL runs on it first; other inputs come from the first saved set.</p></div></div>
       <div class="body"><div class="drop" id="dataDrop"><p style="margin-bottom:10px">Drop a data file here, or choose one</p><div class="row" style="justify-content:center;align-items:flex-end;gap:14px">
         <label class="block" style="text-align:left">For <select id="uploadTarget">${targets.join('')}</select></label>
         <label class="block" style="text-align:left">Encoding <select id="uploadCode"><option value="">ASCII (as GnuCOBOL writes)</option><option value="cp037">EBCDIC, code page 037 (US)</option><option value="cp1140">EBCDIC, code page 1140 (US, Euro)</option><option value="cp500">EBCDIC, code page 500 (International)</option><option value="cp273">EBCDIC, code page 273 (German)</option><option value="cp1047">EBCDIC, code page 1047 (Open Systems)</option></select></label>
         <label class="btn primary" for="uploadFile" tabindex="0" id="uploadLabel">${ic('upload')}Choose File</label><input type="file" id="uploadFile" multiple hidden></div></div>
       <p class="faint sm" style="margin-top:10px">EBCDIC files are converted field by field from the record layout: text and zoned numbers change code, packed and binary fields keep their bytes.</p></div></div>` : (job ? '<div class="note">A job is fed by generated data sets. Add data to the programs it runs to test them with real files.</div>' : '')}
     ${mainframePanel(lay, job)}`;
+  paintCaseRows();
+  const busy = caseChecks.get(caseImplKey(name));
+  if (busy) showCaseCheckPending(busy.label);
   bindMainframe(lay);
 }
-async function uploadData(file) {
-  const name = S.name; const target = $('uploadTarget')?.value || '';
-  const q = new URLSearchParams({ filename: file.name }); if (target === 'console') q.set('console', 'true'); else if (target.startsWith('file:')) q.set('file', target.slice(5)); if ($('uploadCode')?.value) q.set('code_page', $('uploadCode').value);
-  say(`Sending ${file.name} (${mb(file.size)}) and running the COBOL on it…`);
-  try { const res = await fetch(`/api/data-raw/${enc(name)}?${q}`, { method: 'POST', headers: { 'X-Seance-Token': TOKEN, 'Content-Type': 'application/octet-stream' }, body: file });
-    const r = await res.json().catch(() => ({})); if (!res.ok) throw new Error(r.detail || `The server answered ${res.status}.`); say(`Added ${r.label} (${plural(r.records, 'record')}). The next check uses it.`, 'ok'); forget(name, ['sets']); if (here(name, 'data')) renderData(); await refreshProgram(name); }
-  catch (err) { say(err.message, 'error'); }
+
+function showCaseCheckPending(label) {
+  const out = $('verifySetOut');
+  out.hidden = false;
+  out.innerHTML = '<p class="body muted" role="status">Checking ' + esc(label) + '…</p>';
 }
-const uploadAll = async (files) => { for (const f of files) await uploadData(f); };
-$('pData').addEventListener('change', (e) => { if (e.target.id === 'uploadFile') { const fs = [...e.target.files]; e.target.value = ''; uploadAll(fs); } });
+async function verifyOneSet(btn) {
+  const name = S.name, dataset = btn.dataset.verifyset, key = caseImplKey(name);
+  const impl = curImpl(prog(name))?.module;
+  if (!impl || caseChecks.has(key)) return;
+  const label = caseList?.sets.find((s) => s.set === dataset)?.label || dataset;
+  const restoreFocus = document.activeElement === btn;
+  caseChecks.set(key, { dataset, label });
+  showCaseCheckPending(label);
+  // Keep the button being used in the DOM while the operation is starting.
+  for (const b of $('caseResults').querySelectorAll('[data-verifyset]')) b.disabled = true;
+  btn.textContent = 'Checking…';
+  const stillHere = () => here(name, 'data') && caseImplKey(name) === key && $('verifySetOut')?.isConnected;
+  try {
+    const r = await send('/api/verify-set', { program: name, implementation: impl, dataset }, 'POST', 900000);
+    if (!stillHere()) return;
+    const out = $('verifySetOut');
+    const reference = r.reference === 'Saved mainframe evidence' ? 'Mainframe' : 'COBOL';
+    out.hidden = false;
+    out.innerHTML = '<div class="body"><div class="note ' + (r.matched ? 'good' : 'bad') + '">'
+      + '<b>' + (r.matched ? 'Set matched' : 'Set differs') + ': ' + esc(r.label) + '</b>'
+      + '<p>' + r.compared + ' output lines compared, ' + r.differing + ' differences. Reference: ' + esc(r.reference) + '.</p>'
+      + '<p class="muted sm">Only this set ran. The last program-wide verdict was not changed.</p></div></div>'
+      + r.diffs.slice(0,20).map((d) => diffBlock(d, '', reference)).join('');
+    if (restoreFocus && (document.activeElement === btn || document.activeElement === document.body)) {
+      out.focus({ preventScroll: true }); out.scrollIntoView({ block: 'nearest' });
+    }
+  } catch (err) {
+    if (stillHere()) {
+      const out = $('verifySetOut');
+      out.hidden = false;
+      out.innerHTML = '<div class="body"><p class="note bad" role="alert">' + esc(err.message) + '</p></div>';
+    }
+  } finally {
+    caseChecks.delete(key);
+    if (stillHere()) paintCaseRows();
+  }
+}
+async function uploadData(file, context) {
+  const { name, target, code } = context, q = new URLSearchParams({ filename: file.name });
+  if (target === 'console') q.set('console', 'true');
+  else if (target.startsWith('file:')) q.set('file', target.slice(5));
+  if (code) q.set('code_page', code);
+  say('Sending ' + file.name + ' (' + mb(file.size) + ') and running the COBOL on it…');
+  try {
+    const res = await fetch('/api/data-raw/' + enc(name) + '?' + q, { method: 'POST', headers: { 'X-Seance-Token': TOKEN, 'Content-Type': 'application/octet-stream' }, body: file });
+    const r = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(r.detail || 'The server answered ' + res.status + '.');
+    say('Added ' + r.label + ' (' + plural(r.records, 'record') + '). The next check uses it.', 'ok');
+    return true;
+  } catch (err) { say(file.name + ': ' + err.message, 'error'); return false; }
+}
+const uploadAll = async (files) => {
+  if (!files.length) return;
+  const context = { name: S.name, target: $('uploadTarget')?.value || '', code: $('uploadCode')?.value || '' };
+  let any = false;
+  for (const f of files) any = await uploadData(f, context) || any;
+  if (!any) return;
+  forget(context.name, ['sets', 'report']);
+  await refreshProgram(context.name);
+  if (here(context.name, 'data')) {
+    // Preserve the current controls if the user changed them during the upload.
+    const target = $('uploadTarget')?.value, code = $('uploadCode')?.value;
+    await renderData();
+    if (here(context.name, 'data')) {
+      if ($('uploadTarget') && target != null) $('uploadTarget').value = target;
+      if ($('uploadCode') && code != null) $('uploadCode').value = code;
+    }
+  }
+};
+$('pData').addEventListener('input', (e) => {
+  if (caseList && e.target.id === 'caseSearch') {
+    caseOptions(caseList.name).query = e.target.value; paintCaseRows();
+  }
+});
+$('pData').addEventListener('change', (e) => {
+  const id = e.target.id;
+  if (id === 'uploadFile') { const fs = [...e.target.files]; e.target.value = ''; uploadAll(fs); }
+  if (caseList && (id === 'caseType' || id === 'caseSort')) {
+    caseOptions(caseList.name)[id === 'caseType' ? 'type' : 'sort'] = e.target.value; paintCaseRows();
+  }
+});
 $('pData').addEventListener('keydown', (e) => { if (e.target.id === 'uploadLabel' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); $('uploadFile').click(); } });
 $('pData').addEventListener('dragover', (e) => { if (e.target.closest('#dataDrop')) { e.preventDefault(); $('dataDrop').classList.add('over'); } });
 $('pData').addEventListener('dragleave', () => $('dataDrop')?.classList.remove('over'));
 $('pData').addEventListener('drop', (e) => { if (e.target.closest('#dataDrop')) { e.preventDefault(); $('dataDrop').classList.remove('over'); uploadAll([...e.dataTransfer.files]); } });
 $('pData').addEventListener('click', (e) => { const v = e.target.closest('[data-viewset]'); if (v) openRecords(S.name, v.dataset.viewset, v.dataset.label); });
 $('pData').addEventListener('click', async (e) => {
+  if (e.target.closest('#caseReset')) { resetCaseOptions(); return; }
+  const verify = e.target.closest('[data-verifyset]'); if (verify) { verifyOneSet(verify); return; }
   const rm = e.target.closest('[data-rm]');
-  if (rm) { try { await api(`/api/data/${enc(S.name)}/${enc(rm.dataset.rm)}`, { method: 'DELETE' }); say('Removed.', 'ok'); forget(S.name, ['sets']); await renderData(); keepFocus('#uploadLabel'); } catch (err) { say(err.message, 'error'); } return; }
+  if (rm) {
+    const name = S.name, set = rm.dataset.rm;
+    try {
+      await api(`/api/data/${enc(name)}/${enc(set)}`, { method: 'DELETE' });
+      if (set.startsWith('regression-')) S.savedRegressions.delete(name + '|' + set.slice('regression-'.length));
+      say('Removed.', 'ok'); forget(name, ['sets', 'report']); await refreshProgram(name);
+      if (here(name, 'data')) { await renderData(); keepFocus('#uploadLabel'); }
+    } catch (err) { say(err.message, 'error'); }
+    return;
+  }
   if (e.target.closest('#recordAgain')) recordAgain(S.name, e.target.closest('#recordAgain'));
 });
 
@@ -2217,13 +2812,92 @@ async function recordAgain(name, btn) {
   const run = async () => { const r = await send(`/api/programs/${enc(name)}/record`, {}, 'POST', 600000); forget(name, ['sets', 'layout']); await refreshProgram(name); if (here(name, 'data')) renderData(); say(`Recorded again: ${Object.entries(r.sets).map(([k, v]) => `${k} ${v}`).join(', ')}.`, 'ok'); };
   if (btn) await busyBtn(btn, 'Recording', run); else try { say('Running the real COBOL again…'); await run(); } catch (e) { say(e.message, 'error'); }
 }
-async function redraft(name) {
-  const ok = await confirmBox({ title: 'Translate the COBOL again?', body: 'The COBOL is translated into new Python. Your current Python is kept next to it as a .bak file.', ok: 'Translate' }); if (!ok) return;
+let draftReview = null;
+$('draftReviewDlg').addEventListener('close', () => { draftReview = null; });
+async function redraft(name, mode = 'translate') {
+  if (S.draft?.name === name) { say('Save or cancel your unsaved Python edits before opening a replacement preview.', 'error'); return; }
+  const dlg = $('draftReviewDlg'), body = $('draftReviewBody'), applyBtn = $('draftReviewApply');
+  if (dlg.open) return;
+  const review = draftReview = { name, mode };
+  $('draftReviewTitle').textContent = mode === 'restore' ? 'Review Previous Python' : 'Review Translation';
+  applyBtn.disabled = true;
+  $('draftReviewTest').disabled = true;
+  applyBtn.textContent = mode === 'restore' ? 'Restore Previous Python' : 'Apply Translation';
+  body.innerHTML = '<p class="muted" role="status">Preparing the preview. Your saved Python has not changed.</p>';
+  dlg.showModal();
   try {
-    const r = await send(`/api/programs/${enc(name)}/draft`, {}); forget(name, ['source', 'report']); await refreshProgram(name); if (S.name === name) showTab(S.tab);
-    say(r.translated ? `Translated. ${r.gaps.length ? plural(r.gaps.length, 'statement') + ' could not be translated.' : 'Every statement was translated.'}` : r.reason, r.translated ? 'ok' : 'error');
-  } catch (e) { say(e.message, 'error'); }
+    const r = await api(`/api/programs/${enc(name)}/draft-preview?mode=${enc(mode)}`);
+    if (draftReview !== review || !dlg.open) return;
+    review.fingerprint = r.fingerprint;
+    const note = r.unchanged ? 'No changes. The saved Python already matches this version.'
+      : mode === 'restore' ? 'Restoring swaps the two versions: the current Python becomes the backup.'
+      : 'Your current Python will be backed up before applying this translation.';
+    const gaps = r.gaps || [];
+    const diff = r.diff || [];
+    const rows = diff.map((line) => {
+      const cls = line.startsWith('@@') ? 'hunk' : line.startsWith('+') ? 'plus' : line.startsWith('-') ? 'minus' : '';
+      return `<span class="${cls}">${esc(line) || ' '}</span>`;
+    }).join('');
+    body.innerHTML = `<p>${esc(note)}</p>
+      ${gaps.length ? `<div class="note warn" style="margin-top:10px"><b>${plural(gaps.length, 'translation gap')}</b><p>These statements still need attention before relying on the converted program.</p><ul>${gaps.slice(0, 5).map((g) => `<li>Line ${esc(g.line ?? '?')}: ${esc(g.text || '')}</li>`).join('')}</ul></div>` : ''}
+      ${r.truncated ? '<p class="warn sm" style="margin-top:8px">This preview is shortened. Applying will replace the entire saved Python file.</p>' : ''}
+      ${rows ? `<pre id="draftReviewDiff" tabindex="0" aria-label="Changes to the saved Python">${rows}</pre>` : ''}`;
+    body.insertAdjacentHTML('afterbegin', '<p id="draftTestResult" class="sm muted" role="status">Test this draft against saved COBOL or mainframe results before applying it. No new random inputs will run.</p>');
+    review.unchanged = r.unchanged;
+    $('draftReviewTest').disabled = false;
+    applyBtn.disabled = r.unchanged;
+  } catch (err) {
+    if (draftReview === review && dlg.open) body.innerHTML = `<p class="note bad" role="alert">${esc(err.message)}</p>`;
+  }
 }
+$('draftReviewTest').addEventListener('click', async (e) => {
+  const review = draftReview, btn = e.currentTarget, dlg = $('draftReviewDlg');
+  if (!review?.fingerprint || btn.disabled) return;
+  const output = $('draftTestResult'), applyBtn = $('draftReviewApply');
+  btn.disabled = true; applyBtn.disabled = true;
+  output.className = 'sm muted'; output.textContent = 'Checking the draft. Your saved Python and last report stay unchanged.';
+  try {
+    const { name, mode, fingerprint } = review;
+    const r = await send('/api/programs/' + enc(name) + '/draft-check', { mode, fingerprint }, 'POST', 600000);
+    if (draftReview !== review || !dlg.open) return;
+    const summary = {
+      matched: `Draft matched ${plural(r.sets.length, 'saved test set')} (${plural(r.compared, 'output item')} compared).`,
+      different: `Draft differed in ${plural(r.sets.filter(s => s.differing).length, 'saved test set')}. Review the difference before applying.`,
+      outdated: 'Some saved answers are out of date. Record Again or replace the old mainframe evidence before relying on this check.',
+      'no-evidence': 'No saved test sets are available. Add or record test data before relying on this draft.',
+    };
+    output.className = 'sm ' + (r.status === 'matched' ? 'good' : 'warn');
+    const first = (r.diffs || [])[0];
+    output.textContent = summary[r.status] + (r.status === 'different' && first ? ` First difference: ${first.stream}. Expected ${first.expected}; draft produced ${first.actual}.` : '');
+    review.unsafe = r.status === 'different' || r.status === 'outdated';
+    applyBtn.disabled = review.unchanged || !!review.unsafe;
+    if (review.unsafe) output.textContent += ' Apply is disabled for this preview.';
+  } catch (err) {
+    if (draftReview !== review || !dlg.open) return;
+    output.className = 'sm bad'; output.textContent = err.message;
+    applyBtn.disabled = review.unchanged || !!review.unsafe;
+  } finally {
+    if (draftReview === review && dlg.open) btn.disabled = false;
+  }
+});
+$('draftReviewApply').addEventListener('click', async (e) => {
+  const review = draftReview, btn = e.currentTarget, dlg = $('draftReviewDlg');
+  if (!review?.fingerprint || btn.disabled) return;
+  $('draftReviewTest').disabled = true;
+  btn.disabled = true;
+  try {
+    const { name, mode, fingerprint } = review;
+    const r = await send(`/api/programs/${enc(name)}/draft`, { mode, fingerprint });
+    if (draftReview === review) dlg.close();
+    forget(name, ['source', 'report']); await refreshProgram(name);
+    if (S.name === name && S.tab === 'code') { showTab('code', true); keepFocus('#redraft'); }
+    say(r.changed ? (mode === 'restore' ? 'Previous Python restored.' : 'New translation applied. The previous Python was backed up.') : 'No file changes were needed.', 'ok');
+  } catch (err) {
+    if (draftReview === review && dlg.open) {
+      $('draftReviewBody').insertAdjacentHTML('afterbegin', `<p class="note bad" id="draftReviewError" role="alert">${esc(err.message)}</p>`);
+    } else { say(err.message, 'error'); }
+  }
+});
 /* After a delete the focused button is gone: put focus on the nearest thing that is left instead of the page body. */
 function keepFocus(fallback) {
   setTimeout(() => {
@@ -2416,7 +3090,7 @@ async function historyHtml(name, impl) {
   const spark = [...rows].reverse().slice(-24).map((r) => `<i class="${r.matched ? '' : 'x'}" style="height:${r.matched ? 22 : 12}px" title="${esc(r.verdict)} · ${esc(r.at)}"></i>`).join('');
   return `<div class="panel" id="historyPanel"><div class="head"><div><h2>Check history ${tip('Every check of this Python. The hashes show which code and which data each result belongs to, so an old result is never mistaken for the current one.')}</h2><p class="muted sm">Every check of this Python, newest first. The hashes show which code and data each verdict belongs to.</p></div><div class="spark" aria-hidden="true">${spark}</div></div>
     <div class="body flush scroll" style="max-height:300px"><table class="hist"><thead><tr><th>When</th><th>Verdict</th><th class="num">Compared</th><th class="num">Differ</th><th class="num">Runs</th><th class="num">Coverage</th><th>Python</th></tr></thead><tbody>
-    ${rows.slice(0, 15).map((r) => `<tr><td class="muted">${esc(r.at || '')}</td><td><span class="tag ${r.matched ? 'good' : 'bad'}">${esc(r.verdict)}</span></td><td class="num">${(r.compared ?? 0).toLocaleString()}</td><td class="num ${r.differing ? 'bad' : ''}">${r.differing}</td><td class="num">${r.random_runs ?? ''}</td><td class="num">${r.coverage != null ? r.coverage + '%' : '–'}</td><td class="mono xs faint">${esc(r.python || '')}</td></tr>`).join('')}</tbody></table></div></div>`;
+    ${rows.slice(0, 15).map((r) => `<tr><td class="muted">${esc(r.at || '')}</td><td><span class="tag ${r.matched ? 'good' : 'bad'}">${esc(r.verdict)}</span></td><td class="num">${(r.compared ?? 0).toLocaleString()}</td><td class="num ${r.differing ? 'bad' : ''}">${r.differing}</td><td class="num">${r.saved_only ? 'Saved only' : (r.random_runs ?? '')}</td><td class="num">${r.coverage != null ? r.coverage + '%' : '–'}</td><td class="mono xs faint">${esc(r.python || '')}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 
 /* ================================================================ parallel run against the mainframe's own output */
@@ -2635,23 +3309,26 @@ function fillSettings() {
   const max = S.about.defaults.max_rounds;
   const sel = (k, opts) => `<select data-pref="${k}">${opts.map(([v, l]) => `<option value="${v}" ${String(prefs[k]) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
   const chk = (k) => `<input type="checkbox" data-pref="${k}" ${prefs[k] ? 'checked' : ''}>`;
-  const row = (label, hint, control) => `<div class="setting"><label><b>${label}</b>${hint ? `<small>${hint}</small>` : ''}</label>${control}</div>`;
+  const row = (label, hint, control, key) => {
+    const lead = key ? `<label for="pref-${key}"><b>${label}</b></label>` : `<b>${label}</b>`;
+    return `<div class="setting"><div>${lead}${hint ? `<small${key ? ' id="pref-help-' + key + '"' : ''}>${hint}</small>` : ''}</div>${key ? control.replace('data-pref=', `id="pref-${key}" ${hint ? 'aria-describedby="pref-help-' + key + '" ' : ''}data-pref=`) : control}</div>`;
+  };
   const samples = S.programs.filter((p) => p.sample).length;
   $('setBody').innerHTML = `
     <div class="setting-group"><h3>Appearance</h3>
-      ${row('Density', 'Compact fits more rows on screen.', sel('density', [['comfortable', 'Comfortable'], ['compact', 'Compact']]))}
-      ${row('Text size', '', sel('textSize', [[13, 'Small'], [14, 'Default'], [16, 'Large'], [18, 'Extra large']]))}
-      ${row('Animation', 'Turn off movement and fades.', sel('motion', [['system', 'Follow my system'], ['reduce', 'Reduce']]))}</div>
+      ${row('Density', 'Compact fits more rows on screen.', sel('density', [['comfortable', 'Comfortable'], ['compact', 'Compact']]), 'density')}
+      ${row('Text size', '', sel('textSize', [[13, 'Compact'], [14, 'Small'], [15, 'Default'], [16, 'Large'], [18, 'Extra large']]), 'textSize')}
+      ${row('Animation', 'Turn off movement and fades.', sel('motion', [['system', 'Follow my system'], ['reduce', 'Reduce']]), 'motion')}</div>
     <div class="setting-group"><h3>Code</h3>
-      ${row('Code text size', '', sel('codeSize', [[11, '11 px'], [12.5, '12.5 px'], [14, '14 px'], [16, '16 px']]))}
-      ${row('Wrap long lines', '', chk('wrap'))}
-      ${row('Mark lines no saved run reaches', 'Shown in the COBOL pane after a check.', chk('coverage'))}</div>
+      ${row('Code text size', '', sel('codeSize', [[11, '11 px'], [12.5, '12.5 px'], [13, '13 px (default)'], [14, '14 px'], [16, '16 px']]), 'codeSize')}
+      ${row('Wrap long lines', '', chk('wrap'), 'wrap')}
+      ${row('Mark lines no saved run reaches', 'Shown in the COBOL pane after a check.', chk('coverage'), 'coverage')}</div>
     <div class="setting-group"><h3>Checking</h3>
-      ${row('Random runs per check', `Default is ${S.about.defaults.rounds}. More runs find rarer differences but take longer.`, `<input type="number" data-pref="rounds" min="5" max="${max}" value="${prefs.rounds || S.about.defaults.rounds}">`)}
-      ${row('Ask before deleting a program', '', chk('confirmDelete'))}</div>
+      ${row('Random runs per check', `Default is ${S.about.defaults.rounds}. More runs find rarer differences but take longer.`, `<input type="number" data-pref="rounds" min="5" max="${max}" value="${prefs.rounds || S.about.defaults.rounds}">`, 'rounds')}
+      ${row('Ask before deleting a program', '', chk('confirmDelete'), 'confirmDelete')}</div>
     <div class="setting-group"><h3>Workspace</h3>
-      ${row('Default view', '', sel('view', [['list', 'List'], ['cards', 'Cards']]))}
-      ${row('Default order', '', sel('sort', [['name', 'Name'], ['status', 'Needs attention first'], ['recent', 'Last checked'], ['lines', 'Lines compared']]))}</div>
+      ${row('Default view', '', sel('view', [['list', 'List'], ['cards', 'Cards']]), 'view')}
+      ${row('Default order', '', sel('sort', [['name', 'Name'], ['status', 'Needs attention first'], ['recent', 'Last checked'], ['lines', 'Lines compared']]), 'sort')}</div>
     <div class="setting-group" id="helpGroup"><h3>Help</h3>
       ${row('Tutorial', 'The five-step walk through: import, analyze, translate, verify, export.', '<button class="btn" id="setTour">Start The Tutorial</button>')}
       ${row('Documentation', 'What Séance does, what it can run, and the words it uses.', '<a class="btn" href="#/docs">Open Documentation</a>')}
@@ -2674,7 +3351,7 @@ $('setBody').addEventListener('click', async (e) => {
 $('setReset').addEventListener('click', () => { prefs = { ...DEFAULTS, guideSeen: true }; try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch { /* ignore */ } applyPrefs(); syncSide(); openSettings(); if (S.view === 'work') renderWork(); });
 function openKeys() {
   const g = (t, rows) => `<h3>${t}</h3>` + rows.map(([k, d]) => `<span>${k.split(' ').map((x) => (x === '+' ? '+' : `<kbd>${x}</kbd>`)).join(' ')}</span><span class="muted">${d}</span>`).join('');
-  $('keysBody').innerHTML = g('Anywhere', [[`${MOD} K`, 'Search programs and actions'], ['/', 'Search programs and actions'], ['A', 'Add a program'], ['G W', 'Go to the workspace'], [`${MOD} B`, 'Show or hide the program list'], ['?', 'This list'], ['Esc', 'Close a dialog, menu or the tour']])
+  $('keysBody').innerHTML = g('Anywhere', [[`${MOD} K`, 'Search programs and actions'], ['/', 'Search programs and actions'], ['A', 'Add a program'], ['G W', 'Go to the workspace'], [`${MOD} B`, 'Show or hide the program list'], ['?', 'This list'], ['Esc', 'Close a dialog, menu or the tutorial']])
     + g('In a program', [['1 – 6', 'Overview, Code, Analysis, Check, Try Input, Test Data'], ['R', 'Run the check'], ['[ ]', 'Previous or next program'], [`${MOD} S`, 'Save the Python (in the Code tab)'], ['← →', 'Move between tabs when a tab has focus']])
     + g('In the search', [['↑ ↓', 'Move'], ['Enter', 'Open']]);
   $('keysDlg').showModal();
@@ -2719,7 +3396,7 @@ function countUp(root) {
 if (window.MutationObserver) new MutationObserver((ms) => { if (ms.every((m) => m.target.closest && m.target.closest('[data-cu]'))) return; clearTimeout(countUp.t); countUp.t = setTimeout(() => countUp(document.querySelector('main')), 40); }).observe(document.querySelector('main'), { childList: true, subtree: true });
 /* ================================================================ start */
 async function init() {
-  applyPrefs(); syncSide(); hydrateIcons(); $('logo').innerHTML = WISP('calm', 22);
+  applyPrefs(); syncSide(); hydrateIcons();
   renderWork();
   try {
     S.about = await api('/api/about'); $('verTag').textContent = 'v' + S.about.version; S.runtime = S.about.legacy_runtime;

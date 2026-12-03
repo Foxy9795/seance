@@ -6,6 +6,7 @@ import hashlib
 import json
 from dataclasses import asdict
 from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 
 from .verify import Report
@@ -31,24 +32,25 @@ def source_sha(program: str, root: Path) -> str | None:
     return h.hexdigest()[:16]
 
 
+def check_inputs(program: str, implementation: str, root: Path) -> dict:
+    if implementation.startswith("jobs."):
+        from .jobs import python_sha
+
+        python = python_sha(program, root)
+    else:
+        python = _sha(root / (implementation.replace(".", "/") + ".py"))
+    return {"cobol_sha256": source_sha(program, root), "python_sha256": python, "evidence_sha256": _evidence(program, root)}
+
+
 def receipt(r: Report, root: Path) -> dict:
-    """What was checked: hashes of the COBOL and the Python, so the verdict cannot be reused for other code."""
-    impl_path = root / (r.implementation.replace(".", "/") + ".py")
+    """Identify the evidence actually checked, even if the files change before saving the report."""
     return {
-        "cobol_sha256": source_sha(r.program, root),
-        "python_sha256": _sha(impl_path) if not r.implementation.startswith("jobs.") else _job_python_sha(r, root),
+        **(r.checked_inputs if r.checked_inputs is not None else check_inputs(r.program, r.implementation, root)),
         "checked_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "saved_records": sum(s["records"] for s in r.sets),
         "compared_lines": sum(s["compared"] for s in r.sets),
         "random_runs": r.random_runs,
-        "evidence_sha256": _evidence(r.program, root),
     }
-
-
-def _job_python_sha(r: Report, root: Path) -> str | None:
-    from .jobs import python_sha
-
-    return python_sha(r.program, root)
 
 
 def _evidence(program: str, root: Path) -> str | None:
@@ -56,16 +58,30 @@ def _evidence(program: str, root: Path) -> str | None:
     base = root / "fixtures" / program
     if not base.exists():
         return None
-    h = hashlib.sha256()
+    files = []
     for f in sorted(base.rglob("*")):
         if f.is_file():
-            h.update(f.relative_to(base).as_posix().encode())
-            h.update(f.read_bytes())
-    return h.hexdigest()[:16]
+            st = f.stat()
+            files.append((f.relative_to(base).as_posix(), st.st_size, st.st_mtime_ns, st.st_ctime_ns, st.st_ino))
+    return _cached_evidence(base, tuple(files))
+
+
+@lru_cache(maxsize=128)
+def _cached_evidence(base: Path, files: tuple) -> str:
+    digest = hashlib.sha256()
+    for name, *_ in files:
+        digest.update(name.encode())
+        with (base / name).open("rb") as source:
+            for chunk in iter(lambda: source.read(1024 * 1024), b""):
+                digest.update(chunk)
+    return digest.hexdigest()[:16]
 
 
 def to_dict(r: Report, root: Path | None = None) -> dict:
     d = asdict(r)
+    d.pop("random_case")
+    d.pop("random_case_source")
+    d.pop("checked_inputs")
     d["matched"] = r.matched
     d["verdict"] = "Spirit matched" if r.matched else "Spirit restless"
     if root is not None:
@@ -108,8 +124,10 @@ def to_markdown(r: Report, root: Path | None = None) -> str:
             lines += ["  " + x for x in _diff_md(d)]
     elif r.random_runs:
         lines.append("- No differences found")
+    elif r.saved_only:
+        lines.append("- Skipped: this check replayed saved test sets only")
     else:
-        lines.append("- Not needed: the program reads no input, so the saved run covers it")
+        lines.append("- No random inputs ran")
     if r.diffs:
         total = sum(s["differing"] for s in r.sets)
         lines += ["", f"## Differences in saved sets ({total} lines differ, first {min(5, len(r.diffs))} shown)"]
@@ -125,6 +143,9 @@ def write_reports(r: Report, root: Path) -> tuple[Path, Path]:
     out.mkdir(parents=True, exist_ok=True)
     tag = r.implementation.replace(".", "_")
     j, m = out / f"{tag}.json", out / f"{tag}.md"
+    from .regression import update_capture
+
+    update_capture(r, root)
     body = to_dict(r, root)
     j.write_text(json.dumps(body, indent=2), encoding="utf-8")
     m.write_text(to_markdown(r, root), encoding="utf-8")
@@ -141,7 +162,7 @@ def _remember(out: Path, tag: str, body: dict) -> None:
     cov = body.get("coverage") or {}
     entry = {"at": rc.get("checked_at"), "verdict": body.get("verdict"), "matched": body.get("matched"), "compared": rc.get("compared_lines"),
              "differing": sum(s.get("differing", 0) for s in body.get("sets", [])), "random_runs": body.get("random_runs"), "coverage": cov.get("percent"),
-             "random_failed": bool(body.get("random_failure")), "cobol": rc.get("cobol_sha256"), "python": rc.get("python_sha256"), "evidence": rc.get("evidence_sha256")}
+             "saved_only": body.get("saved_only", False), "random_failed": bool(body.get("random_failure")), "cobol": rc.get("cobol_sha256"), "python": rc.get("python_sha256"), "evidence": rc.get("evidence_sha256")}
     folder = out / "history"
     folder.mkdir(exist_ok=True)
     path = folder / f"{tag}.jsonl"

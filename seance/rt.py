@@ -279,7 +279,7 @@ class Program:
         if spec is not None and spec[3] == "edited":
             from .editing import deedit_numeric
 
-            return deedit_numeric(self._std(val), spec[9])
+            return deedit_numeric(self._std(val), spec[9], blank_zero=spec[13])
         return deedit(self._std(val)) if val.strip() else Decimal(0)
 
     def idx_value(self, name: str) -> int:
@@ -354,7 +354,7 @@ class Program:
                 elif kind == "edited":  # edited to edited: de-edited by its own picture, then edited again
                     from .editing import deedit_numeric
 
-                    value = deedit_numeric(self._std(raw.decode(ENC)), num[9])
+                    value = deedit_numeric(self._std(raw.decode(ENC)), num[9], blank_zero=num[13])
                     buf[off:off + size] = self._shown(encode(self._cspec(spec), value))
                 else:
                     buf[off:off + size] = raw[:size].ljust(size, b" ")
@@ -370,7 +370,7 @@ class Program:
                 elif kind == "edited":
                     from .editing import deedit_numeric
 
-                    value = deedit_numeric(self._std(raw.decode(ENC)), num[9])
+                    value = deedit_numeric(self._std(raw.decode(ENC)), num[9], blank_zero=num[13])
                 else:
                     value = _alpha_to_number(raw.decode(ENC))
                 buf[off:off + size] = self._encode_value(spec, value)

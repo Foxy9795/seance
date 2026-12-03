@@ -3,6 +3,42 @@
 All notable changes to Séance. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 version numbers follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.16]
+
+- A workbench shows the next migration step and remembers recently opened programs and tabs.
+- Try Input separates scratch work from saved replay. Run your own input and keep it as a named test with expected results recorded from the real COBOL.
+- Saved test data can be searched, filtered by source, and sorted. Multiple uploads keep the selected destination and encoding.
+- Download a workspace handoff with verification status, evidence counts, and next steps, without including source or input files.
+- Refreshed slate-and-amber colors, clearer hierarchy, and larger default interface and code text.
+
+## [1.2.15]
+
+- Test a proposed translation or backup against saved evidence before changing the current Python.
+- Verify that the files stayed unchanged during a check and tie the receipt to the inputs actually checked.
+- Standalone exports no longer present an out-of-date verification report as proof for the exported code.
+
+## [1.2.14]
+
+### Added
+- Open a live loan or payroll demo from the app with both a matching Python port and a deliberately buggy one.
+- Preview a fresh translation before applying it, including lines changed and statements still unsupported.
+- Preview and restore the previous Python backup. Replacements are rejected if the saved files changed after preview.
+- Verify one set from Test Data against its stored COBOL or mainframe output, without replacing the latest program-wide check.
+- Mark a check out of date when its saved evidence, COBOL, or Python changes.
+- Save a minimized random failure as a repeatable test with exact inputs and expected output recorded from the real COBOL.
+- Run saved tests without generating random input; the scope is shown in reports and check history.
+- A dashboard review panel jumps directly to programs that need another look, have not been checked, or currently match.
+- Pin programs in their action menu to keep them first in the list and sidebar. Pins stay in the browser.
+- Search and filter saved-run and random-run differences in the Check tab.
+
+### Fixed
+- The keyboard skip link preserves the active program and tab; the differences list can be scrolled from the keyboard.
+- Demo loading checks for collisions before copying any files.
+- Convert unsigned decimal DISPLAY fields with BLANK WHEN ZERO using GnuCOBOL's actual storage width, formatting and numeric moves. Preserve the offsets of following fields.
+- Reject plain BLANK WHEN ZERO pictures with P scaling instead of generating code with an unverified layout.
+- Verification no longer counts unclassified crashes or different exit codes as equivalent failures.
+- Bigcheck distinguishes a missing output file from an empty one.
+
 ## [1.2.13]
 
 ### Fixed
@@ -11,14 +47,6 @@ version numbers follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 - The demo recorder makes a narrated 1920x1080 MP4 (neural voice, needs internet).
-
-## [1.2.12]
-
-### Changed
-- Removed dead code: the old guide/tour/sample picker in the page and unused Python helpers.
-
-### Added
-- `scripts/record_demo.py` records a captioned demo video (under 3 minutes) on a throwaway copy.
 
 ## [1.2.12]
 

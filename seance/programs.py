@@ -119,9 +119,7 @@ def last_check(implementation: str, root: Path = ROOT) -> dict | None:
     rc = r.get("receipt") or {}
     program = r.get("program", "")
     impl_path = root / (implementation.replace(".", "/") + ".py")
-    cbl = root / "legacy" / program / f"{program}.cbl"
-
-    from .report import source_sha
+    from .report import _evidence, source_sha
 
     def sha(path: Path):
         return hashlib.sha256(path.read_bytes()).hexdigest()[:16] if path.exists() else None
@@ -129,12 +127,24 @@ def last_check(implementation: str, root: Path = ROOT) -> dict | None:
     if implementation.startswith("jobs."):
         from .jobs import python_sha
 
-        current = rc.get("python_sha256") == python_sha(program, root) and rc.get("cobol_sha256") == source_sha(program, root)
+        python_now = python_sha(program, root)
     else:
-        current = rc.get("python_sha256") == sha(impl_path) and rc.get("cobol_sha256") == source_sha(program, root)
+        python_now = sha(impl_path)
+    changed = []
+    if rc.get("python_sha256") != python_now:
+        changed.append("Python")
+    if rc.get("cobol_sha256") != source_sha(program, root):
+        changed.append("COBOL")
+    if "evidence_sha256" in rc:
+        try:
+            if rc["evidence_sha256"] != _evidence(program, root):
+                changed.append("Test data")
+        except OSError:
+            changed.append("Test data")
     cov = r.get("coverage") or {}
-    return {"verdict": r.get("verdict"), "matched": r.get("matched"), "checked_at": rc.get("checked_at"), "current": current,
-            "compared": rc.get("compared_lines"), "random_runs": rc.get("random_runs"), "coverage": cov.get("percent"),
+    return {"verdict": r.get("verdict"), "matched": r.get("matched"), "checked_at": rc.get("checked_at"), "current": not changed,
+            "changed": changed,
+            "compared": rc.get("compared_lines"), "random_runs": rc.get("random_runs"), "saved_only": r.get("saved_only", False), "coverage": cov.get("percent"),
             "differing": sum(s.get("differing", 0) for s in r.get("sets", []))}
 
 
@@ -257,7 +267,8 @@ def _rm(path: Path) -> None:
 
 
 def clear_reports(name: str, root: Path = ROOT) -> None:
-    """Remove the saved check reports of a program (its Python, its hand-written port, or a job of that name)."""
+    """Remove the saved check reports and private replay inputs for this program."""
+    _rm(root / "build" / "reports" / "random-cases" / name)
     for stem in (f"migrated_{name}", f"migrated_{name}_naive", f"jobs_{name}"):
         _rm(root / "build" / "reports" / "history" / f"{stem}.jsonl")
         for ext in (".json", ".md"):

@@ -286,10 +286,21 @@ def format_numeric(value: Decimal | int | str, pic: str, currency: str = "$", bl
     return "".join(" " if ch == _B else ch for ch in out)
 
 
-def deedit_numeric(text: str, pic: str, currency: str = "$") -> Decimal:
+def blank_decimal_tail(pic: str) -> int:
+    # Extra storage applies to plain fractional pictures, not insertion pictures.
+    match = re.fullmatch(r"9*V(9+)", pic)
+    return len(match[1]) if match else 0
+
+
+def deedit_numeric(text: str, pic: str, currency: str = "$", *, blank_zero: bool = False) -> Decimal:
     """What MOVE reads from a numeric-edited field into a number (measured on GnuCOBOL 3.1.2): every digit in the
     field, inserted zeros included; the decimal point where the field has one (or where V falls); a minus sign or CR
     anywhere makes it negative. DB does not."""
+    declared_scale = blank_decimal_tail(pic) if blank_zero else 0
+    if declared_scale and len(text) == pic.count("9") + 1 and all(c in "0123456789 " for c in text):
+        # With no stored decimal separator libcob reads all the bytes as digits,
+        # then applies the declared scale (which excludes the extra byte).
+        return Decimal("".join(c for c in text if c.isdigit()) or "0").scaleb(-declared_scale)
     e = parse_numeric(pic, currency)
     roles: list[str] = []  # the role of the picture cell behind each character of the field
     for c in e.cells:

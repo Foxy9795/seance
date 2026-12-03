@@ -288,11 +288,14 @@ def _shrink(job: Job, case: JobCase, root: Path, impls: dict, budget: int = 24) 
 
 
 def verify_job(job_name: str, rounds: int = 10, root: Path = ROOT, impls: dict | None = None):
+    from .report import check_inputs
     from .verify import Report
 
     impls = impls or {}
     job = load_job(job_name, root)
-    report = Report(job_name, f"jobs.{job_name}")
+    implementation = f"jobs.{job_name}"
+    inputs = check_inputs(job_name, implementation, root)
+    report = Report(job_name, implementation, saved_only=rounds == 0, checked_inputs=inputs if not impls else None)
     for name in set_names(job_name, root):
         case, expected, meta = load(job_name, name, root)
         actual = execute(job, case, Runner("python", root, impls))
@@ -319,6 +322,8 @@ def verify_job(job_name: str, rounds: int = 10, root: Path = ROOT, impls: dict |
             report.review.append(f"{s['label']}: {s['differing']} of {s['compared']} compared items differ")
     for note in job.notes:
         report.review.append(note)
+    if check_inputs(job_name, implementation, root) != inputs:
+        raise ValueError("The job, its Python, or saved test data changed during the check. Run it again.")
     return report
 
 

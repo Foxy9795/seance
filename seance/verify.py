@@ -40,6 +40,10 @@ class Report:
     random_failure: dict | None = None  # the smallest failing random case: inputs, stdin, diffs
     coverage: dict | None = None  # COBOL statements the saved runs reach (translated Python only)
     review: list[str] = field(default_factory=list)
+    saved_only: bool = False
+    random_case: Case | None = field(default=None, repr=False)
+    random_case_source: str | None = field(default=None, repr=False)
+    checked_inputs: dict | None = field(default=None, repr=False)
 
     @property
     def matched(self) -> bool:
@@ -59,6 +63,23 @@ def load_implementation(implementation: str):
 
 
 # ---------------------------------------------------------------- saved sets
+
+def verify_saved_set(program: str, implementation: str, name: str, root=ROOT) -> dict:
+    # Compare exactly one stored case, without writing a program verdict.
+    from .report import source_sha
+
+    if name not in set_names(program, root):
+        raise ValueError("That saved test set no longer exists.")
+    case, expected, meta = load_set(program, name, root)
+    if meta.get("cobol_sha256") and meta["cobol_sha256"] != source_sha(program, root):
+        raise ValueError("These answers were recorded against different COBOL. Record Again or replace the mainframe evidence.")
+    model = get_model(program, root)
+    actual = run_python(load_implementation(implementation), case)
+    diffs, units = compare(model, expected, actual)
+    return {"set": name, "label": meta["label"], "matched": not diffs, "compared": units, "differing": len(diffs),
+            "reference": "Saved mainframe evidence" if meta.get("golden") else "Saved COBOL output",
+            "diffs": [d.to_dict() for d in diffs[:SHOWN_DIFFS]]}
+
 
 def replay_sets(program: str, impl, model: ProgramModel, root=ROOT, coverage: dict | None = None) -> tuple[list[dict], list[dict]]:
     """Replay every saved set. If coverage is a dict, it receives which COBOL statements the runs reached."""
@@ -205,13 +226,13 @@ def describe_case(model: ProgramModel, case: Case) -> dict:
     return {"inputs": inputs, "stdin": list(case.stdin)}
 
 
-def random_check(program: str, impl, model: ProgramModel, rounds: int) -> tuple[int, dict | None]:
+def random_check(program: str, impl, model: ProgramModel, rounds: int) -> tuple[int, dict | None, Case | None]:
     if rounds <= 0:
-        return 0, None  # only the saved runs: fast, for a CI that has no time for random ones
+        return 0, None, None  # only the saved runs: fast, for a CI that has no time for random ones
     from .hints import value_hints
 
     if not model.inputs and not model.all_accepts and not model.cics:
-        return 0, None  # the program reads nothing, so every run is the same as the saved one
+        return 0, None, None  # the program reads nothing, so every run is the same as the saved one
     exe = compile_legacy(program)
     hints = value_hints(model)
     runner = _Runner(exe, model, impl)
@@ -236,24 +257,29 @@ def random_check(program: str, impl, model: ProgramModel, rounds: int) -> tuple[
     check()
     runs = runner.runs
     if state["failure"] is None:
-        return runs, None
+        return runs, None, None
     case, found = shrink(runner, *state["failure"])
-    return runs, {**describe_case(model, case), "diffs": [d.to_dict() for d in found[:SHOWN_DIFFS]], "shrink_runs": runner.runs - runs}
+    return runs, {**describe_case(model, case), "diffs": [d.to_dict() for d in found[:SHOWN_DIFFS]], "shrink_runs": runner.runs - runs}, (case if found else None)
 
 
 # ---------------------------------------------------------------- the whole check
 
 def verify(program: str, implementation: str | None = None, rounds: int = 40) -> Report:
+    from .report import check_inputs
+
     implementation = implementation or f"migrated.{program}"
+    inputs = check_inputs(program, implementation, ROOT)
     impl = load_implementation(implementation)
     model = get_model(program)
-    report = Report(program, implementation)
+    report = Report(program, implementation, saved_only=rounds == 0, random_case_source=inputs["cobol_sha256"], checked_inputs=inputs)
     cov: dict = {}
     report.sets, report.diffs = replay_sets(program, impl, model, coverage=cov)
     report.coverage = cov or None
     if not report.sets:
         raise ValueError(f"No saved test sets for {program!r}. Run: python -m seance record {program}")
-    report.random_runs, report.random_failure = random_check(program, impl, model, rounds)
+    report.random_runs, report.random_failure, report.random_case = random_check(program, impl, model, rounds)
+    if check_inputs(program, implementation, ROOT) != inputs:
+        raise ValueError("The COBOL, Python, or saved test data changed during the check. Run it again.")
     report.review += [f"Note: {n}" for n in model.notes]  # what the model knows about this program (SQL, CICS, unseeded RANDOM ...)
     for s in report.sets:
         if s["differing"]:

@@ -197,7 +197,9 @@ def _run_python(module, case: Case) -> Result:
             from .sqlbridge import dump
 
             io.outputs["CICSDB"] = dump(io.cics.conn)
-        return Result(dict(io.outputs), io.stdout.replace("\r\n", "\n"), int(getattr(io, "return_code", 0) or 0), f"{type(exc).__name__}: {exc}")
+        # The in-process runner catches the exception; a standalone Python
+        # process would exit with status 1, not the program's normal return code.
+        return Result(dict(io.outputs), io.stdout.replace("\r\n", "\n"), 1, f"{type(exc).__name__}: {exc}")
 
 
 # ---------------------------------------------------------------- comparing
@@ -302,6 +304,8 @@ def stop_kind(message: str) -> str | None:
     st = re.search(r"status\s*=\s*(\d\d)", m)
     if st:
         return f"file status {st.group(1)}"
+    if re.search(r"\bfile\b[^\r\n]*\bdoes not exist\b", m):
+        return "file status 35"
     if "module" in m and "not found" in m:
         return "missing module"
     return None
@@ -314,19 +318,13 @@ def compare(model: ProgramModel, expected: Result, actual: Result, limit: int = 
     if (expected.error is None) != (actual.error is None):
         diffs.append(Diff("run", -1, expected.error or "finished normally", actual.error or "finished normally"))
     elif expected.error is not None:
-        # Both stopped with an error. The COBOL's message is libcob's wording and the Python's is the runtime's, so the words are not
-        # compared. What is compared is the kind of stop: the runtime's own CobolError stands for a libcob error, anything else
-        # (ZeroDivisionError, KeyError, NotImplementedError ...) is the Python crashing where the COBOL stopped in an orderly way.
-        if not actual.error.startswith("CobolError"):
+        # Different runtimes word the same known stop differently. An unknown stop
+        # is not evidence of equivalent behavior, even when both programs failed.
+        e_kind, a_kind = stop_kind(expected.error), stop_kind(actual.error)
+        if not actual.error.startswith("CobolError:") or e_kind is None or e_kind != a_kind:
             diffs.append(Diff("run", -1, expected.error, actual.error))
-        else:
-            # the status a file error carries is part of the stop: libcob says "(status = 35)", the runtime says the same
-            e_code, a_code = (re.search(r"status\s*=\s*(\d\d)", m) for m in (expected.error, actual.error))
-            e_kind, a_kind = stop_kind(expected.error), stop_kind(actual.error)
-            if e_code and a_code and e_code.group(1) != a_code.group(1):
-                diffs.append(Diff("run", -1, expected.error, actual.error))
-            elif e_kind != a_kind and (e_kind or a_kind):  # a stop one side can name and the other cannot is not the same stop
-                diffs.append(Diff("run", -1, f"stopped: {e_kind or expected.error}", f"stopped: {a_kind or actual.error}"))  # not the same stop
+        elif expected.return_code != actual.return_code:
+            diffs.append(Diff("run", -1, f"return code {expected.return_code}", f"return code {actual.return_code}"))
     elif expected.return_code != actual.return_code:
         diffs.append(Diff("run", -1, f"return code {expected.return_code}", f"return code {actual.return_code}"))
     streams = sorted(set(expected.outputs) | set(actual.outputs))
@@ -729,9 +727,10 @@ def set_dir(program: str, name: str, root: Path = ROOT) -> Path:
     return root / "fixtures" / program / name
 
 
-def save_set(program: str, name: str, case: Case, result: Result, label: str, root: Path = ROOT) -> None:
+def save_set(program: str, name: str, case: Case, result: Result, label: str, root: Path = ROOT, *,
+             replace: bool = True, source_hash: str | None = None) -> None:
     d = set_dir(program, name, root)
-    if d.exists():
+    if replace and d.exists():
         shutil.rmtree(d)
     d.mkdir(parents=True)
     meta = {"label": label, "stdin": case.stdin, "inputs": {}, "outputs": {}, "return_code": result.return_code, "error": result.error,
@@ -747,7 +746,7 @@ def save_set(program: str, name: str, case: Case, result: Result, label: str, ro
     (d / "console.txt").write_text(result.stdout, encoding="utf-8")
     from .report import source_sha
 
-    meta["cobol_sha256"] = source_sha(program, root)  # the COBOL these answers came from: a later check refuses them for other COBOL
+    meta["cobol_sha256"] = source_hash or source_sha(program, root)  # the COBOL these answers came from: a later check refuses them for other COBOL
     (d / "set.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
 
@@ -786,7 +785,7 @@ def record_sets(program: str, root: Path = ROOT) -> dict[str, int]:
     base = root / "fixtures" / program
     if base.exists():
         for p in base.iterdir():  # keep uploaded data and mainframe outputs; regenerate the rest
-            if p.is_dir() and not p.name.startswith(("yours-", "golden-", "gap-")):
+            if p.is_dir() and not p.name.startswith(("yours-", "golden-", "gap-", "regression-")):
                 shutil.rmtree(p)
             elif p.is_file():
                 p.unlink()
@@ -796,8 +795,10 @@ def record_sets(program: str, root: Path = ROOT) -> dict[str, int]:
         save_set(program, name, case, result, DEFAULT_LABELS.get(name, name), root)
         counts[name] = sum(len(v) for v in case.records.values()) or 1
     for name in set_names(program, root):  # uploaded data: refresh the COBOL's answers too
-        if name.startswith(("yours-", "gap-")):
+        if name.startswith(("yours-", "gap-", "regression-")):
             case, _, meta = load_set(program, name, root)
+            if name.startswith(("regression-", "yours-scenario-")):
+                case.records = {f.assign: _units(f, case.files[f.assign]) for f in model.inputs if f.assign in case.files}
             save_set(program, name, case, run_cobol(exe, model, case), meta["label"], root)
     return counts
 
@@ -932,8 +933,8 @@ def add_golden(program: str, filename: str, inputs: dict[str, bytes], outputs: d
 
 
 def remove_uploaded(program: str, name: str, root: Path = ROOT) -> None:
-    if not re.fullmatch(r"(yours|golden|gap)-[a-z0-9-]{1,40}", name):
-        raise ValueError("Only test data you uploaded can be removed.")
+    if not re.fullmatch(r"(yours|golden|gap|regression)-[a-z0-9-]{1,40}", name):
+        raise ValueError("Only added test sets can be removed.")
     d = set_dir(program, name, root)
     if d.exists():
         shutil.rmtree(d)
@@ -944,8 +945,8 @@ def describe_sets(program: str, root: Path = ROOT) -> list[dict]:
     for name in set_names(program, root):
         _, result, meta = load_set(program, name, root)
         out.append({"set": name, "label": meta["label"], "records": meta.get("records", 0), "console_lines": meta.get("console_lines", 0),
-                    "removable": name.startswith(("yours-", "golden-", "gap-")),
-                    "gap": name.startswith("gap-"), "golden": bool(meta.get("golden")), "cobol_agrees": meta.get("cobol_agrees"), "cobol_differences": meta.get("cobol_differences", 0),
+                    "removable": name.startswith(("yours-", "golden-", "gap-", "regression-")),
+                    "regression": name.startswith("regression-"), "gap": name.startswith("gap-"), "golden": bool(meta.get("golden")), "cobol_agrees": meta.get("cobol_agrees"), "cobol_differences": meta.get("cobol_differences", 0),
                     "filled_from_cobol": meta.get("filled_from_cobol", []),
                     "cobol_error": meta.get("error")})
     return out

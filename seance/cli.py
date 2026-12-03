@@ -13,7 +13,6 @@ from .report import to_dict, to_markdown, write_reports
 from .spec import write_spec
 
 COMMANDS = ["analyze", "spec", "record", "translate", "verify", "mutate", "fill-gaps", "try", "export", "all"]
-TRY_LIMIT = 200  # input lines per file in one try
 
 
 def _emit(payload: dict) -> None:
@@ -33,28 +32,29 @@ def _shown(model, result) -> dict:
 
 def try_input(program: str, implementation: str, body: dict) -> dict:
     """Run the COBOL and the Python on input a person typed (or on a saved set) and show both results."""
-    from .cases import ENC, Case, compare, load_set, pack_file, run_cobol, run_python
+    from .cases import compare, load_set, run_cobol, run_python, set_names
+    from .report import source_sha
+    from .scenario import typed_case
     from .verify import load_implementation
 
+    source = source_sha(program, ROOT)
     model = get_model(program)
     if body.get("set"):
+        if body["set"] not in set_names(program):
+            raise ValueError("That saved test set is not available.")
         case, _, _ = load_set(program, body["set"])
     else:
-        case = Case(stdin=[str(x) for x in body.get("stdin", [])][:TRY_LIMIT])
-        files = body.get("files", {})
-        for f in model.inputs:
-            lines = [str(x) for x in files.get(f.assign, [])][:TRY_LIMIT]
-            recs = [line.encode(ENC, errors="replace") for line in lines]
-            case.records[f.assign] = recs
-            case.files[f.assign] = pack_file(f, recs)
+        case = typed_case(model, body.get("files", {}), body.get("stdin", []))
     impl = load_implementation(implementation)
     from .config import RUN_TIMEOUT
 
     cobol = run_cobol(compile_legacy(program), model, case, RUN_TIMEOUT)
     python = run_python(impl, case)
     diffs, units = compare(model, cobol, python)
+    if source != source_sha(program, ROOT):
+        raise ValueError("The COBOL changed during this comparison. Run both versions again.")
     return {"cobol": _shown(model, cobol), "python": _shown(model, python), "diffs": [d.to_dict() for d in diffs[:50]],
-            "compared": units, "match": not diffs}
+            "compared": units, "match": not diffs, "source": source}
 
 
 def _analyze(program: str) -> None:
@@ -200,7 +200,12 @@ def _bigcheck(argv: list[str]) -> int:
     lines = {o.assign for o in model.all_files if o.organization == "line"}
     same = True
     for k in sorted(set(cobol.outputs) | set(py.outputs)):
-        x, y = cobol.outputs.get(k, b""), py.outputs.get(k, b"")
+        if k not in cobol.outputs or k not in py.outputs:
+            side = "COBOL" if k not in cobol.outputs else "Python"
+            print(f"  {k}: not written by {side} (DIFFERENT)")
+            same = False
+            continue
+        x, y = cobol.outputs[k], py.outputs[k]
         if k in lines:  # GnuCOBOL ends a line with CR LF on Windows, the runtime with LF
             x, y = x.replace(b"\r\n", b"\n"), y.replace(b"\r\n", b"\n")
         ok = x == y
@@ -389,6 +394,35 @@ def main(argv=None) -> int:
         return _samples(argv[1:])
     if argv and argv[0] == "check-all":
         return _check_all(argv[1:])
+    if argv and argv[0] == "draft-check":
+        from .redraft import check
+
+        try:
+            body = json.loads(sys.stdin.read())
+            _emit(check(argv[1], ROOT, body["mode"], body["fingerprint"]))
+            return 0
+        except Exception as exc:
+            _emit({"error": str(exc)})
+            return 2
+    if argv and argv[0] == "verify-set":
+        from .programs import implementations
+        from .verify import verify_saved_set
+
+        p = argparse.ArgumentParser(prog="seance verify-set", description="Check only one saved test without changing the last full report.")
+        p.add_argument("program")
+        p.add_argument("set")
+        p.add_argument("--impl")
+        a = p.parse_args(argv[1:])
+        impl = a.impl or f"migrated.{a.program}"
+        try:
+            if a.program not in program_names() or impl not in [i.module for i in implementations(a.program)]:
+                raise ValueError("Unknown program or implementation.")
+            result = verify_saved_set(a.program, impl, a.set)
+        except Exception as exc:
+            _emit({"error": str(exc)})
+            return 2
+        _emit(result)
+        return 0 if result["matched"] else 1
     if argv and argv[0] == "bigcheck":
         return _bigcheck(argv[1:])
     if argv and argv[0] == "mcp-config":
