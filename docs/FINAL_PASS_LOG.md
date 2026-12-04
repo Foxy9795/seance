@@ -129,6 +129,18 @@ offline, SYSTEM guard) passed. The zip holds `LICENSE` and `.kiro/`, and no `too
 - check_rules re-run: 22 pass, 1 warn (six bracketed questions in the write-up). The report said five; corrected, together
   with the CI list, the commit count and the release zip's smoke test.
 
+## Release and video polish (from 16:20 UTC, at the owner's request)
+- `docs/RELEASE_NOTES.md` also said five write-up questions; corrected to six (`eb0e0a0`). CI passed on it.
+- `master` fast-forwarded from `abcdf9a` to `eb0e0a0` (28 commits; no merge commit, no force). CI passed on `master`.
+  `tests/test_release.py` (13 passed) and the checksum file were checked, then `v1.3.0` was tagged on `eb0e0a0` and the
+  GitHub release "Séance 1.3.0" published with `seance-1.3.0.zip` and its `.sha256`. GitHub's digest of the uploaded zip
+  matches the local SHA-256.
+- The repository's website and topics were not set: the account on this machine has push access, not admin.
+- Video: take 21 was reviewed frame by frame. About 20 s showed a "Running both programs" spinner, and the results the
+  narration names filled a small part of a dense 1920x1080 page. `scripts/polish_demo.py` cuts to close-ups of the five
+  results (the same frames, cropped and scaled), takes out 6.4 s of spinner in two silent places, and raises the audio from
+  -19.2 to -14.5 LUFS. Result: 150.5 s (2:31). Take 21 is kept in `Desktop\seance-demo-take21`.
+
 ## Next (owner)
 The release zip and its `.sha256` are rebuilt from the last commit of `final-submission` into `build/release/` (not in git).
 Then the list in `docs/FINAL_PASS_REPORT.md`: watch the video, upload it as Public, merge, release, Devpost, submit before

@@ -8,7 +8,7 @@ No extensions and no late submissions.
 | Built with Kiro; category | Done | Category **Resurrection**. Kiro IDE; three specs, two steering files, two hooks, a custom agent and MCP settings in `.kiro/`. |
 | Newly created during the Submission Period (from Oct 30) | Done | First commit 2026-11-18 (`git log --reverse`). Nothing pre-dates it. |
 | Disclose any pre-existing code or work | Done | `THIRD_PARTY.md`: three CC-BY-4.0 course programs (credited in `SOURCE.md`), tools that are downloaded and not stored. |
-| Public GitHub repo with an open source licence | Needs you | `LICENSE` (MIT) is at the root. After the merge, check the About box shows the licence and that `master` is the tested revision (`final-submission`). |
+| Public GitHub repo with an open source licence | Done | `LICENSE` (MIT) is at the root and GitHub reports it as MIT. `master` was fast-forwarded to the tested `final-submission` and tagged `v1.3.0`; the release has the zip and its `.sha256`. |
 | `/.kiro` at the root, not ignored | Done | `.kiro/specs`, `.kiro/steering`, `.kiro/hooks`, `.kiro/agents`, `.kiro/settings`. `.gitignore` does not mention it (check_rules checks). |
 | Source, assets and instructions to run | Done | `README.md` (setup, `seance serve`), `scripts/setup.ps1`, `seance doctor`. |
 | Works as depicted | Done | README and the write-up describe the current page. `python scripts/ui_check.py` drives it in Edge (156 checks, also in CI). A fresh clone was set up and ran the 60-second demo on 2026-12-04. |
@@ -18,8 +18,10 @@ No extensions and no late submissions.
 | Tests that prove it | Done | `python -m pytest -q` (456), NIST harness 325 of 366 and `docs/STRESS_NIST.md`, `python scripts/check_rules.py` (22 pass, 1 warn: the write-up questions). |
 
 ## Only you can do these
-1. **Merge and release**: run the hand-off commands in `docs/FINAL_PASS_REPORT.md` (fast-forward `master` to `final-submission`, tag `v1.3.0`, publish the release zip and its `.sha256`). Check the About box shows "MIT License".
-2. **Video** (under 3 minutes, **public** on YouTube): `Desktop\seance-demo-final.mp4`, made by `scripts/record_demo.py`; its captions (`.srt`) and narration text are next to it.
+1. **Repository About** (needs the owner account; the merge, tag and release are done): website = the release page, topics
+   cobol, python, migration, gnucobol, kiro, kiroween.
+2. **Video** (under 3 minutes, **public** on YouTube): `Desktop\seance-demo-final.mp4`, made by `scripts/record_demo.py` and
+   `scripts/polish_demo.py`; its captions (`.srt`, upload them to YouTube too) and narration text are next to it.
 3. **Devpost form** (kiroween.devpost.com): category *Resurrection*; the GitHub URL; the YouTube URL; the text description (use "What Séance is"
    and "What it does today" from `KIRO_WRITEUP.md`); the Kiro write-up (answer the bracketed questions in `KIRO_WRITEUP.md` first).
 4. **Functional application**: the app runs on the judge's machine from the repository (Windows first). Put the setup in the

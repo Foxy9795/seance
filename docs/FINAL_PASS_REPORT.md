@@ -19,12 +19,14 @@ Microsoft Edge 158.0.4370.45 through Playwright, axe-core 4.14.1, Node 19.6.1 (o
 NIST per module, identical on all four: NC 77, SM 13, IC 17, SQ 80, RL 21, IX 24, ST 20, SG 13, OB 3, IF 43, RW 0, DB 14.
 The one check_rules warning is the six bracketed questions in the write-up, which only the owner can answer.
 CI (GitHub Actions, Windows): `test` and `browser` jobs passed on `13335f2`, `4fc7d88`, the freeze commit `d377e23`, and the
-docs commits `59b1622` and `4be97cf`. `final-submission` is 27 commits ahead of `master` and fast-forwards from it.
+docs commits `59b1622`, `4be97cf`, `635ea46` and `eb0e0a0`.
 
-Release zip: built with `git archive` from the last commit of `final-submission` into `build/release/` (not in git), with a
-`.sha256` file next to it. The build from `59b1622` was unpacked into an empty folder with its own virtual environment:
-`seance --version` 1.3.0, `doctor` 8 ok, the loan float port restless with 3 "Explained:" lines, and 39 tests passed. Later
-commits change only docs.
+Release (done at the owner's request, 16:41 UTC): `master` was fast-forwarded from `abcdf9a` to `eb0e0a0` (28 commits),
+CI passed on it, and `v1.3.0` was tagged there. The GitHub release "Séance 1.3.0" has `seance-1.3.0.zip` (built with
+`git archive` from `eb0e0a0`; GitHub's digest of the upload matches the local SHA-256) and its `.sha256`. The zip from
+`59b1622` was unpacked into an empty folder with its own virtual environment: `seance --version` 1.3.0, `doctor` 8 ok, the
+loan float port restless with 3 "Explained:" lines, and 39 tests passed; later commits change only docs. After the tag,
+`master` also has the video polish script and these docs (see the Video section).
 
 ## Conflicts (merge of takeover into unified) and how they were resolved
 Seven files, as predicted. `seance/doctor.py`: takeover's skip text, unified's ok text. `seance/samples.py` and
@@ -60,7 +62,8 @@ a script confirmed each. After the merge, ui_check found 5 axe failures (the sea
 - Contrast of hover, focus and SVG text (the check covers text at rest).
 - The certificate and `reproduce` (not built).
 - The release zip on a second machine.
-- The video's audio: I checked captions against frames and the volume levels, but I cannot listen. Watch it once with sound.
+- The video's audio: I checked the captions against the frames and measured the loudness, but I cannot listen. Watch it once
+  with sound.
 
 ## Claims the owner must confirm
 The seven items at the end of `docs/hackathon/KIRO_WRITEUP.md` (clients used, the spec's effect, the rule that changed the most,
@@ -68,16 +71,23 @@ whether the hooks fired, the payroll example, the review loop and Antigravity, t
 Help > Try a Demo dialog counts as a sample picker (D4), and the edge-tts voice (see the video section).
 
 ## Video
-`Desktop\seance-demo-final.mp4` on this machine: **156.9 s (2:37)**, 1920x1080 H.264 at 30 fps with AAC audio, 9.6 MB, voice
-en-US-AvaMultilingualNeural (edge-tts); audio level mean -20.5 dB, max -2.7 dB. Next to it: `.srt` captions, the narration text
-with timings, and a contact sheet. Earlier good takes are kept in `Desktop\seance-demo-take14`, `-take15`, `-take16`, `-take18`.
-The scene list is in `docs/hackathon/DEMO.md`. The old `Desktop\seance-demo.mp4` was not on this machine, so there was nothing to keep.
+`Desktop\seance-demo-final.mp4` on this machine: **150.5 s (2:31)**, 1920x1080 H.264 at 30 fps with AAC stereo audio, 10.6 MB,
+voice en-US-AvaMultilingualNeural (edge-tts), loudness -14.5 LUFS, peak -4.4 dBFS. Next to it: `.srt` captions, the narration
+text with timings, and a contact sheet. The scene list is in `docs/hackathon/DEMO.md`.
 
-Checked: duration; the first frame is the Proof Lab page, not an unsized window; the last frame is the outro card; one frame a
-second of the caption area against the narration timings (every caption starts within about a second of its narration); full
-frames of each scene; no user name or path on screen (the recorder also stops if a page shows them); no music; no third-party
-logo (the only names on screen are in words: GnuCOBOL, Kiro, NIST).
-Not checked: I cannot listen to audio, so the voice itself is unverified beyond the volume levels. Watch it once with sound.
+It is take 21 after `scripts/polish_demo.py` (from 16:45 UTC): five close-ups of the results (the same frames cropped and
+scaled back to 1920x1080, 1.3 to 1.8 times larger), 6.4 s of a running-check spinner cut in two places where nobody speaks,
+loudness raised from -19.2 to -14.5 LUFS (YouTube plays at about -14 and does not raise quiet videos), and a fade in and out.
+Nothing on screen was added or changed. Take 21 itself (156.9 s, 2:37) is kept in `Desktop\seance-demo-take21`; earlier
+good takes in `Desktop\seance-demo-take14`, `-take15`, `-take16`, `-take18`.
+
+Checked on take 21: duration; the first frame is the Proof Lab page, not an unsized window; the last frame is the outro card;
+one frame a second of the caption area against the narration timings (every caption starts within about a second of its
+narration); full frames of each scene; no user name or path on screen (the recorder also stops if a page shows them); no
+music; no third-party logo (the only names on screen are in words: GnuCOBOL, Kiro, NIST). Checked after the polish: the
+duration, the contact sheet, two close-up frames at full size (no line of the explanation or of Repair Replay is cut), the
+loudness, and that both cuts fall between narration lines, so no word is cut; the .srt times move with the cuts.
+Not checked: I cannot listen to audio, so the voice itself is unverified beyond the levels. Watch it once with sound.
 How it was made: 21 takes. Takes that ran long or failed taught three things now built into the script: the payroll mutation
 test and gap search take minutes while the video encodes, so they run on the same server before recording and the scene shows
 their real results; a screenshot during recording froze later frames, so the screenshots are taken separately; and every
@@ -85,23 +95,13 @@ result the narration names must appear on screen, or the take stops without savi
 Not in the video: a real Kiro session (none was recorded), the certificate (not built), Evidence Bench and any provider name.
 
 ## Owner's manual list (in order, before 2026-12-04 21:00 UTC / 13:00 PT)
-1. Watch the video once with sound. Upload it to YouTube as **Public** (unlisted is rejected). The narration is edge-tts,
-   an unofficial client for Microsoft Edge's read-aloud voices; its terms for publishing are unclear. If you prefer, record
-   your own voice from the narration text (`python scripts/record_demo.py --no-voice` makes a silent take with timings).
-2. Merge and release (from the repository folder):
-   ```
-   git fetch origin
-   git switch master
-   git merge --ff-only origin/final-submission
-   git push origin master
-   git tag -a v1.3.0 -m "Séance 1.3.0"
-   git push origin v1.3.0
-   gh release create v1.3.0 build/release/seance-1.3.0.zip build/release/seance-1.3.0.zip.sha256 --title "Séance 1.3.0" --notes-file docs/RELEASE_NOTES.md
-   ```
-   If `--ff-only` fails, merge without force and re-run the checks. `gh` is not installed on this machine; install it
-   (`winget install GitHub.cli`, then `gh auth login`) or create the release on github.com and attach the two files.
-3. Repository About: description "Others translate COBOL. Séance proves it.", website = the release page, topics (cobol,
-   python, migration, gnucobol, kiro, kiroween); check that the licence shows as MIT.
-4. Devpost: paste from `docs/hackathon/DEVPOST.md` after answering the bracketed questions in `KIRO_WRITEUP.md`.
-5. Optional bonus posts: `BLOG_DRAFT.md` and `SOCIAL_DRAFT.md`, rewritten in your own words and published during the period.
-6. Submit before 13:00 PT.
+The merge to `master`, the `v1.3.0` tag and the GitHub release are done (see above).
+1. Watch the video once with sound. Upload it to YouTube as **Public** (unlisted is rejected), with the `.srt` as its
+   captions. The narration is edge-tts, an unofficial client for Microsoft Edge's read-aloud voices; its terms for
+   publishing are unclear. If you prefer, record your own voice from the narration text (`python scripts/record_demo.py
+   --no-voice` makes a silent take with timings; then run `scripts/polish_demo.py` with times set for that take).
+2. Repository About, from the owner account (the account on this machine can push but is not an admin): website = the
+   release page, topics (cobol, python, migration, gnucobol, kiro, kiroween). The description and the MIT licence already show.
+3. Devpost: paste from `docs/hackathon/DEVPOST.md` after answering the bracketed questions in `KIRO_WRITEUP.md`.
+4. Optional bonus posts: `BLOG_DRAFT.md` and `SOCIAL_DRAFT.md`, rewritten in your own words and published during the period.
+5. Submit before 13:00 PT.

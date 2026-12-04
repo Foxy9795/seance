@@ -3,6 +3,11 @@
 All notable changes to Séance. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 version numbers follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+### Added
+- `scripts/polish_demo.py` edits a take from `record_demo.py`: close-ups of the results, the silent waits while a check
+  runs cut out, the audio at -14 LUFS, and the captions moved to the new times. Nothing is added to the screen.
+
 ## [1.3.0] - 2026-12-04
 Headline: Others translate COBOL. Séance proves it.
 ### Added
