@@ -13,12 +13,12 @@ requires-python = ">=3.12"
 # keep in step with requirements.txt (tests/test_release.py checks)
 dependencies = [
     "fastapi>=0.115",
-    "opentelemetry-api<1.46",  # FastAPI 0.165 calls a logs API that opentelemetry-api 1.46 changed; drop the cap when FastAPI fixes it
     "uvicorn>=0.30",
     "hypothesis>=6.100",
     "pytest>=8",
     "mcp>=1.9,<2",
     "PyYAML>=6.0.2,<7",
+    "opentelemetry-api<1.46",  # FastAPI 0.165 calls a logs API that opentelemetry-api 1.46 changed; drop the cap when FastAPI fixes it
 ]
 keywords = ["cobol", "migration", "gnucobol", "mainframe", "differential-testing", "property-based-testing"]
 classifiers = [
