@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Re-verify every program after a spec task",
+      "trigger": "PostTaskExec",
+      "description": "When a spec task is completed, re-check every program in the workspace against the real COBOL and report the ones that are Spirit restless.",
+      "action": {
+        "type": "agent",
+        "prompt": "A spec task was just completed. Re-check every program against the real COBOL: run `python -m seance check-all --rounds 10`. For each program that is \"Spirit restless\", report its name and the \"Explained:\" line of its first difference (run `python -m seance verify NAME --rounds 10` to see it). Do not edit legacy/ or fixtures/ to make a result pass: a mismatch means the Python is wrong."
+      }
+    }
+  ]
+}
