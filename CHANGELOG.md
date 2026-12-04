@@ -8,6 +8,12 @@ version numbers follow [Semantic Versioning](https://semver.org/).
 - `scripts/polish_demo.py` edits a take from `record_demo.py`: close-ups of the results, the silent waits while a check
   runs cut out, the audio at -14 LUFS, and the captions moved to the new times. Nothing is added to the screen.
 
+## [1.3.1]
+
+### Fixed
+- Fresh installs: `opentelemetry-api` is capped below 1.46, because FastAPI 0.165 calls a logs API that 1.46 changed. Without the cap, every request in the test client failed (61 tests). `pyproject.toml` and `requirements.txt` carry the same cap.
+- No feature changes since 1.3.0.
+
 ## [1.3.0] - 2026-12-04
 Headline: Others translate COBOL. Séance proves it.
 ### Added

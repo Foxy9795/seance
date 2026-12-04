@@ -18,13 +18,13 @@ python, fastapi, uvicorn, hypothesis, pytest, gnucobol, cobol, javascript, html,
 
 ## Try it out (links)
 - Repository: https://github.com/Foxy9795/seance
-- Test build: https://github.com/Foxy9795/seance/releases/tag/v1.3.0 (after you publish the release, see the hand-off in `docs/FINAL_PASS_REPORT.md`)
+- Test build: https://github.com/Foxy9795/seance/releases/tag/v1.3.1 (after you publish the release, see the hand-off in `docs/FINAL_PASS_REPORT.md`)
 
 ## Demo video
 [Your public YouTube URL. Unlisted is rejected.]
 
 ## Working demo URL
-https://github.com/Foxy9795/seance/releases/tag/v1.3.0 . There is no hosted app on purpose: Séance compiles and runs the COBOL
+https://github.com/Foxy9795/seance/releases/tag/v1.3.1 . There is no hosted app on purpose: Séance compiles and runs the COBOL
 it is given, with the rights of the person running it, so it must run on the judge's own machine.
 
 ## Testing instructions (private)
