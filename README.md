@@ -7,6 +7,10 @@ output byte. **Spirit matched** means every byte agrees. **Spirit restless** mea
 the COBOL field, its PIC and USAGE, the bytes on both sides and, when the bytes show it, the cause (rounding, sign,
 truncation, size error, spaces vs zeros, packed decimal, encoding).
 
+![Spirit restless, explained: the float port's OUT-INTEREST has one digit too many for PIC S9(8)V99](docs/hackathon/screenshots/restless-explained.png)
+
+![Spirit matched: Séance's translation of the same loan program, with the receipt of the exact files checked](docs/hackathon/screenshots/matched.png)
+
 **Measured on Windows with GnuCOBOL 3.1.2.0 on 2026-12-04:** 325 of the 366 NIST COBOL-85 test programs match byte for byte.
 The 41 that do not are listed with their reasons in [docs/STRESS_NIST.md](docs/STRESS_NIST.md). 456 tests and 156 browser checks pass.
 

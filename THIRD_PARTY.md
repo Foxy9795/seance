@@ -18,6 +18,8 @@ The other twelve sample programs, every test, probe and script were written for 
 | FastAPI, Uvicorn, Pydantic, MCP SDK, Hypothesis, pytest | The app, the MCP server, property-based tests | MIT, BSD-3-Clause, MIT, MIT, MPL-2.0, MIT |
 | Playwright (development only) | `scripts/ui_check.py`, the browser test | Apache-2.0 |
 | axe-playwright-python, with the axe-core 4.14.1 it bundles (development only) | The accessibility checks in `scripts/ui_check.py` | MIT (wrapper), MPL-2.0 (axe-core) |
+| edge-tts 7.4.2 (development only, not installed by Séance) | The narration voice in `scripts/record_demo.py`; an unofficial client for Microsoft Edge's read-aloud voices, which needs internet | LGPL-3.0-only (one file MIT) |
+| imageio-ffmpeg 0.8.2 and the ffmpeg build it downloads (development only, not installed by Séance) | Mixing and encoding the demo video in `scripts/record_demo.py` | BSD-2-Clause (wrapper); ffmpeg under its own LGPL/GPL terms |
 | SQLite (Python standard library) | The embedded SQL and CICS bridges | Public domain |
 
 ## Fonts, icons and images

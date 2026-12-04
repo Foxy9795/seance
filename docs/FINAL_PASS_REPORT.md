@@ -1,0 +1,102 @@
+# Final pass report: Séance 1.3.0
+
+Branch `final-submission`, frozen at `d377e23` (2026-12-04 12:36 UTC; the freeze deadline was 14:00 UTC). Later commits change
+only docs, the video tooling and screenshots. Times are UTC. Everything here was run and seen on this machine unless it says
+otherwise. The full timeline is in `docs/FINAL_PASS_LOG.md`.
+
+## Environment
+Windows 11 (NT 10.0.22631), Python 3.12.10, **GnuCOBOL `cobc (GnuCOBOL) 3.1.2.0`** (bundled by `seance setup`, SHA-256 matched),
+Microsoft Edge 158.0.4370.45 through Playwright, axe-core 4.14.1, Node 19.6.1 (only for `node --check`).
+
+## Branches and measured results
+| Branch | Head | pytest | ui_check | check_rules | NIST |
+| --- | --- | --- | --- | --- | --- |
+| master (v1.2.13) | `abcdf9a` | 275 passed | 32 of 32 only with `cobc` on PATH | 20 of 20 | 325 of 366 |
+| takeover | `ac13fa1` | 284 passed | 51 of 51 | 21 of 21 | 325 of 366 |
+| seance-unified-v1.2.20 | `714cd32` | 441 passed | fails (no `cobc` for its test server); 126 of 132 with `cobc` on PATH | 19 pass, 1 warn | 325 of 366 |
+| **final-submission (1.3.0)** | `d377e23` | **456 passed** | **156 of 156** | **22 pass, 1 warn** | **325 of 366** |
+
+NIST per module, identical on all four: NC 77, SM 13, IC 17, SQ 80, RL 21, IX 24, ST 20, SG 13, OB 3, IF 43, RW 0, DB 14.
+The one check_rules warning is the write-up's five bracketed questions for the owner.
+CI (GitHub Actions, Windows): `test` and `browser` jobs passed on `13335f2`, `4fc7d88` and the freeze commit `d377e23`.
+`final-submission` is 24 commits ahead of `master` and fast-forwards from it.
+
+## Conflicts (merge of takeover into unified) and how they were resolved
+Seven files, as predicted. `seance/doctor.py`: takeover's skip text, unified's ok text. `seance/samples.py` and
+`SUBMISSION_CHECKLIST.md`: unified's text. `KIRO_WRITEUP.md`: unified's text with takeover's "filled from repo evidence" notes.
+`CHANGELOG.md`: both histories, takeover's block on top (now 1.3.0). `scripts/ui_check.py`: both sides' checks; takeover's
+GnuCOBOL fix for the throwaway server on unified's free port. `web/index.html` [MAX]: three hunks (unified's header, test-set
+panel and settings rows; takeover's brand-link name and `h2` group headings); the other 12 takeover page changes auto-merged and
+a script confirmed each. After the merge, ui_check found 5 axe failures (the search button's label), fixed in `13335f2`.
+
+## Decisions (details in `docs/DECISIONS.md`)
+- D1 two static pages, `web/index.html` and `web/lab.html`; the steering, `check_rules.py` and the README say the same thing.
+- D2 Evidence Bench stays, inside Proof Lab only, out of the headline and the video.
+- D3 the OpenAI/Claude review is **removed**; `tests/test_offline.py` proves the app works with the network blocked.
+- D4 the demo entry was **not changed** (deviation): Help > Try a Demo still offers the loan and payroll demos. Owner to decide.
+- D5 14 MCP tools, unchanged; 7 read-only tools approved in advance.
+- D6 version 1.3.0.
+
+## Features
+| Item | Status | Notes |
+| --- | --- | --- |
+| Integration | DONE | merge, all checks green, CI green |
+| T1.1 explain differences in COBOL terms | DONE | 8 classes; Check tab, JSON/Markdown reports, MCP `verify_migration`, Repair Replay. 15 tests. The brief's 40149.20 example was not seen in these runs; measured examples are in the log. |
+| T1.2 certificate and `reproduce` | CUT | time: the pass started 14 hours behind schedule |
+| T1.3 Kiro depth | DONE, not verified in Kiro | agent, second hook (made with Kiro's hook tool), `KIRO_RUN.md`, two new specs |
+| T1.4 judge's path | DONE | README top, release notes, release zip (see hand-off) |
+| T1.5 quality gates | DONE | axe (no serious or critical findings in the tested views), keyboard-only Repair Replay and Check, contrast on both results, reduced motion, 1920/1366/1024 px |
+| T2.1 to T2.5 | CUT | time; the release page is the working-demo URL |
+| T3.x (GLOBAL and others) | CUT | time |
+
+## What was NOT tested
+- The agent and both hooks inside Kiro (no one has seen them run).
+- Linux and macOS; any screen reader; 390 px phones beyond unified's own phone checks.
+- Contrast of hover, focus and SVG text (the check covers text at rest).
+- The certificate and `reproduce` (not built).
+- The release zip on a second machine.
+- The video's audio: I checked captions against frames and the volume levels, but I cannot listen. Watch it once with sound.
+
+## Claims the owner must confirm
+The seven items at the end of `docs/hackathon/KIRO_WRITEUP.md` (clients used, the spec's effect, the rule that changed the most,
+whether the hooks fired, the payroll example, the review loop and Antigravity, the agent and hook in Kiro). Also: whether the
+Help > Try a Demo dialog counts as a sample picker (D4), and the edge-tts voice (see the video section).
+
+## Video
+`Desktop\seance-demo-final.mp4` on this machine: **156.9 s (2:37)**, 1920x1080 H.264 at 30 fps with AAC audio, 9.6 MB, voice
+en-US-AvaMultilingualNeural (edge-tts); audio level mean -20.5 dB, max -2.7 dB. Next to it: `.srt` captions, the narration text
+with timings, and a contact sheet. Earlier good takes are kept in `Desktop\seance-demo-take14`, `-take15`, `-take16`, `-take18`.
+The scene list is in `docs/hackathon/DEMO.md`. The old `Desktop\seance-demo.mp4` was not on this machine, so there was nothing to keep.
+
+Checked: duration; the first frame is the Proof Lab page, not an unsized window; the last frame is the outro card; one frame a
+second of the caption area against the narration timings (every caption starts within about a second of its narration); full
+frames of each scene; no user name or path on screen (the recorder also stops if a page shows them); no music; no third-party
+logo (the only names on screen are in words: GnuCOBOL, Kiro, NIST).
+Not checked: I cannot listen to audio, so the voice itself is unverified beyond the volume levels. Watch it once with sound.
+How it was made: 21 takes. Takes that ran long or failed taught three things now built into the script: the payroll mutation
+test and gap search take minutes while the video encodes, so they run on the same server before recording and the scene shows
+their real results; a screenshot during recording froze later frames, so the screenshots are taken separately; and every
+result the narration names must appear on screen, or the take stops without saving.
+Not in the video: a real Kiro session (none was recorded), the certificate (not built), Evidence Bench and any provider name.
+
+## Owner's manual list (in order, before 2026-12-04 21:00 UTC / 13:00 PT)
+1. Watch the video once with sound. Upload it to YouTube as **Public** (unlisted is rejected). The narration is edge-tts,
+   an unofficial client for Microsoft Edge's read-aloud voices; its terms for publishing are unclear. If you prefer, record
+   your own voice from the narration text (`python scripts/record_demo.py --no-voice` makes a silent take with timings).
+2. Merge and release (from the repository folder):
+   ```
+   git fetch origin
+   git switch master
+   git merge --ff-only origin/final-submission
+   git push origin master
+   git tag -a v1.3.0 -m "Séance 1.3.0"
+   git push origin v1.3.0
+   gh release create v1.3.0 build/release/seance-1.3.0.zip build/release/seance-1.3.0.zip.sha256 --title "Séance 1.3.0" --notes-file docs/RELEASE_NOTES.md
+   ```
+   If `--ff-only` fails, merge without force and re-run the checks. `gh` is not installed on this machine; install it
+   (`winget install GitHub.cli`, then `gh auth login`) or create the release on github.com and attach the two files.
+3. Repository About: description "Others translate COBOL. Séance proves it.", website = the release page, topics (cobol,
+   python, migration, gnucobol, kiro, kiroween); check that the licence shows as MIT.
+4. Devpost: paste from `docs/hackathon/DEVPOST.md` after answering the bracketed questions in `KIRO_WRITEUP.md`.
+5. Optional bonus posts: `BLOG_DRAFT.md` and `SOCIAL_DRAFT.md`, rewritten in your own words and published during the period.
+6. Submit before 13:00 PT.

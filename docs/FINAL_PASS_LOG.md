@@ -85,6 +85,37 @@ Clone from GitHub, `scripts\setup.ps1` (156 s, GnuCOBOL downloaded, doctor 8 ok)
 ## Freeze candidate (m3, 12:23-12:29 UTC, version 1.3.0)
 check_rules 22 pass, 1 warn (the write-up questions); pytest **456 passed**; ui_check **156 of 156**; `node --check` OK.
 
+m3 NIST (12:29-12:34): 325 of 366, every module unchanged.
+
+## Freeze (12:36 UTC, `d377e23`)
+Self-review of the whole diff against master (80 files, about 5,800 added lines): no deleted file, no TODO, no secret or token
+pattern, no absolute path, no user name (three hits were the word "preparing"), one `float(` (the allowed one in
+`seance/format_lab.py`), no external URL in either page. Version 1.3.0, CHANGELOG [1.3.0], `continue-on-error` removed from the
+browser job. Pushed. CI on `d377e23`: test and browser jobs passed.
+
+## After the freeze: assets (from 12:37 UTC)
+- Payroll mutation numbers re-measured for the narration (CLI, throwaway copy): 12 mutants, 10 caught; `fill-gaps` closed the
+  constant 1500 to 1501 (COBOL line 45) with a new saved set and called `<=` to `<` (COBOL line 43) likely equivalent after 4
+  edge inputs.
+- `scripts/record_demo.py` rewritten for the merged UI: Repair Replay cold open, the claim card, a drop, the loan float port
+  restless and explained, Séance's translation matched, payroll mutation testing and Generate Missing Tests, the real `.kiro`
+  files on a card, outro. `--voice`, `--no-voice`, a Windows-voice fallback, `.srt` and narration text, a contact sheet,
+  volumedetect, and a stop if a page shows the user name or home folder. Fails above 2:55.
+- Takes: 1 failed (Playwright's own ffmpeg was not installed: `python -m playwright install ffmpeg`); 2 and 3 stopped (too
+  long); 4 to 13 ran over 2:55 or failed: compiling the samples with `seance record` added saved sets; the payroll mutation
+  test and gap search take minutes while the video encodes; a click on Run Saved Tests Only sometimes landed during a re-render.
+  Fixed by running the payroll mutation test and gap search on the same server before recording (the scene shows those real
+  results) and by retrying the click. 14 (139 s) and 15 (152 s) were complete, but a screenshot taken during recording froze
+  later frames, so a caption stayed on screen 14 s too long; tested on a plain page, then the screenshots were taken out of the
+  recorder. 16 (149 s) and 18 (156 s): the receipt caption stayed on the payroll page; fixed. 17: a check click was lost (235 s).
+  19 and 20 stopped by the new on-screen check (a "repaint" helper broke Repair Replay; removed). **21: 156.9 s, kept.**
+- Take 21 checked: one frame a second of the caption area against the narration timings (all within about a second), full
+  frames of every scene, first and last frame, volume (mean -20.5 dB, max -2.7 dB). I cannot listen to the audio.
+- Screenshots (15:05 UTC), 1500x1000, from a separate throwaway copy: thumbnail, Repair Replay (1/3), restless with its
+  explanation, matched with the receipt, the mutation table, the dashboard. Two of them are now at the top of the README.
+- Written: `docs/hackathon/DEVPOST.md`, `BLOG_DRAFT.md`, `SOCIAL_DRAFT.md`, the checklist, the write-up's claim list,
+  `docs/RELEASE_NOTES.md`, `docs/FINAL_PASS_REPORT.md`.
+
 ## Next
-NIST for m3, then the freeze commit and push (before 14:00 UTC). After the freeze: the video (`scripts/record_demo.py`),
-screenshots, `DEVPOST.md`, blog and social drafts, checklist, the release zip, `FINAL_PASS_REPORT.md`.
+Commit and push these assets; build the release zip and its SHA-256 from that commit (`build/release/`, not in git). Then the
+owner's list in `docs/FINAL_PASS_REPORT.md`: watch the video, upload it as Public, merge, release, Devpost, submit.
