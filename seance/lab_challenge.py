@@ -10,6 +10,7 @@ from types import SimpleNamespace
 
 from .cases import run_cobol, run_python
 from .recorder import ROOT, LegacyRuntimeError, cobc_available, compile_legacy, get_model
+from .explain import explain
 from .scenario import typed_case
 
 CASES = [
@@ -38,6 +39,7 @@ def run(cases=None, *, trusted_candidate: str | None = None) -> dict:
         shutil.copytree(source / "legacy", root / "legacy" / "loan")
         model = get_model("loan", root)
         exe = compile_legacy("loan", root)
+        out_file = next((f for f in model.all_files if f.assign == "OUTPUT.DAT"), None)
         selected = source / "migrated.py"
         if trusted_candidate is not None:
             # The only caller is Repair Replay, which derives this from bundled source and fixed flags.
@@ -54,9 +56,12 @@ def run(cases=None, *, trusted_candidate: str | None = None) -> dict:
             attempts = []
             for variant in versions:
                 attempt = _output(run_python(variant, case, limit=5))
-                attempts.append({**attempt, "matched": bool(
-                    attempt["record"] == cobol["record"] and attempt["return_code"] == cobol["return_code"]
-                    and not attempt["error"] and attempt["console"] == cobol["console"])})
+                matched = bool(attempt["record"] == cobol["record"] and attempt["return_code"] == cobol["return_code"]
+                               and not attempt["error"] and attempt["console"] == cobol["console"])
+                why = None
+                if not matched and out_file is not None and attempt["record"] and attempt["record"] != cobol["record"]:
+                    why = explain(out_file.record, cobol["record"].rstrip("\n").encode("latin-1"), attempt["record"].rstrip("\n").encode("latin-1"), model.path)
+                attempts.append({**attempt, "matched": matched, "explain": why})
             rows.append({"label": label, "explanation": explanation, "input": record, "cobol": cobol,
                          "first_draft": attempts[0], "checked_port": attempts[1]})
     return {"scope": (f"{len(rows)} test record{'s' if len(rows) != 1 else ''}; CRLF normalized to LF. "

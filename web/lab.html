@@ -93,12 +93,7 @@ dialog{margin:auto;max-width:calc(100% - 1.5rem);border:1px solid var(--border);
 <div id="validation" class="scope"><p><strong id="result-status"></strong></p><p id="result-scope"></p><ul id="result-checks"></ul></div>
 <div class="result"><div><h3>Converted artifact</h3></div><div class="actions"><button id="copy" class="btn">Copy output</button><button id="artifact" class="btn">Download output</button><button id="inspect-output" class="btn">Compare or edit output</button></div></div>
 <pre id="output" tabindex="0" aria-label="Converted artifact"></pre>
-<div class="review" aria-labelledby="review-title">
-<h3 id="review-title">Get a second opinion</h3>
-<p class="subtle">OpenAI or Claude can flag likely gaps. Their review is separate from Séance’s checks and never changes or runs your files.</p>
-<div class="actions"><label for="provider">Provider</label><select id="provider"><option value="">Loading providers…</option></select><button class="btn" id="review" disabled>Preview and confirm send</button></div>
-<p id="review-status" class="subtle" role="status"></p><pre id="review-output" tabindex="0" aria-label="AI review" hidden></pre>
-</div></div>
+</div>
 </section>
 <section class="section" id="evidence" tabindex="-1" aria-labelledby="evidence-title">
 <h2 id="evidence-title">Evidence Bench</h2>
@@ -115,15 +110,7 @@ dialog{margin:auto;max-width:calc(100% - 1.5rem);border:1px solid var(--border);
 <table><thead><tr><th scope="col">Field</th><th scope="col">Change</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody id="bench-rows"></tbody></table></div></div>
 </section>
 </div>
-<footer class="frame"><a href="#/">Back to the COBOL workspace</a> · Conversions run locally. Provider calls are optional and separate.</footer>
-<dialog id="review-dialog" aria-labelledby="review-dialog-title">
-<h2 id="review-dialog-title">Review what will leave this computer</h2>
-<p id="review-summary"></p>
-<p>Only continue with public, fictional or approved material. Your API provider may retain the request and charge for it.</p>
-<details><summary>Source text</summary><pre id="preview-source"></pre></details>
-<details><summary>Converted artifact</summary><pre id="preview-result"></pre></details>
-<form method="dialog" class="actions"><button class="btn" value="cancel" autofocus>Cancel</button><button class="btn primary" value="send">Send for review</button></form>
-</dialog>
+<footer class="frame"><a href="#/">Back to the COBOL workspace</a> · Conversions run locally. Nothing is sent off this computer.</footer>
 <script>
 (() => {
 'use strict';
@@ -135,7 +122,7 @@ const examples = {
   yaml: 'contract: order-received\nrevision: 3\nallowBackorders: false\ndelivery:\n  region: ap-south-1\n  retryDelays: [2, 5, 15]\nstatuses: [new, packed, shipped]\n',
   toml: 'contract = "order-received"\nrevision = 3\nallowBackorders = false\nstatuses = ["new", "packed", "shipped"]\n\n[delivery]\nregion = "ap-south-1"\nretryDelays = [2, 5, 15]\n',
 };
-let catalog, result, scores, evidence, reviewRunning = false;
+let catalog, result, scores, evidence;
 async function request(path, data) {
   const opts = data === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json','X-Seance-Token':token}, body:JSON.stringify(data)};
   const res = await fetch(path, {...opts, signal:AbortSignal.timeout(70000)});
@@ -151,13 +138,8 @@ function download(name, value, type) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function clearResult() {
-  result = null; $('results').hidden = true; $('review-output').hidden = true;
-  status('conversion-status', ''); status('review-status', '');
-}
-function updateReview() {
-  const available = Boolean(catalog?.providers.some(p => p.id === $('provider').value && p.configured));
-  $('review').disabled = !available || !result || reviewRunning;
-  if (!catalog?.providers.some(p => p.configured)) status('review-status', 'No provider configured. API keys stay on the server; see the README for setup.');
+  result = null; $('results').hidden = true;
+  status('conversion-status', '');
 }
 function updateScope() {
   write('route-scope', $('route').value.startsWith('kubernetes') ?
@@ -188,7 +170,6 @@ $('convert-run').addEventListener('click', async () => {
     $('result-checks').replaceChildren(...(got.checks || []).map(c => element('li',(c.passed ? 'Passed: ' : 'Not passed: ') + c.label)),...(got.warnings || []).map(w => element('li',w)));
     write('output',got.artifact); $('results').hidden = false;
     status('conversion-status',ok ? 'Conversion ready.' : 'Conversion has unverified checks.');
-    updateReview();
   } catch(e) {
     if ($('source').value === input && $('route').value === route) status('conversion-status',e.message,true);
   } finally { $('convert-run').disabled = false; }
@@ -199,30 +180,6 @@ $('copy').addEventListener('click', async () => {
   catch { status('conversion-status', 'Clipboard unavailable. You can download the output instead.',true); }
 });
 $('artifact').addEventListener('click', () => { if (result) download(result.filename, result.artifact, 'text/plain;charset=utf-8'); });
-$('provider').addEventListener('change', updateReview);
-$('review').addEventListener('click', () => {
-  const provider = catalog?.providers.find(p => p.id === $('provider').value && p.configured);
-  if (!result || !provider || reviewRunning) return;
-  $('review-dialog').returnValue = 'cancel';
-  $('review-dialog').pending = {provider:provider.id, confirmation:true, source:result.input, result:result.artifact};
-  write('review-summary','Send the source and converted artifact shown below to ' + provider.label + ' (' + provider.model + '). No workspace files or API keys are included in the text sent.');
-  write('preview-source',result.input); write('preview-result',result.artifact);
-  $('review-dialog').querySelectorAll('details').forEach(d => d.open = false);
-  $('review-dialog').showModal();
-});
-$('review-dialog').addEventListener('close', async () => {
-  const d = $('review-dialog'), payload = d.pending, current = result;
-  delete d.pending; write('preview-source',''); write('preview-result','');
-  if (d.returnValue !== 'send' || !payload || !current) return;
-  reviewRunning = true; updateReview(); $('review-output').hidden = true; status('review-status','Waiting for the provider…');
-  try {
-    const response = await request('/api/lab/review',payload);
-    if (current !== result) return;
-    write('review-output',response.review); $('review-output').hidden = false;
-    status('review-status',response.model + ' review received. Advisory only.');
-  } catch(e) { if (current === result) status('review-status',e.message,true); }
-  finally { reviewRunning = false; updateReview(); }
-});
 function clearBench() {
   evidence = null; $('bench-report').hidden = true; $('bench-receipt').hidden = true;
   $('bench-rows').replaceChildren(); status('bench-status','');
@@ -385,14 +342,8 @@ window.activateProofLab = () => {
   loadingCatalog = true;
   request('/api/lab/catalog').then(data => {
   catalog = data;
-  $('provider').replaceChildren(...data.providers.map(p => {
-    const option = element('option',p.label + (p.configured ? '' : ' (not configured)')); option.value = p.id; option.disabled = !p.configured; return option;
-  }));
-  const first = data.providers.find(p => p.configured);
-  if (first) $('provider').value = first.id; else $('provider').disabled = true;
   if (!data.runtime && !$('run').disabled && !scores) status('challenge-status','GnuCOBOL is needed for the live challenge. The converters below still work without it.');
-  updateReview();
-  }).catch(e => status('conversion-status','Could not load examples or provider status: ' + e.message,true))
+  }).catch(e => status('conversion-status','Could not load examples: ' + e.message,true))
     .finally(() => { loadingCatalog = false; });
 };
 })();

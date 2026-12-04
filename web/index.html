@@ -290,6 +290,9 @@
   .setting { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); } .setting:last-child { border-bottom: 0; }
   .setting small { display: block; color: var(--muted); }
   .lvl3, .panel > .head h2.lvl3 { font-size: .95rem; }
+.explain { margin-top: 10px; padding: 8px 0 2px 12px; border-left: 3px solid var(--amber); }
+.explain .explain-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.explain table.fields th[scope=row] { font-weight: 600; }
 .setting-group > h2 { margin: 6px 0 2px; color: var(--amber-text); font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; }
   .kbd-grid { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; align-items: center; } .kbd-grid h3 { grid-column: 1 / -1; margin-top: 8px; color: var(--amber-text); font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; }
   .hero { display: grid; justify-items: start; gap: 10px; }
@@ -1365,7 +1368,6 @@ async function route() {
   const r = parseHash();
   $('vLab').hidden = r.view !== 'lab';
   if (r.view === 'lab') $('proofLab').setAttribute('aria-current', 'page'); else $('proofLab').removeAttribute('aria-current');
-  if (r.view !== 'lab' && $('review-dialog').open) $('review-dialog').close('cancel');
   $('vDoc').hidden = r.view !== 'doc';
   if (r.view === 'lab') {
     const was = S.view; S.view = 'lab'; S.name = null; closeFloating?.();
@@ -2319,7 +2321,12 @@ function diffBlock(d, title, reference = 'COBOL') {
   const [a, b] = charDiff(d.expected, d.actual); const bad = (d.fields || []).filter((f) => !f.same);
   return `<div class="diff"><div class="where">${title ? `<span class="faint">${esc(title)} · </span>` : ''}<b>${where}</b></div>
     <div class="pair"><span>${esc(reference)}</span><code>${a}</code><span>Python</span><code>${b}</code></div>
-    ${bad.length ? `<table class="fields"><tr><th>Field</th><th>${esc(reference)}</th><th>Python</th></tr>${bad.map((f) => `<tr><td class="mono">${esc(f.name)}</td><td class="mono">${esc(f.expected)}</td><td class="mono bad">${esc(f.actual)}</td></tr>`).join('')}</table>` : ''}</div>`;
+    ${bad.length ? `<table class="fields"><tr><th>Field</th><th>${esc(reference)}</th><th>Python</th></tr>${bad.map((f) => `<tr><td class="mono">${esc(f.name)}</td><td class="mono">${esc(f.expected)}</td><td class="mono bad">${esc(f.actual)}</td></tr>`).join('')}</table>` : ''}${d.explain ? explainHtml(d.explain, reference) : ''}</div>`;
+}
+function explainHtml(x, reference = 'COBOL') { /* the first differing field in COBOL terms; the class is named only on evidence (seance/explain.py) */
+  return `<div class="explain"><p class="explain-head"><span class="tag">${esc(x.class)}</span> <b class="mono">${esc(x.field)}</b> <span class="faint mono">PIC ${esc(x.pic)} ${esc(x.usage)} · bytes ${x.offset}–${x.offset + x.width - 1} of ${esc(x.record)}</span></p>
+    <table class="fields"><tr><th scope="col">Side</th><th scope="col">Value</th><th scope="col">Bytes (hex)</th></tr><tr><th scope="row">${esc(reference)}</th><td class="mono">${esc(x.cobol.value)}</td><td class="mono">${esc(x.cobol.hex)}</td></tr><tr><th scope="row">Python</th><td class="mono bad">${esc(x.python.value)}</td><td class="mono">${esc(x.python.hex)}</td></tr></table>
+    <p class="sm">${esc(x.reason)}</p></div>`;
 }
 function evidenceHtml(r, p, differing) {
   const saved = r.diffs || [], random = r.random_failure?.diffs || [];

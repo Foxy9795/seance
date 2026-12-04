@@ -1,8 +1,7 @@
-"""Proof Lab HTTP wiring; provider traffic is mocked."""
+"""Proof Lab HTTP wiring. Nothing in Proof Lab sends data off this computer."""
 import pytest
 from fastapi.testclient import TestClient
 
-from seance import model_review
 from seance.api import app
 from seance.recorder import cobc_available
 
@@ -34,29 +33,17 @@ def test_convert(source, target, data):
 
 def test_compose_catalog_sample():
     catalog = client.get("/api/lab/catalog").json()
-    assert {p["id"] for p in catalog["providers"]} == {"openai", "anthropic"}
+    assert "providers" not in catalog
     data = {"source": "kubernetes", "target": "compose", "text": catalog["kubernetes"]}
     result = client.post("/api/lab/convert", json=data, headers=token).json()
     assert result["verified"] and "no container was started" in result["scope"]
     assert client.post("/api/lab/convert", json={**data, "target": "yaml"}, headers=token).status_code == 422
 
 
-def test_confirmation_and_session_required(monkeypatch):
-    calls = []
-
-    def fake_review(provider, artifacts):
-        calls.append((provider, artifacts))
-        return {"provider": provider, "model": "fake", "review": "Advisory only."}
-
-    monkeypatch.setattr(model_review, "review", fake_review)
-    data = {"provider": "openai", "source": "the input", "result": "the output"}
-    assert client.post("/api/lab/review", json={**data, "confirmation": True}).status_code == 403
-    for confirmation in ({}, {"confirmation": False}):
-        assert client.post("/api/lab/review", json={**data, **confirmation}, headers=token).status_code == 422
-    assert not calls
-    r = client.post("/api/lab/review", json={**data, "confirmation": True}, headers=token)
-    assert r.status_code == 200
-    assert calls == [("openai", {"source": "the input", "result": "the output"})]
+def test_there_is_no_provider_review_route():
+    """The optional OpenAI/Claude review was removed from the build (docs/DECISIONS.md, D3)."""
+    data = {"provider": "openai", "confirmation": True, "source": "the input", "result": "the output"}
+    assert client.post("/api/lab/review", json=data, headers=token).status_code in (404, 405)
 
 
 @pytest.mark.skipif(not cobc_available(), reason="GnuCOBOL is not installed")

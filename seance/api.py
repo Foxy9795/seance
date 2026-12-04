@@ -971,19 +971,11 @@ class LoanScenario(BaseModel):
     months: int = Field(strict=True, ge=0, le=999)
 
 
-class LabReview(BaseModel):
-    provider: Literal["openai", "anthropic"]
-    confirmation: Literal[True]
-    source: str = Field(min_length=1, max_length=120_000)
-    result: str = Field(min_length=1, max_length=120_000)
-
-
 @app.get("/api/lab/catalog")
 def lab_catalog():
     from .compose_lab import SAMPLE
-    from .model_review import status
 
-    return {"kubernetes": SAMPLE, "runtime": cobc_available(), **status()}
+    return {"kubernetes": SAMPLE, "runtime": cobc_available()}
 
 
 @app.post("/api/lab/convert")
@@ -1032,16 +1024,6 @@ def lab_scenario(payload: LoanScenario):
         return scenario(payload.cents, payload.rate, payload.months)
     except LegacyRuntimeError as exc:
         raise HTTPException(503, str(exc)) from None
-
-
-@app.post("/api/lab/review")
-def lab_review(payload: LabReview):
-    from . import model_review
-
-    try:
-        return model_review.review(payload.provider, {"source": payload.source, "result": payload.result})
-    except model_review.ModelReviewError as exc:
-        raise HTTPException(exc.status_code, str(exc)) from None
 
 
 @app.post("/api/lab/challenge")

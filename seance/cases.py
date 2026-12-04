@@ -18,6 +18,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from .codec import ENC, decode, encode, store_into
+from .explain import explain as explain_record
 from .layout import Item, Leaf, leaves
 from .model import ROOT, FileDef, ProgramModel
 
@@ -47,9 +48,13 @@ class Diff:
     expected: str
     actual: str
     fields: list[dict] = field(default_factory=list)
+    explain: dict | None = None  # the first differing field in COBOL terms (seance.explain)
 
     def to_dict(self) -> dict:
-        return {"stream": self.stream, "index": self.index, "expected": self.expected, "actual": self.actual, "fields": self.fields}
+        out = {"stream": self.stream, "index": self.index, "expected": self.expected, "actual": self.actual, "fields": self.fields}
+        if self.explain is not None:
+            out["explain"] = self.explain
+        return out
 
 
 def spec_of(it: Item) -> tuple:
@@ -348,6 +353,7 @@ def compare(model: ProgramModel, expected: Result, actual: Result, limit: int = 
                     f is not None and f.organization == "line" and e is not None and a is not None):
                 ef, af = decode_fields(f, e), decode_fields(f, a)
                 d.fields = [{"name": n, "expected": ev, "actual": av, "same": ev == av} for (n, ev), (_, av) in zip(ef, af)]
+                d.explain = explain_record(f.record, e, a, getattr(model, "path", None), relative=f.organization == "relative")
             diffs.append(d)
     return diffs, units
 

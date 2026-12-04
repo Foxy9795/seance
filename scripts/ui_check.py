@@ -26,7 +26,8 @@ with socket.socket() as probe:
 URL = f"http://127.0.0.1:{PORT}"
 
 # Text colour against its nearest opaque background, for every visible text node (WCAG AA: 4.5:1, or 3:1 for large text).
-# Covers text at rest. It does not cover hover, focus or disabled states, SVG text (it uses fill) or gradients and images.
+# Covers text at rest. It does not cover hover or focus states, SVG text (it uses fill) or gradients and images. Disabled controls
+# are skipped because WCAG 1.4.3 sets no contrast requirement for inactive user interface components.
 CONTRAST_JS = r"""() => {
   const parse = (s) => { const m = s.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
   const over = (f, b) => ({ r: f.r * f.a + b.r * (1 - f.a), g: f.g * f.a + b.g * (1 - f.a), b: f.b * f.a + b.b * (1 - f.a), a: 1 });
@@ -41,6 +42,7 @@ CONTRAST_JS = r"""() => {
   while (w.nextNode()) { const n = w.currentNode; const t = n.textContent.trim(); if (!t) continue; const el = n.parentElement; if (!el || ['SCRIPT', 'STYLE', 'OPTION'].includes(el.tagName)) continue;
     const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue; const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) continue;
     let hid = false; for (let e = el; e; e = e.parentElement) { if (e.hidden || getComputedStyle(e).display === 'none' || getComputedStyle(e).visibility === 'hidden') { hid = true; break; } } if (hid) continue;
+    if (el.closest(':disabled, [aria-disabled=true]')) continue;  // WCAG 1.4.3: text of an inactive control has no contrast requirement
     const fg0 = parse(cs.color); if (!fg0) continue; const bg = bgOf(el); const fg = over({ ...fg0, a: fg0.a * (+cs.opacity || 1) }, bg.c);
     const px = parseFloat(cs.fontSize); const bold = +cs.fontWeight >= 700; const large = px >= 24 || (px >= 18.66 && bold); const need = large ? 3 : 4.5; const cr = ratio(fg, bg.c); checked++; if (cr < minr) { minr = cr; minel = el.tagName.toLowerCase() + '.' + String(el.className).split(' ')[0] + ' ' + t.slice(0, 25); }
     if (cr < need) { const key = el.tagName + '.' + el.className + '|' + cs.color + '|' + cs.backgroundColor; if (seen.has(key)) continue; seen.add(key);
@@ -169,21 +171,10 @@ try:
         check("just opening the demo does not add files", not api("/api/programs")["programs"])
 
 
-        # Proof Lab is separate from the user's COBOL workspace. Provider calls here are intercepted.
+        # Proof Lab is separate from the user's COBOL workspace.
         lab = b.new_context(viewport={"width": 1360, "height": 900}, accept_downloads=True).new_page()
         lab_errors = []
         lab.on("pageerror", lambda e: lab_errors.append(str(e)))
-        calls = []
-        def fake_catalog(route):
-            real = route.fetch().json()
-            for provider in real["providers"]:
-                provider["configured"] = True
-            route.fulfill(json=real)
-        def fake_review(route):
-            calls.append(route.request.post_data_json)
-            route.fulfill(json={"provider": "openai", "model": "mock-model", "review": "<b>Advisory only</b>"})
-        lab.route("**/api/lab/catalog", fake_catalog)
-        lab.route("**/api/lab/review", fake_review)
         lab.goto(URL)
         lab.evaluate("window.unifiedPageMarker = 881")
         lab.locator("#proofLab").click()
@@ -242,6 +233,18 @@ try:
         lab.locator("#repair-fresh").click()
         lab.wait_for_function("document.querySelector('#repair-score').textContent.startsWith('16/16')")
         check("seeded run verifies sixteen fresh cases", "seed 318" in lab.locator("#repair-score").inner_text())
+        # keyboard only: reach the run button with Tab, press Enter, and the score comes back
+        lab.locator("#repair-seed").focus()
+        for _ in range(12):
+            if lab.evaluate("document.activeElement && document.activeElement.id") == "repair-fresh":
+                break
+            lab.keyboard.press("Tab")
+        reached = lab.evaluate("document.activeElement && document.activeElement.id") == "repair-fresh"
+        if reached:
+            lab.evaluate("document.querySelector('#repair-score').textContent = ''")
+            lab.keyboard.press("Enter")
+            lab.wait_for_function("document.querySelector('#repair-score').textContent.startsWith('16/16')", timeout=60000)
+        check("Repair Replay runs from the keyboard alone (Tab to the run button, Enter)", reached and lab.locator("#repair-score").inner_text().startswith("16/16"))
         with lab.expect_download() as replay_file:
             lab.locator("#repair-download").click()
         replay_report = json.loads(replay_file.value.path().read_text(encoding="utf-8"))
@@ -266,25 +269,7 @@ try:
         with lab.expect_download() as artifact:
             lab.locator("#artifact").click()
         check("Compose output download uses the right filename", artifact.value.suggested_filename == "compose.yaml")
-        lab.locator("#review").click()
-        modal = lab.get_by_role("dialog")
-        modal.wait_for()
-        check("AI review displays the exact two artifacts and waits for approval",
-              modal.locator("#preview-source").text_content() == lab.locator("#source").input_value()
-              and modal.locator("#preview-result").text_content() == lab.locator("#output").text_content()
-              and not calls)
-        audit(lab, "Proof Lab review", "#review-dialog")
-        lab.keyboard.press("Escape")
-        modal.wait_for(state="hidden")
-        check("dismissing confirmation sends nothing", not calls)
-        lab.locator("#review").click()
-        modal.get_by_role("button", name="Send for review").click()
-        lab.locator("#review-output").wait_for()
-        check("confirmation sends only the exact shown source and result",
-              calls == [{"provider": "openai", "confirmation": True, "source": lab.locator("#source").input_value(),
-                         "result": lab.locator("#output").text_content()}])
-        check("provider review is shown as untrusted plain text",
-              lab.locator("#review-output").inner_text() == "<b>Advisory only</b>" and not lab.locator("#review-output b").count())
+        check("Proof Lab has no provider review: nothing in it sends data off this computer", lab.locator("#review, #review-dialog, #provider").count() == 0)
 
         lab.locator("#inspect-output").click()
         check("output review carries over the exact Kubernetes and Compose text",
@@ -452,9 +437,13 @@ try:
         check("Locate adds the program with its copybook", "miss1" in [x["name"] for x in api("/api/programs")["programs"]])
         audit(page, "populated workspace")
         page.goto(URL + "/#/docs")
-        page.wait_for_function("document.body.innerText.includes('What you can do')", timeout=15000)
+        try:  # wait for both parts the check reads; the glossary can render a moment after the feature list
+            page.wait_for_function("document.body.innerText.includes('What you can do') && document.body.innerText.includes('Spirit matched')", timeout=15000)
+        except PlaywrightError:
+            pass
         body = page.inner_text("body")
-        check("documentation page holds the words and the feature list", "Spirit matched" in body and "What you can do" in body)
+        check("documentation page holds the words and the feature list", "Spirit matched" in body and "What you can do" in body,
+              f"url={page.url} words={'Spirit matched' in body} features={'What you can do' in body} doc_hidden={page.locator('#vDoc').is_hidden()} start={body[:160]!r}")
         audit(page, "documentation")
         page.goto(URL + "/#/agent")
         page.wait_for_function("document.body.innerText.includes('mcpServers')", timeout=20000)
@@ -775,6 +764,19 @@ try:
         page.locator("#runBtn").click()
         page.wait_for_function("document.querySelector('#pCheck').innerText.toLowerCase().includes('spirit restless')", timeout=90000)
         check("the deliberately wrong loan port fails against real COBOL", True)
+        page.wait_for_selector("#pCheck .explain", timeout=15000)
+        why = page.locator("#pCheck .explain").first.inner_text()
+        check("a restless check explains the first differing field in COBOL terms (field, PIC, bytes, cause)",
+              "PIC" in why and "bytes" in why and any(c in why for c in ("Rounding", "Size error or overflow", "Unclassified", "Sign", "Truncation")), why[:160])
+        fails, stats = page.evaluate(CONTRAST_JS)
+        check("contrast holds on the Spirit restless result (AA)", not fails and stats["checked"] > 20, [f"{f['ratio']}:1 {f['el']} {f['text']!r}" for f in fails][:3] or f"{stats['checked']} text nodes")
+        page.locator("#implSel").select_option("migrated.loan")
+        page.locator("#runBtn").focus()
+        page.keyboard.press("Enter")
+        page.wait_for_function("document.querySelector('#pCheck').innerText.toLowerCase().includes('spirit matched')", timeout=90000)
+        fails, stats = page.evaluate(CONTRAST_JS)
+        check("the Check tab runs from the keyboard (Enter on Run Check) and contrast holds on Spirit matched (AA)",
+              not fails and stats["checked"] > 20, [f"{f['ratio']}:1 {f['el']} {f['text']!r}" for f in fails][:3] or f"{stats['checked']} text nodes")
         audit(page, "check tab, failed demo")
         page.set_viewport_size({"width": 390, "height": 844})
         page.locator("#helpBtn").click()
@@ -825,6 +827,26 @@ try:
                 time.sleep(0.8)
                 crit = [v["id"] for v in Axe().run(page).response["violations"] if v["impact"] == "critical"]
                 check(f"axe-core finds no critical accessibility problem on {route}", not crit, crit)
+        wide_routes = ("#/", "#/settings", "#/docs", "#/agent", "#/activity", "#/assessment", "#/lab", "#/lab/repair", "#/p/alpha1/overview", "#/p/alpha1/check", "#/p/alpha1/data")
+        for width, height in ((1920, 1080), (1366, 768), (1024, 768)):
+            page.set_viewport_size({"width": width, "height": height})
+            overflow = []
+            for route in wide_routes:
+                page.evaluate("(r) => { location.hash = r }", route)
+                time.sleep(0.6)
+                extra = page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
+                if extra > 1:
+                    overflow.append(f"{route} +{extra}px")
+            check(f"no page scrolls sideways at {width} px ({len(wide_routes)} pages)", not overflow, overflow[:4])
+        page.set_viewport_size({"width": 1360, "height": 900})
+        page.emulate_media(reduced_motion="reduce")
+        page.evaluate("() => { location.hash = '#/' }")
+        time.sleep(0.6)
+        moving = page.evaluate("""() => [...document.querySelectorAll('body *')].filter(e => { const s = getComputedStyle(e);
+            const anim = s.animationName !== 'none' && parseFloat(s.animationDuration) > 0.01 && s.animationIterationCount !== '1' && !e.matches('.spin, .dot.run, .spin *');
+            const trans = parseFloat(s.transitionDuration) > 0.01; return anim || trans; }).map(e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + '.' + String(e.className).split(' ')[0]).slice(0, 5)""")
+        check("with prefers-reduced-motion, nothing animates or transitions on the home page (progress spinners excepted)", not moving, moving)
+        page.emulate_media(reduced_motion="no-preference")
         errs = [e for e in errors if "favicon" not in e and "400 (Bad Request)" not in e]  # the 400s are the missing-copybook tests
         check("no errors in the browser console", not errs, errs[:3])
         b.close()

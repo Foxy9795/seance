@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 
+from .explain import to_text as explain_text
 from .verify import Report
 
 
@@ -95,6 +96,8 @@ def _diff_md(d: dict) -> list[str]:
     bad = [f for f in d.get("fields", []) if not f["same"]]
     if bad:
         out.append("  - Fields that differ: " + ", ".join(f"{f['name']} ({f['expected']} vs {f['actual']})" for f in bad[:6]))
+    if d.get("explain"):
+        out.append("  - Explained: " + explain_text(d["explain"]))
     return out
 
 

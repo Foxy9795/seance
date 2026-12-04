@@ -4,6 +4,10 @@ All notable changes to Séance. The format follows [Keep a Changelog](https://ke
 version numbers follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Removed
+- The optional OpenAI and Claude review in Proof Lab (added in 1.2.17). Its confirmation showed the source and the
+  converted artifact but not the instructions and model setting that were also sent, and nothing proved the rest of the app
+  stays offline. The app now makes no outbound connection, and a test blocks the network and runs it (`tests/test_offline.py`).
 ### Security
 - COBOL that CALLs `SYSTEM`, or a routine that changes files or folders (`CBL_DELETE_FILE`, `C$COPY` and the like; the list is
   `RISKY_CALLS` in `seance/recorder.py`, taken from `cobc --list-system`), is refused before it is compiled or run. It ran the
