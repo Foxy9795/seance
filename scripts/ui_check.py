@@ -145,6 +145,8 @@ try:
         body = page.inner_text("body")
         adds = page.locator("button:visible", has_text="Add Program").count()
         check("one visible Add Program button", adds == 1, f"found {adds}")
+        box = page.locator("#addBtn").bounding_box()
+        check("the Add Program button sits at the top right (owner preference)", bool(box) and box["y"] < 120 and box["x"] + box["width"] > 1360 * 0.6, box)
         check("no word 'sample' on the home page", "sample" not in body.lower(), [w for w in body.split("\n") if "sample" in w.lower()][:2])
         check("empty workspace shows the import box with accepted types", "Drop your COBOL files here" in body and ".cbl" in body and ".cpy" in body)
         check("empty workspace shows the 5-step wizard", all(w in body for w in ("Import", "Analyze", "Translate", "Verify", "Export")))

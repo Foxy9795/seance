@@ -3,7 +3,19 @@
 All notable changes to Séance. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 version numbers follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.3.0] - 2026-12-04
+Headline: Others translate COBOL. Séance proves it.
+### Added
+- Every difference explained in COBOL terms (`seance/explain.py`, spec in `.kiro/specs/explain-difference`): the first
+  differing field of a record with its PIC, USAGE, offset, both byte strings and both values, and a cause only on evidence
+  (Rounding, Sign, Spaces vs zeros, Packed-decimal decode, Truncation, Size error or overflow, Encoding, else Unclassified).
+  It is in the Check tab, the JSON and Markdown reports, the `verify_migration` MCP result and Repair Replay.
+- Kiro: the `cobol-migrator` custom agent (`.kiro/agents/cobol-migrator.md`), the `reverify-after-task` hook, and
+  `docs/hackathon/KIRO_RUN.md` for a real run (spec in `.kiro/specs/kiro-depth`). Not yet seen running in Kiro.
+- `tests/test_offline.py`: the app's main routes and Repair Replay run with every non-loopback connection blocked.
+- ui_check: no sideways scrolling at 1920, 1366 and 1024 px, reduced motion, keyboard-only Repair Replay and Check, AA
+  contrast on both the restless and the matched result. 156 checks in all.
+- `docs/DECISIONS.md`, `docs/FINAL_PASS_LOG.md`, `docs/RELEASE_NOTES.md`.
 ### Removed
 - The optional OpenAI and Claude review in Proof Lab (added in 1.2.17). Its confirmation showed the source and the
   converted artifact but not the instructions and model setting that were also sent, and nothing proved the rest of the app
@@ -22,10 +34,10 @@ version numbers follow [Semantic Versioning](https://semver.org/).
   from screen readers, labels that did not start with their visible text, nested lists, an empty table header, skipped headings.
 - README, CONTRIBUTING, the checklist and `seance doctor` named `scripts/audit_ui.py`, deleted in 1.2.8, and wrong test and check counts.
 ### Added
-- Tests for the new guard; 17 checks in `ui_check.py` (51 in all): settings controls, headings, the SYSTEM refusal, axe-core on
+- Tests for the new guard; checks in `ui_check.py` for settings controls, headings, the SYSTEM refusal, axe-core on
   12 pages (when axe-playwright-python is installed), and text contrast (4.5:1, 3:1 for large text) on 12 pages.
 - `check_rules.py` fails when README, CONTRIBUTING or `docs/` name a script or file that does not exist.
-- A `browser` job in CI that runs `ui_check.py` (`continue-on-error` until it has been seen passing on GitHub's runner).
+- A `browser` job in CI that runs `ui_check.py`. It passed on GitHub's Windows runner, so it now fails the build when it fails.
 - The glossary and the README Limits say that GnuCOBOL, not the mainframe's compiler, is the judge.
 ### Changed
 - `axe-playwright-python` joins the `dev` extra (development only).

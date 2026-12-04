@@ -51,5 +51,40 @@ as the brief said. Resolution, per file:
 11:40 fix: the search button's `aria-label` repeated its visible text without the shortcut; removed it (`13335f2`). ui_check **151 of 151**.
 11:45 pushed `final-submission`.
 
+## Phase 2: decisions (11:50 UTC)
+`docs/DECISIONS.md`: D1 two static pages, one rule; D2 Evidence Bench stays in Proof Lab; D3 the OpenAI/Claude review is
+**removed** (its dialog did not show everything it sent, and nothing proved the app stays offline); D4 the demo entry is not
+changed (deviation, owner to decide); D5 14 MCP tools, unchanged; D6 version 1.3.0.
+D3 done at 11:52: module, route, Proof Lab panel and dialog, tests and ui_check steps removed; `tests/test_offline.py` added.
+
+## Phase 3: features (from 11:55 UTC)
+Cut at the start, for time: all of Tier 3 and Tier 2, and T1.2 (certificate and `reproduce`).
+- **T1.1 explain (DONE, 11:57-12:05).** Spec first (`.kiro/specs/explain-difference`). Measured against GnuCOBOL with the
+  payroll float port: OUT-TAX 9998.46 vs 9998.45 and OUT-GROSS 77954.54 vs 77954.53, both Rounding, and one Size error or
+  overflow (OUT-GROSS 479835.20 in COBOL; the Python value 1479835.20 has one digit too many). The brief's example
+  (40149.20 vs 40149.19) did not come up in these runs, so it is not claimed. Loan float port: one cent Rounding and Size
+  error records, and its ZeroDivisionError stays a run difference. Repair Replay: the rounding bug is Rounding with the
+  COBOL's ROUNDED lines 37 and 41 as evidence; the status bug is Unclassified (OUT-INTEREST 0.00 vs -1200.00).
+- **T1.3 Kiro (DONE, not verified in Kiro).** Agent `.kiro/agents/cobol-migrator.md` (format checked against the kiro.dev
+  configuration reference), hook `.kiro/hooks/reverify-after-task.json` made with Kiro's `createHook` tool (it wrote to the
+  Kiro workspace root, one folder up, and was moved into the repo), `docs/hackathon/KIRO_RUN.md`.
+- **T1.5 gates (DONE).** ui_check: widths 1920, 1366, 1024 on 11 pages; reduced motion; keyboard-only Repair Replay and Run
+  Check; AA contrast on both results (disabled controls skipped, WCAG 1.4.3); Add Program at the top right.
+  Found and fixed on the way: the search button's label (axe), a docs-page check that read the page too early.
+- **T1.4 judge's path (PARTIAL).** README top: headline, measured numbers, three-line quick start, the 60-second demo.
+  `docs/RELEASE_NOTES.md`. The two screenshots and the release zip are assets, made after the freeze.
+- 12:18 CI on `4fc7d88`: test and browser jobs both passed on GitHub's Windows runner (the browser job also passed on
+  `13335f2`), so `continue-on-error` was removed from the browser job.
+
+## Fresh-clone test (12:19-12:22 UTC, `4fc7d88`)
+Clone from GitHub, `scripts\setup.ps1` (156 s, GnuCOBOL downloaded, doctor 8 ok), `samples load loan` and `payroll`,
+`verify loan` (Spirit matched, 4 s), `verify payroll --impl migrated.payroll_naive` (Spirit restless, exit 1, and the report's
+"Explained:" line: OUT-TAX 3609.93 vs 3609.92, Rounding), then the 60-second demo in Edge: 1/3, 2/3, 3/3, 16/16 with seed 318
+(5.8 s of clicks). Total 197 s. Certificate and `reproduce` were not tested: T1.2 was cut.
+
+## Freeze candidate (m3, 12:23-12:29 UTC, version 1.3.0)
+check_rules 22 pass, 1 warn (the write-up questions); pytest **456 passed**; ui_check **156 of 156**; `node --check` OK.
+
 ## Next
-Phase 2 decisions (`docs/DECISIONS.md`), D3 removal and the offline test, then T1.1, T1.3, T1.4, T1.5, verify, freeze at 14:00 UTC.
+NIST for m3, then the freeze commit and push (before 14:00 UTC). After the freeze: the video (`scripts/record_demo.py`),
+screenshots, `DEVPOST.md`, blog and social drafts, checklist, the release zip, `FINAL_PASS_REPORT.md`.

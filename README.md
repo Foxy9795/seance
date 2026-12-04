@@ -1,6 +1,29 @@
 # Séance
 
-**Rewrite COBOL in Python, and prove it gives the same answers.**
+**Others translate COBOL. Séance proves it.**
+
+Séance compiles your COBOL with GnuCOBOL 3.1.2, translates it to Python, runs both on the same inputs and compares every
+output byte. **Spirit matched** means every byte agrees. **Spirit restless** means the Python is wrong, and Séance says where:
+the COBOL field, its PIC and USAGE, the bytes on both sides and, when the bytes show it, the cause (rounding, sign,
+truncation, size error, spaces vs zeros, packed decimal, encoding).
+
+**Measured on Windows with GnuCOBOL 3.1.2.0 on 2026-12-04:** 325 of the 366 NIST COBOL-85 test programs match byte for byte.
+The 41 that do not are listed with their reasons in [docs/STRESS_NIST.md](docs/STRESS_NIST.md). 456 tests and 156 browser checks pass.
+
+**Quick start (Windows, Python 3.12 or newer):**
+```powershell
+git clone https://github.com/Foxy9795/seance; cd seance
+python -m venv .venv; .\.venv\Scripts\python.exe -m pip install -e .; .\.venv\Scripts\seance setup
+.\.venv\Scripts\seance serve
+```
+`seance setup` downloads GnuCOBOL 3.1.2 (86 MB, SHA-256 checked); `seance serve` opens <http://127.0.0.1:8000>.
+
+**Try the 60-second demo:** click **Proof Lab** in the top bar, then **Try Repair Replay**, then **Run 3 known cases**. A Python
+port that looks right scores 1 of 3 against the live COBOL. Tick **Round the payment to cents** and run again (2 of 3), tick
+**Return the legacy error status** (3 of 3), then **Run 16 fresh cases** with a seed. Nothing is uploaded: everything runs on
+your computer, and the app makes no outbound connection.
+
+The page is static HTML and vanilla JS (`web/index.html` and `web/lab.html`) with no build step.
 
 Migrating COBOL rarely fails because the new code is hard to write. It fails because nobody can show the new code
 behaves exactly like the old: the same rounding, the same truncation, the same signs, on every record. Séance runs the
@@ -310,7 +333,7 @@ python scripts\stress_nist.py --fetch     # then: python scripts\stress_nist.py 
 python scripts\fuzz_functions.py --rounds 5   # intrinsic functions against GnuCOBOL on random arguments
 python scripts\check_rules.py             # the submission and steering rules
 python scripts\stress_translate.py --fetch run_fundamental   # then: ... run_fundamental --workers 4  (see docs/STRESS.md)
-python scripts\ui_check.py                # 51 checks that drive the real UI in Edge, on a throwaway copy on port 8100 (your workspace is not touched); needs pip install -e ".[dev]"
+python scripts\ui_check.py                # 156 checks that drive the real UI in Edge, on a throwaway copy on port 8100 (your workspace is not touched); needs pip install -e ".[dev]"
 python scripts\shots.py                   # screenshots of every main screen into build\shots
 ```
 

@@ -52,13 +52,11 @@ jobs:
           path: build/junit.xml
           if-no-files-found: ignore
 
-  # The browser test (scripts/ui_check.py): drives the page in Edge and runs axe-core on 12 pages.
-  # It was written and run on a developer machine only. continue-on-error keeps a failure here from turning the
-  # badge red until the job has been seen passing on GitHub's runner; then delete that line.
+  # The browser test (scripts/ui_check.py): drives the page in Edge, with axe-core, contrast, keyboard and width checks.
+  # It passed on GitHub's Windows runner on 2026-12-04 (runs for 13335f2 and 4fc7d88), so a failure now fails the build.
   browser:
     runs-on: windows-latest
     timeout-minutes: 30
-    continue-on-error: true
     env:
       PYTHONUTF8: "1"
     steps:

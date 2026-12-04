@@ -11,8 +11,14 @@ development server: it is for code you trust, on your own machine.
   the app serves knows it, so another web site cannot drive the app from your browser.
 - Programs run in a temporary folder with a time limit. They are not sandboxed beyond that: a program can read and
   write anything your user account can.
+- COBOL that CALLs `SYSTEM`, or a routine that changes files or folders (`CBL_DELETE_FILE`, `C$COPY` and the others listed
+  in `RISKY_CALLS` in `seance/recorder.py`), is refused before it is compiled. `SEANCE_ALLOW_SYSTEM_CALLS=1` allows it for
+  source you trust. A CALL through a data name (`CALL WS-NAME`) cannot be seen in advance, and ordinary file statements can
+  still read and write files, so this is a guard, not a sandbox.
 - Uploaded files and sources have size limits (200 KB of source, 5,000 records per data file).
-- The page makes no requests to other hosts. Séance sends nothing anywhere and has no telemetry.
+- The page makes no requests to other hosts. Séance sends nothing anywhere and has no telemetry. The app makes no outbound
+  connection: `tests/test_offline.py` blocks every non-loopback connection in the app process and runs the main routes and
+  Repair Replay. (Release 1.3.0 removed the optional OpenAI and Claude review that 1.2.17 added.)
 - `seance setup` downloads one file, the GnuCOBOL 3.1.2 build, from its GitHub release, and refuses it unless its
   SHA-256 matches the value fixed in `seance/toolchain.py`.
 - The MCP server talks over standard input and output, or over HTTP at `/mcp` on the app (and on 127.0.0.1:8765 with
