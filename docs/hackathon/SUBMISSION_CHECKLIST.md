@@ -21,7 +21,7 @@ No extensions and no late submissions.
 1. **Repository About** (needs the owner account; the merge, tag and release are done): website = the release page, topics
    cobol, python, migration, gnucobol, kiro, kiroween.
 2. **Video** (under 3 minutes, **public** on YouTube): `Desktop\seance-demo-final.mp4`, made by `scripts/record_demo.py` and
-   `scripts/polish_demo.py`; its captions (`.srt`, upload them to YouTube too) and narration text are next to it.
+   `scripts/polish_demo.py`.
 3. **Devpost form** (kiroween.devpost.com): category *Resurrection*; the GitHub URL; the YouTube URL; the text description (use "What Séance is"
    and "What it does today" from `KIRO_WRITEUP.md`); the Kiro write-up (answer the bracketed questions in `KIRO_WRITEUP.md` first).
 4. **Functional application**: the app runs on the judge's machine from the repository (Windows first). Put the setup in the

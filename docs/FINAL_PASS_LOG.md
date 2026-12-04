@@ -139,7 +139,8 @@ offline, SYSTEM guard) passed. The zip holds `LICENSE` and `.kiro/`, and no `too
 - Video: take 21 was reviewed frame by frame. About 20 s showed a "Running both programs" spinner, and the results the
   narration names filled a small part of a dense 1920x1080 page. `scripts/polish_demo.py` cuts to close-ups of the five
   results (the same frames, cropped and scaled), takes out 6.4 s of spinner in two silent places, and raises the audio from
-  -19.2 to -14.5 LUFS. Result: 150.5 s (2:31). Take 21 was then deleted at the owner's request.
+  -19.2 to -14.5 LUFS. Result: 150.5 s (2:31). At the owner's request, only that video was kept: take 21, the earlier takes and the side
+  files (captions, narration text, contact sheet) were then deleted.
 
 ## Next (owner)
 The release zip and its `.sha256` are rebuilt from the last commit of `final-submission` into `build/release/` (not in git).

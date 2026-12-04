@@ -72,14 +72,13 @@ Help > Try a Demo dialog counts as a sample picker (D4), and the edge-tts voice 
 
 ## Video
 `Desktop\seance-demo-final.mp4` on this machine: **150.5 s (2:31)**, 1920x1080 H.264 at 30 fps with AAC stereo audio, 10.6 MB,
-voice en-US-AvaMultilingualNeural (edge-tts), loudness -14.5 LUFS, peak -4.4 dBFS. Next to it: `.srt` captions, the narration
-text with timings, and a contact sheet. The scene list is in `docs/hackathon/DEMO.md`.
+voice en-US-AvaMultilingualNeural (edge-tts), loudness -14.5 LUFS, peak -4.4 dBFS. The scene list is in `docs/hackathon/DEMO.md`.
 
 It is take 21 after `scripts/polish_demo.py` (from 16:45 UTC): five close-ups of the results (the same frames cropped and
 scaled back to 1920x1080, 1.3 to 1.8 times larger), 6.4 s of a running-check spinner cut in two places where nobody speaks,
 loudness raised from -19.2 to -14.5 LUFS (YouTube plays at about -14 and does not raise quiet videos), and a fade in and out.
-Nothing on screen was added or changed. Take 21 itself (156.9 s, 2:37) was deleted afterwards at the owner's request;
-earlier good takes are kept in `Desktop\seance-demo-take14`, `-take15`, `-take16`, `-take18`.
+Nothing on screen was added or changed. At the owner's request, only the final video was kept: take 21 itself (156.9 s,
+2:37), the earlier takes and the video's captions, narration text and contact sheet were deleted.
 
 Checked on take 21: duration; the first frame is the Proof Lab page, not an unsized window; the last frame is the outro card;
 one frame a second of the caption area against the narration timings (every caption starts within about a second of its
@@ -96,8 +95,7 @@ Not in the video: a real Kiro session (none was recorded), the certificate (not 
 
 ## Owner's manual list (in order, before 2026-12-04 21:00 UTC / 13:00 PT)
 The merge to `master`, the `v1.3.0` tag and the GitHub release are done (see above).
-1. Watch the video once with sound. Upload it to YouTube as **Public** (unlisted is rejected), with the `.srt` as its
-   captions. The narration is edge-tts, an unofficial client for Microsoft Edge's read-aloud voices; its terms for
+1. Watch the video once with sound. Upload it to YouTube as **Public** (unlisted is rejected). The narration is edge-tts, an unofficial client for Microsoft Edge's read-aloud voices; its terms for
    publishing are unclear. If you prefer, record your own voice from the narration text (`python scripts/record_demo.py
    --no-voice` makes a silent take with timings; then run `scripts/polish_demo.py` with times set for that take).
 2. Repository About, from the owner account (the account on this machine can push but is not an admin): website = the
