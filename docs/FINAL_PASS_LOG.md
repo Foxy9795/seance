@@ -122,6 +122,13 @@ jobs passed. A release zip built from it with `git archive` was unpacked into an
 --version` 1.3.0, `doctor` 8 ok, the loan float port restless with 3 "Explained:" lines, and 39 tests (release, explain,
 offline, SYSTEM guard) passed. The zip holds `LICENSE` and `.kiro/`, and no `tools/`, `.venv`, `build/` or review folders.
 
+## After the assets (from 15:21 UTC)
+- `4be97cf` pushed; CI passed (test and browser jobs, finished 15:26 UTC).
+- 15:29 UTC: a PowerShell started for a CI check failed with a Windows "Unknown Hard Error" popup while the machine was low
+  on virtual memory. Nothing in the repository changed.
+- check_rules re-run: 22 pass, 1 warn (six bracketed questions in the write-up). The report said five; corrected, together
+  with the CI list, the commit count and the release zip's smoke test.
+
 ## Next (owner)
 The release zip and its `.sha256` are rebuilt from the last commit of `final-submission` into `build/release/` (not in git).
 Then the list in `docs/FINAL_PASS_REPORT.md`: watch the video, upload it as Public, merge, release, Devpost, submit before

@@ -17,9 +17,14 @@ Microsoft Edge 158.0.4370.45 through Playwright, axe-core 4.14.1, Node 19.6.1 (o
 | **final-submission (1.3.0)** | `d377e23` | **456 passed** | **156 of 156** | **22 pass, 1 warn** | **325 of 366** |
 
 NIST per module, identical on all four: NC 77, SM 13, IC 17, SQ 80, RL 21, IX 24, ST 20, SG 13, OB 3, IF 43, RW 0, DB 14.
-The one check_rules warning is the write-up's five bracketed questions for the owner.
-CI (GitHub Actions, Windows): `test` and `browser` jobs passed on `13335f2`, `4fc7d88` and the freeze commit `d377e23`.
-`final-submission` is 24 commits ahead of `master` and fast-forwards from it.
+The one check_rules warning is the six bracketed questions in the write-up, which only the owner can answer.
+CI (GitHub Actions, Windows): `test` and `browser` jobs passed on `13335f2`, `4fc7d88`, the freeze commit `d377e23`, and the
+docs commits `59b1622` and `4be97cf`. `final-submission` is 27 commits ahead of `master` and fast-forwards from it.
+
+Release zip: built with `git archive` from the last commit of `final-submission` into `build/release/` (not in git), with a
+`.sha256` file next to it. The build from `59b1622` was unpacked into an empty folder with its own virtual environment:
+`seance --version` 1.3.0, `doctor` 8 ok, the loan float port restless with 3 "Explained:" lines, and 39 tests passed. Later
+commits change only docs.
 
 ## Conflicts (merge of takeover into unified) and how they were resolved
 Seven files, as predicted. `seance/doctor.py`: takeover's skip text, unified's ok text. `seance/samples.py` and
