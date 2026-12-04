@@ -116,6 +116,13 @@ browser job. Pushed. CI on `d377e23`: test and browser jobs passed.
 - Written: `docs/hackathon/DEVPOST.md`, `BLOG_DRAFT.md`, `SOCIAL_DRAFT.md`, the checklist, the write-up's claim list,
   `docs/RELEASE_NOTES.md`, `docs/FINAL_PASS_REPORT.md`.
 
-## Next
-Commit and push these assets; build the release zip and its SHA-256 from that commit (`build/release/`, not in git). Then the
-owner's list in `docs/FINAL_PASS_REPORT.md`: watch the video, upload it as Public, merge, release, Devpost, submit.
+## Assets pushed (15:12 UTC, `59b1622`)
+After the asset edits: pytest 456 passed, check_rules 22 pass 1 warn, `node --check` OK. CI on `59b1622`: test and browser
+jobs passed. A release zip built from it with `git archive` was unpacked into an empty folder with its own venv: `seance
+--version` 1.3.0, `doctor` 8 ok, the loan float port restless with 3 "Explained:" lines, and 39 tests (release, explain,
+offline, SYSTEM guard) passed. The zip holds `LICENSE` and `.kiro/`, and no `tools/`, `.venv`, `build/` or review folders.
+
+## Next (owner)
+The release zip and its `.sha256` are rebuilt from the last commit of `final-submission` into `build/release/` (not in git).
+Then the list in `docs/FINAL_PASS_REPORT.md`: watch the video, upload it as Public, merge, release, Devpost, submit before
+21:00 UTC.
