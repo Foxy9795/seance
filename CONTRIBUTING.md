@@ -12,11 +12,10 @@
 ## Before you send a change
 
 ```powershell
-python -m pytest -q                 # 200 tests, many of them against the real GnuCOBOL
+python -m pytest -q                 # 284 tests, many of them against the real GnuCOBOL
 python scripts\check_rules.py       # the Kiroween rules and the steering rules
 python -m seance serve --no-browser # then, in a second shell:
 python scripts\ui_check.py          # drives the real UI in Edge (start from an empty workspace)
-python scripts\audit_ui.py          # contrast, names, tap targets, dropdowns, script errors
 ```
 
 A change to the translator or the runtime should also keep `scripts\stress_translate.py` at or above the numbers in

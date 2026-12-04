@@ -289,7 +289,8 @@
   .field-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; } @media (max-width: 640px) { .field-grid { grid-template-columns: 1fr; } }
   .setting { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); } .setting:last-child { border-bottom: 0; }
   .setting small { display: block; color: var(--muted); }
-  .setting-group > h3 { margin: 6px 0 2px; color: var(--amber-text); font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; }
+  .lvl3, .panel > .head h2.lvl3 { font-size: .95rem; }
+.setting-group > h2 { margin: 6px 0 2px; color: var(--amber-text); font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; }
   .kbd-grid { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; align-items: center; } .kbd-grid h3 { grid-column: 1 / -1; margin-top: 8px; color: var(--amber-text); font-size: .82rem; letter-spacing: .06em; text-transform: uppercase; }
   .hero { display: grid; justify-items: start; gap: 10px; }
   .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } @media (max-width: 700px) { .three { grid-template-columns: 1fr; } }
@@ -771,7 +772,7 @@ body[data-motion="reduce"] .reveal, body[data-motion="reduce"] .stepcards li, bo
 
 <header class="top" role="banner">
   <button class="icon-btn" id="sideToggle" aria-label="Show or hide the program list" aria-controls="side" title="Program list (Ctrl+B)"><i data-ic="sidebar" data-size="18"></i></button>
-  <a class="brand" href="#/" aria-label="Séance, workspace"><span id="logo" aria-hidden="true"><svg class="seance-mark" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#223242"/><path d="M7.5 23V13a8.5 8.5 0 0 1 17 0v3" fill="none" stroke="#f2b95f" stroke-width="2.5" stroke-linecap="round"/><path d="m14 21 4 4 8.5-8.5" fill="none" stroke="#7cddbb" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Séance<small id="verTag"></small></a>
+  <a class="brand" href="#/" title="Workspace"><span id="logo" aria-hidden="true"><svg class="seance-mark" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#223242"/><path d="M7.5 23V13a8.5 8.5 0 0 1 17 0v3" fill="none" stroke="#f2b95f" stroke-width="2.5" stroke-linecap="round"/><path d="m14 21 4 4 8.5-8.5" fill="none" stroke="#7cddbb" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Séance<small id="verTag"></small></a>
   <button class="searchbtn" id="palOpen" aria-label="Search programs, actions, features and help" aria-haspopup="dialog" title="Search programs, actions, features and help (Ctrl+K)"><i data-ic="search"></i><span>Search programs, actions, features and help</span><kbd>Ctrl K</kbd></button>
   <div class="grow"></div>
   <a class="btn" id="proofLab" href="#/lab" title="Try the migration and conversion lab">Proof Lab</a>
@@ -884,7 +885,7 @@ body[data-motion="reduce"] .reveal, body[data-motion="reduce"] .stepcards li, bo
         </div>
         <div class="pact">
           <label class="inline" id="implWrap" for="implSel" hidden>Python <select id="implSel"></select></label>
-          <button class="statusline" id="statusLine" aria-label="Last check"></button>
+          <button class="statusline" id="statusLine"></button>
           <button class="btn primary" id="runBtn"><i data-ic="play"></i><span>Run Check</span></button>
         </div>
       </div>
@@ -925,7 +926,6 @@ body[data-motion="reduce"] .reveal, body[data-motion="reduce"] .stepcards li, bo
   <div class="dlg-foot"><button class="btn" data-close>Cancel</button><button class="btn primary lg" id="addGo">Add And Translate</button></div>
 </dialog>
 
-<!-- Guide hub -->
 
 <!-- Settings -->
 <dialog id="tutDlg" aria-labelledby="tutTitle" class="tut"><div class="tut-art" id="tutArt" aria-hidden="true"></div><div class="tut-body"><p class="eyebrow" id="tutStep"></p><h2 id="tutTitle"></h2><p id="tutText"></p><div class="tut-extra" id="tutExtra"></div></div>
@@ -1550,14 +1550,14 @@ function md(text) {
   const out = []; let table = null, list = 0;
   const inline = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
   const closeTable = () => { if (table) { out.push('<table>' + table.join('') + '</table>'); table = null; } };
-  const closeList = () => { while (list > 0) { out.push('</ul>'); list--; } };
+  const closeList = () => { while (list > 0) { out.push(list > 1 ? '</ul></li>' : '</ul>'); list--; } };
   for (const line of text.split('\n')) {
     if (/^\|/.test(line)) { closeList(); if (/^\|\s*-/.test(line)) continue; const cells = line.split('|').slice(1, -1).map((c) => c.trim());
       table ? table.push('<tr>' + cells.map((c) => `<td>${inline(c)}</td>`).join('') + '</tr>') : (table = ['<tr>' + cells.map((c) => `<th>${inline(c)}</th>`).join('') + '</tr>']); continue; }
     closeTable();
     const h = line.match(/^(#{1,3}) (.*)/); if (h) { closeList(); out.push(`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`); continue; }
     const li = line.match(/^(\s*)- (.*)/);
-    if (li) { const depth = Math.floor(li[1].length / 2) + 1; while (list < depth) { out.push('<ul>'); list++; } while (list > depth) { out.push('</ul>'); list--; } out.push(`<li>${inline(li[2])}</li>`); continue; }
+    if (li) { const depth = Math.floor(li[1].length / 2) + 1; while (list < depth) { out.push(list ? '<li style="list-style:none"><ul>' : '<ul>'); list++; } while (list > depth) { out.push(list > 1 ? '</ul></li>' : '</ul>'); list--; } out.push(`<li>${inline(li[2])}</li>`); continue; }
     closeList(); if (line.trim()) out.push(`<p>${inline(line)}</p>`);
   }
   closeTable(); closeList(); return out.join('');
@@ -1747,7 +1747,8 @@ function dashboardHtml(ps) {
     ${wizardHtml(ps)}
     ${attn.length ? `<div class="panel"><div class="head"><div><h2>Needs attention ${tip('What is stopping a program from being verified: it cannot be read, the translator left statements, or the Python differs from the COBOL.')}</h2></div></div><div class="body flush"><table><tbody>${attn.slice(0, 10).map(([p, t, d]) => `<tr class="link" data-go="${esc(p.name)}" data-tab="${p.error || p.unsupported?.length || p.draft?.gaps ? 'code' : 'check'}" tabindex="0"><td><b>${esc(p.title)}</b></td><td>${badgeOf(p)}</td><td><b>${esc(t)}</b><br><span class="muted sm">${esc(d || '')}</span></td></tr>`).join('')}</tbody></table></div></div>` : ''}`;
 }
-function renderDoc(kind) {
+function rescueSettingsNodes() { const el = $('vDoc'); for (const [id, host, first] of [['setBody', '.dlg-head', 0], ['setReset', '.dlg-foot', 1]]) { const n = $(id); if (n && el.contains(n)) { const h = $('setDlg').querySelector(host); if (first) h.prepend(n); else h.after(n); } } } /* the Settings page borrows these two nodes from setDlg; put them back before innerHTML below destroys them */
+function renderDoc(kind) { rescueSettingsNodes();
   const el = $('vDoc');
   if (kind === 'settings') {
     el.innerHTML = '<div class="page-head"><div><h1 id="docTitle">Settings</h1><p class="lede">How the page looks and behaves, and where to find help.</p></div></div><div class="panel"><div class="body" id="setHost"></div></div>';
@@ -1766,7 +1767,7 @@ function renderDoc(kind) {
   }
   el.innerHTML = `<div class="page-head"><div><h1 id="docTitle">Documentation</h1><p class="lede">How Séance works, what it can do, and what it runs.</p></div></div>
     ${stepsHtml()}${featuresHtml()}${supportHtml()}
-    <section class="h-sect"><div class="h-sect-head"><h2>The words</h2></div><dl class="words"><dt>Spirit matched</dt><dd>Every byte the Python wrote is the same as the real COBOL wrote.</dd><dt>Spirit restless</dt><dd>They differ. The Python is what to fix, never the saved data.</dd><dt>Coverage</dt><dd>How many COBOL statements the saved runs reach.</dd><dt>Mutation testing</dt><dd>Séance breaks the Python on purpose in small ways and checks that the tests notice.</dd><dt>Generate missing tests</dt><dd>Finds inputs that tell a planted bug from the real program, checks them against the COBOL and saves them.</dd><dt>Parallel run</dt><dd>You give Séance the input and the output your own mainframe produced. The Python is compared with that.</dd></dl></section>${foot}`;
+    <section class="h-sect"><div class="h-sect-head"><h2>The words</h2></div><dl class="words"><dt>Spirit matched</dt><dd>Every byte the Python wrote is the same as the COBOL wrote when GnuCOBOL ran it on the same input. That is the compiler on this computer, not the one on your mainframe, and only for the inputs that were tried.</dd><dt>Spirit restless</dt><dd>They differ. The Python is what to fix, never the saved data.</dd><dt>Coverage</dt><dd>How many COBOL statements the saved runs reach.</dd><dt>Mutation testing</dt><dd>Séance breaks the Python on purpose in small ways and checks that the tests notice.</dd><dt>Generate missing tests</dt><dd>Finds inputs that tell a planted bug from the real program, checks them against the COBOL and saves them.</dd><dt>Parallel run</dt><dd>You give Séance the input and the output your own mainframe produced. The Python is compared with that.</dd></dl></section>${foot}`;
 }
 $('vDoc').addEventListener('change', (e) => { if (e.target.id === 'logErr') { S.logErrors = e.target.checked; renderDoc('activity'); } });
 $('vDoc').addEventListener('click', (e) => { if (e.target.id === 'logClear') { LOG.length = 0; renderDoc('activity'); } });
@@ -2117,7 +2118,7 @@ async function renderOverview() {
   if (!here(name, 'overview')) return;
   const notes = [...(lay.unsupported || []).map((u) => `<div class="note bad"><b>Not runnable yet:</b> ${esc(u)}. The Python marks those statements and the check reports them.</div>`), ...(lay.notes || []).map((n) => `<div class="note warn">${esc(n)}</div>`)];
   const org = (f) => f.lines ? 'Text lines' : 'Fixed-length records';
-  const fileCard = (f) => `<div class="panel"><div class="head"><h3>${f.input && f.output ? 'Updates' : f.input ? 'Reads' : 'Writes'} <span class="mono">${esc(f.assign)}</span></h3><span class="faint sm">${org(f)} · ${f.size} bytes${f.record ? ' · ' + esc(f.record) : ''}</span></div>
+  const fileCard = (f) => `<div class="panel"><div class="head"><h2 class="lvl3">${f.input && f.output ? 'Updates' : f.input ? 'Reads' : 'Writes'} <span class="mono">${esc(f.assign)}</span></h2><span class="faint sm">${org(f)} · ${f.size} bytes${f.record ? ' · ' + esc(f.record) : ''}</span></div>
     <div class="body flush scroll" style="max-height:520px"><table><thead><tr><th>Field</th><th class="num">Bytes</th><th>Type</th></tr></thead><tbody>${f.fields.map((x) => `<tr${x.name === 'FILLER' ? ' class="filler"' : ''}><td class="mono" style="white-space:nowrap">${esc(x.name)}</td><td class="num">${x.start}–${x.end}</td><td class="muted">${esc(fieldType(x))}</td></tr>`).join('')}</tbody></table></div></div>`;
   const real = lay.files.filter((f) => f.fields.length);
   el.innerHTML = `${notes.join('')}
@@ -2140,11 +2141,11 @@ async function renderCode() {
   const gaps = job ? [] : [...src.migrated.matchAll(/S\.unsupported\("line (\d+): ([^"]*)"\)/g)];
   el.innerHTML = `
     <div class="codebar"><button class="chipbtn" data-opt="wrap" aria-pressed="${!!prefs.wrap}">Wrap lines</button><button class="chipbtn" data-opt="coverage" aria-pressed="${!!prefs.coverage}" title="Mark COBOL lines that no saved run reaches">Coverage marks</button>
-      <span class="row" style="gap:2px"><button class="icon-btn sm" data-fs="-0.5" aria-label="Smaller code text" title="Smaller text">A−</button><button class="icon-btn sm" data-fs="0.5" aria-label="Larger code text" title="Larger text">A+</button></span></div>
+      <span class="row" style="gap:2px"><button class="icon-btn sm" data-fs="-0.5" aria-label="A− smaller code text" title="Smaller text">A−</button><button class="icon-btn sm" data-fs="0.5" aria-label="A+ larger code text" title="Larger text">A+</button></span></div>
     ${gaps.length ? `<div class="note bad" style="margin-bottom:12px"><b>${plural(gaps.length, 'statement')} could not be translated.</b> Each stops the check at its COBOL line, so the check fails there instead of passing quietly: ${gaps.slice(0, 8).map((g) => `<a href="#" data-line="${g[1]}">line ${g[1]}</a>`).join(', ')}</div>` : ''}
     <div class="cols">
-      <div class="panel"><div class="codehead"><div class="row"><h3>${job ? 'JCL' : 'COBOL'}</h3><select id="cobolFile" aria-label="Which program" ${Object.keys(files).length < 2 ? 'hidden' : ''}>${Object.keys(files).map((k) => `<option value="${esc(k)}">${k ? esc(k) + ' (called)' : esc(p.program_id || 'Main program')}</option>`).join('')}</select></div><div class="row"><span class="faint sm" id="cobolInfo"></span><button class="icon-btn sm" data-copy="cobol" aria-label="Copy the source" title="Copy">${ic('copy', 15)}</button></div></div><div class="code" id="cobolPane" tabindex="0" aria-label="${job ? 'JCL' : 'COBOL'} source"></div></div>
-      <div class="panel"><div class="codehead"><h3>${job ? 'Python' : 'Python'}</h3><div class="row" id="pyTools"></div></div><div id="pyPane"></div></div>
+      <div class="panel"><div class="codehead"><div class="row"><h2 class="lvl3">${job ? 'JCL' : 'COBOL'}</h2><select id="cobolFile" aria-label="Which program" ${Object.keys(files).length < 2 ? 'hidden' : ''}>${Object.keys(files).map((k) => `<option value="${esc(k)}">${k ? esc(k) + ' (called)' : esc(p.program_id || 'Main program')}</option>`).join('')}</select></div><div class="row"><span class="faint sm" id="cobolInfo"></span><button class="icon-btn sm" data-copy="cobol" aria-label="Copy the source" title="Copy">${ic('copy', 15)}</button></div></div><div class="code" id="cobolPane" tabindex="0" aria-label="${job ? 'JCL' : 'COBOL'} source"></div></div>
+      <div class="panel"><div class="codehead"><h2 class="lvl3">${job ? 'Python' : 'Python'}</h2><div class="row" id="pyTools"></div></div><div id="pyPane"></div></div>
     </div>
     <div class="legend"><span><i style="background:rgba(233,168,62,.4)"></i>Line you picked</span><span><i style="background:var(--warn)"></i>Never reached by the saved runs</span><span><i style="background:rgba(255,143,126,.45)"></i>Not translated</span>${job ? '' : '<span>Click a Python line to find its COBOL line.</span>'}</div>`;
   const paneCobol = (key) => {
@@ -2994,7 +2995,7 @@ function graphHtml(nodes, edges, { dead = new Set(), entry = new Set() } = {}) {
   const boxes = nodes.map((n) => { const p = pos.get(n.id); const cls = ['gn', n.cls || '', entry.has(n.id) ? 'entry' : '', dead.has(n.id) ? 'dead' : ''].join(' ');
     return `<g class="${cls}" tabindex="0" role="button" data-node="${esc(n.id)}" aria-label="${esc(n.label)}${n.sub ? ', ' + esc(n.sub) : ''}${dead.has(n.id) ? ', not referenced' : ''}" transform="translate(${p.x} ${p.y})"><rect width="${p.w}" height="${p.h}" rx="7"/><text x="10" y="${n.sub ? 18 : 25}">${esc(n.label.length > 30 ? n.label.slice(0, 29) + '…' : n.label)}</text>${n.sub ? `<text class="sub" x="10" y="33">${esc(n.sub)}</text>` : ''}</g>`; }).join('');
   const legend = kinds.map((k) => `<span><i style="border-color:${(EDGE_STYLE[k] || EDGE_STYLE.perform)[1]};border-top-style:${(EDGE_STYLE[k] || [])[2] ? 'dashed' : 'solid'}"></i>${esc((EDGE_STYLE[k] || [k])[0])}</span>`).join('');
-  return `<div class="graph"><svg width="${width}" height="${height + 20}" viewBox="0 0 ${width} ${height + 20}" role="img" aria-label="Flow graph with ${nodes.length} nodes"><defs>${markers}</defs>${paths}${boxes}</svg></div><div class="gl">${legend}${dead.size ? '<span><i style="border-color:var(--bad);border-top-style:dashed"></i>Dashed outline: never referenced</span>' : ''}</div>`;
+  return `<div class="graph"><svg width="${width}" height="${height + 20}" viewBox="0 0 ${width} ${height + 20}" role="group" aria-label="Flow graph with ${nodes.length} nodes"><defs>${markers}</defs>${paths}${boxes}</svg></div><div class="gl">${legend}${dead.size ? '<span><i style="border-color:var(--bad);border-top-style:dashed"></i>Dashed outline: never referenced</span>' : ''}</div>`;
 }
 const dictType = (d) => d.kind === 'group' ? 'Group' : d.kind === 'alpha' ? `Text ${d.bytes}` : d.kind === 'edited' ? `Edited ${d.pic}` : `${d.signed ? 'Signed ' : ''}${d.digits - d.scale}${d.scale ? '.' + d.scale : ''} digits${{ packed: ' · COMP-3', binary: ' · COMP', native: ' · COMP-5', float: ' · float' }[d.usage] || ''}`;
 const ratingCls = (r) => String(r).toLowerCase().replace(' ', '-');
@@ -3010,7 +3011,7 @@ async function renderAnalysis() {
     ? [card(m.steps, 'Steps'), card(m.programs, 'Programs run'), card(m.utilities, 'Utilities'), card(m.code, 'JCL statements'), card(`<span class="rating ${ratingCls(m.rating)}">${m.rating}</span>`, `Complexity ${m.complexity}`)]
     : [card(m.code, per(m.code, 'Line of code', 'Lines of code')), card(m.comments, per(m.comments, 'Comment line', 'Comment lines')), card(m.paragraphs, per(m.paragraphs, 'Paragraph', 'Paragraphs')), card(m.statements, per(m.statements, 'Statement', 'Statements')), card(`<span class="rating ${ratingCls(m.rating)}">${m.rating}</span>`, `Complexity ${m.complexity}`),
        card(m.goto, 'GO TO'), card(m.calls, per(m.calls, 'CALL', 'CALLs')), card(m.files, per(m.files, 'File', 'Files')), card(m.data_items, per(m.data_items, 'Data item', 'Data items')), card(m.unreferenced, per(m.unreferenced, 'Unreferenced paragraph', 'Unreferenced paragraphs'), m.unreferenced ? 'class="warn"' : ''), card(m.unused_data, per(m.unused_data, 'Unused data item', 'Unused data items'), m.unused_data ? 'class="warn"' : '')];
-  const nav = `<div class="subnav" role="tablist" aria-label="Analysis sections">${ANA_SECTIONS.filter(([k]) => !(job && ['rules', 'dict', 'lineage'].includes(k))).map(([k, l]) => `<button class="chipbtn" role="tab" data-ana="${k}" aria-pressed="${sec === k}">${l}${k === 'rules' ? ` <b>${a.rules.length}</b>` : k === 'dict' ? ` <b>${a.dictionary.length}</b>` : k === 'lineage' ? ` <b>${a.lineage.length}</b>` : ''}</button>`).join('')}</div>`;
+  const nav = `<div class="subnav" role="group" aria-label="Analysis sections">${ANA_SECTIONS.filter(([k]) => !(job && ['rules', 'dict', 'lineage'].includes(k))).map(([k, l]) => `<button class="chipbtn" data-ana="${k}" aria-pressed="${sec === k}">${l}${k === 'rules' ? ` <b>${a.rules.length}</b>` : k === 'dict' ? ` <b>${a.dictionary.length}</b>` : k === 'lineage' ? ` <b>${a.lineage.length}</b>` : ''}</button>`).join('')}</div>`;
   let body = '';
   if (sec === 'flow') {
     const paras = a.paragraphs.filter((x) => x.kind !== 'section');
@@ -3337,21 +3338,21 @@ function fillSettings() {
   };
   const samples = S.programs.filter((p) => p.sample).length;
   $('setBody').innerHTML = `
-    <div class="setting-group"><h3>Appearance</h3>
+    <div class="setting-group"><h2>Appearance</h2>
       ${row('Density', 'Compact fits more rows on screen.', sel('density', [['comfortable', 'Comfortable'], ['compact', 'Compact']]), 'density')}
       ${row('Text size', '', sel('textSize', [[13, 'Compact'], [14, 'Small'], [15, 'Default'], [16, 'Large'], [18, 'Extra large']]), 'textSize')}
       ${row('Animation', 'Turn off movement and fades.', sel('motion', [['system', 'Follow my system'], ['reduce', 'Reduce']]), 'motion')}</div>
-    <div class="setting-group"><h3>Code</h3>
+    <div class="setting-group"><h2>Code</h2>
       ${row('Code text size', '', sel('codeSize', [[11, '11 px'], [12.5, '12.5 px'], [13, '13 px (default)'], [14, '14 px'], [16, '16 px']]), 'codeSize')}
       ${row('Wrap long lines', '', chk('wrap'), 'wrap')}
       ${row('Mark lines no saved run reaches', 'Shown in the COBOL pane after a check.', chk('coverage'), 'coverage')}</div>
-    <div class="setting-group"><h3>Checking</h3>
+    <div class="setting-group"><h2>Checking</h2>
       ${row('Random runs per check', `Default is ${S.about.defaults.rounds}. More runs find rarer differences but take longer.`, `<input type="number" data-pref="rounds" min="5" max="${max}" value="${prefs.rounds || S.about.defaults.rounds}">`, 'rounds')}
       ${row('Ask before deleting a program', '', chk('confirmDelete'), 'confirmDelete')}</div>
-    <div class="setting-group"><h3>Workspace</h3>
+    <div class="setting-group"><h2>Workspace</h2>
       ${row('Default view', '', sel('view', [['list', 'List'], ['cards', 'Cards']]), 'view')}
       ${row('Default order', '', sel('sort', [['name', 'Name'], ['status', 'Needs attention first'], ['recent', 'Last checked'], ['lines', 'Lines compared']]), 'sort')}</div>
-    <div class="setting-group" id="helpGroup"><h3>Help</h3>
+    <div class="setting-group" id="helpGroup"><h2>Help</h2>
       ${row('Tutorial', 'The five-step walk through: import, analyze, translate, verify, export.', '<button class="btn" id="setTour">Start The Tutorial</button>')}
       ${row('Documentation', 'What Séance does, what it can run, and the words it uses.', '<a class="btn" href="#/docs">Open Documentation</a>')}
       ${row('AI agent setup', 'Use Séance from Kiro or any MCP agent.', '<a class="btn" href="#/agent">Open AI Agent</a>')}

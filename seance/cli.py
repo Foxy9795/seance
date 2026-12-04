@@ -278,7 +278,7 @@ def _samples(argv: list[str]) -> int:
     from .programs import ProgramError
     from .samples import catalog, install, remove_all
 
-    p = argparse.ArgumentParser(prog="seance samples", description="The sample library the guide loads from.")
+    p = argparse.ArgumentParser(prog="seance samples", description="The demo programs that ship with Séance. 'load NAME' copies one into the workspace.")
     p.add_argument("action", choices=["list", "load", "remove"])
     p.add_argument("name", nargs="?")
     p.add_argument("--all", action="store_true", help="with load: every sample in the library")

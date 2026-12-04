@@ -51,3 +51,31 @@ jobs:
           name: junit
           path: build/junit.xml
           if-no-files-found: ignore
+
+  # The browser test (scripts/ui_check.py): drives the page in Edge and runs axe-core on 12 pages.
+  # It was written and run on a developer machine only. continue-on-error keeps a failure here from turning the
+  # badge red until the job has been seen passing on GitHub's runner; then delete that line.
+  browser:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Keep the GnuCOBOL download between runs
+        uses: actions/cache@v4
+        with:
+          path: build/downloads
+          key: gnucobol-3.1.2-20230124-mingw-x64
+      - name: Set up (virtual environment, GnuCOBOL 3.1.2, setup check)
+        shell: pwsh
+        run: ./scripts/setup.ps1
+      - name: Browser test
+        shell: pwsh
+        run: |
+          ./.venv/Scripts/python.exe -m pip install --disable-pip-version-check -q -e ".[dev]"
+          ./.venv/Scripts/python.exe scripts/ui_check.py

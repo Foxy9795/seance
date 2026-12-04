@@ -53,6 +53,14 @@ what I read. It does not mean the product lacks it. Séance's column is what the
 TSRI, Astadia and CAST are left out of the table because I found no vendor page that states these capabilities; the
 third-party comparison describes them as converters and analyzers.
 
+**Limits of this table.** The author of Séance filled it in, so Séance's column is what the code does and the other columns
+are what one reader found in the pages listed under Sources. Three things to know before relying on it:
+- The AWS "Gherkin" claim comes from a community article on AWS re:Post. A later fetch of the official AWS Transform page
+  (the first AWS link under Sources) found no mention of Gherkin on it, so treat that cell as unconfirmed.
+- Open-source and smaller COBOL converters are not covered at all. The table is not a survey of the field.
+- GnuCOBOL is not the compiler most mainframes use. Google Dual Run compares real workloads on a real mainframe, which is
+  stronger evidence than Séance's local comparison, even where both have a ✓.
+
 ## What Séance does not do, on purpose
 
 - **No language model.** Translation, rules and descriptions come from fixed rules, so the same COBOL always gives the same
