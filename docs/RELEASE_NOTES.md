@@ -20,8 +20,8 @@ both on the same inputs and compares every output byte.
 
 ## Measured (Windows, GnuCOBOL 3.1.2.0, 2026-12-04)
 - 325 of the 366 NIST COBOL-85 programs match byte for byte. The 41 that do not are in `docs/STRESS_NIST.md`.
-- 456 tests pass. 156 browser checks pass. `scripts/check_rules.py` passes, with one warning: five write-up questions still
-  wait for the author.
+- 456 tests pass. 156 browser checks pass. `scripts/check_rules.py` passes, with one warning: six questions in the Kiro
+  write-up still wait for the author.
 
 ## Install (Windows, Python 3.12 or newer)
 Unzip, open PowerShell in the folder, then:
