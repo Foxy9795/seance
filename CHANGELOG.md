@@ -8,6 +8,11 @@ version numbers follow [Semantic Versioning](https://semver.org/).
 - `scripts/polish_demo.py` edits a take from `record_demo.py`: close-ups of the results, the silent waits while a check
   runs cut out, the audio at -14 LUFS, and the captions moved to the new times. Nothing is added to the screen.
 
+## [Unreleased]
+
+### Fixed
+- Menu-driven programs (for example one that loops until you choose "00. Exit") can be imported. The generated console input now ends with the exit choice read from the program's own DISPLAY menu, so the real COBOL finishes instead of timing out. The timeout message says what to do when the exit choice is not found.
+
 ## [1.3.1]
 
 ### Fixed

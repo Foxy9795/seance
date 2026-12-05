@@ -125,7 +125,9 @@ def run_cobol(exe: Path, model: ProgramModel, case: Case, timeout: int = 60) -> 
                 proc = subprocess.CompletedProcess(proc.args, again.returncode, proc.stdout + again.stdout, proc.stderr + again.stderr)
         except subprocess.TimeoutExpired:
             raise LegacyRuntimeError(
-                f"The COBOL program did not finish within {timeout} seconds. A loop probably never ends, or it waits for more console input."
+                f"The COBOL program did not finish within {timeout} seconds. A loop probably never ends, or it waits for more console input "
+                "(a menu with no exit in the generated input). Séance reads the exit choice from DISPLAY lines such as \"00. Exit\"; "
+                "if yours differs, add the console lines that end the program in Try Input."
             ) from None
         outputs = {}
         for f in model.all_files:
@@ -467,6 +469,25 @@ def random_rows(rec: Item, count: int, rng: random.Random, hints: dict[str, list
     return rows
 
 
+EXIT_MENU_RE = re.compile(
+    r"""(?ix) display \s+ ["'] \s* ([A-Za-z0-9]{1,3}) \s* [.):\-] \s* (?: exit | quit | stop | logout | log \s out | leave | end | finish | back \s to \s main )""")
+
+
+def exit_choices(model: ProgramModel) -> list[str]:
+    """The choices the program's own menu offers for leaving (a DISPLAY such as "00. Exit"), in source order, at most two."""
+    path = model.source or model.path
+    try:
+        text = Path(path).read_text(encoding="utf-8", errors="replace")
+    except (OSError, TypeError):
+        return []
+    found: list[str] = []
+    for m in EXIT_MENU_RE.finditer(text):
+        choice = m.group(1)
+        if choice not in found:
+            found.append(choice)
+    return found[:2]
+
+
 def console_lines(model: ProgramModel, hints: dict[str, list], rng: random.Random | None, rounds: int = 3) -> list[str]:
     """Console input for programs that ACCEPT: values for each ACCEPT target, then the values the code tests for."""
     if not model.all_accepts:
@@ -493,6 +514,11 @@ def console_lines(model: ProgramModel, hints: dict[str, list], rng: random.Rando
         for name in model.all_accepts:
             h = hints.get(name, [])
             lines.append(text(h[j % len(h)]) if h else lines[model.all_accepts.index(name)] if lines else "")
+    # A menu loop only ends on its own exit choice. Put it last, several times: whatever form the earlier lines left
+    # the program in, the lines that follow bring it back to the menu and out, and the choice stays as the last value read.
+    exits = exit_choices(model)
+    if exits:
+        lines.extend(exits * 6)
     return lines
 
 
